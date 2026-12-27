@@ -1,0 +1,15 @@
+.env
+.venv/
+__pycache__/
+backups/
+videos/
+assets/
+templates_cv/
+stream_data/
+clips_out/
+reels_out/
+bigo_cookies.json
+fb_cookies.json
+main_bigo_cookies.json
+# Social accounts and sessions (SQLite) live under data/
+data/

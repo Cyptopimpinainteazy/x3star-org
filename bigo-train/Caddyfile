@@ -1,0 +1,22 @@
+{$SITE_DOMAIN}, *.{$SITE_DOMAIN} {
+    @api_heavy {
+        path /join /join/all /follow/* /checkout/* /voucher/* /signup /login /account/link/*
+    }
+    rate_limit @api_heavy {
+        zone heavy_zone {
+            key {remote_host}
+            events 15
+            window 1m
+        }
+    }
+    rate_limit {
+        zone global_zone {
+            key {remote_host}
+            events 120
+            window 1m
+        }
+    }
+    reverse_proxy web:8000 {
+        header_up X-Forwarded-Host {host}
+    }
+}

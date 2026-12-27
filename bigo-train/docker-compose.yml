@@ -1,0 +1,95 @@
+services:
+  caddy:
+    build:
+      context: .
+      dockerfile: Dockerfile.caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile
+      - caddy_data:/data
+      - caddy_config:/config
+    environment:
+      - SITE_DOMAIN=${SITE_DOMAIN:-x3star.net}
+    depends_on:
+      - web
+
+  web:
+    build: .
+    restart: unless-stopped
+    expose:
+      - "8000"
+    volumes:
+      - social_data:/data
+    depends_on:
+      - redis
+    environment:
+      - REDIS_URL=redis://redis:6379
+      - SITE_DOMAIN=${SITE_DOMAIN:-x3star.net}
+      - SOCIAL_DB_PATH=/data/social.db
+      - SECURE_COOKIES=${SECURE_COOKIES:-1}
+      - CASHOUTS_ENABLED=${CASHOUTS_ENABLED:-0}
+      - ADMIN_SECRET=${ADMIN_SECRET}
+      - MAIN_BIGO_ID=${MAIN_BIGO_ID}
+      - ADMIN_TG_CHAT_ID=${ADMIN_TG_CHAT_ID}
+      - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY}
+      - STRIPE_WEBHOOK_SECRET=${STRIPE_WEBHOOK_SECRET}
+      - NOWPAYMENTS_API_KEY=${NOWPAYMENTS_API_KEY}
+      - NOWPAYMENTS_IPN_SECRET=${NOWPAYMENTS_IPN_SECRET}
+      - AGENCY_BRAND_NAME=${AGENCY_BRAND_NAME}
+      - AGENCY_INVITE_POPPO=${AGENCY_INVITE_POPPO}
+      - AGENCY_INVITE_CHAMET=${AGENCY_INVITE_CHAMET}
+      - AGENCY_INVITE_MICO=${AGENCY_INVITE_MICO}
+      - AGENCY_INVITE_TANGO=${AGENCY_INVITE_TANGO}
+      - AGENCY_INVITE_BIGO=${AGENCY_INVITE_BIGO}
+
+  worker:
+    build: .
+    restart: unless-stopped
+    command: python worker.py
+    depends_on:
+      - redis
+    shm_size: '1gb'
+    environment:
+      - REDIS_URL=redis://redis:6379
+      - SITE_DOMAIN=${SITE_DOMAIN:-x3star.net}
+      - PROXY_LIST=${PROXY_LIST}
+
+  bot:
+    build: .
+    restart: unless-stopped
+    command: python tg_bot.py
+    depends_on:
+      - redis
+    environment:
+      - REDIS_URL=redis://redis:6379
+      - TG_BOT_TOKEN=${TG_BOT_TOKEN}
+
+  scout:
+    build: .
+    restart: unless-stopped
+    command: python scout_bot.py
+    depends_on:
+      - redis
+    shm_size: '1gb'
+    volumes:
+      - ./bigo_cookies.json:/app/bigo_cookies.json:ro
+    environment:
+      - REDIS_URL=redis://redis:6379
+      - SITE_DOMAIN=${SITE_DOMAIN:-x3star.net}
+      - PROXY_LIST=${PROXY_LIST}
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+
+volumes:
+  redis_data:
+  caddy_data:
+  caddy_config:
+  social_data:

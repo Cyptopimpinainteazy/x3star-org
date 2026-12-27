@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>X3·STAR // {{ user.nickname }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/tokens.css">
+  <link rel="stylesheet" href="/static/x3-terminal.css">
+  <style>
+    .avatar-lg { width: 96px; height: 96px; border-radius: var(--radius-md); border: 1px solid var(--line-strong); object-fit: cover; }
+    .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-2); }
+    @media (min-width: 600px) { .stat-grid { grid-template-columns: repeat(4, 1fr); } }
+    .quest-row { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); padding: 6px 0; border-bottom: 1px solid var(--line); }
+    .top8-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-2); }
+    .top8-cell {
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      padding: var(--space-2);
+      text-align: center;
+      background: var(--void);
+      min-height: 64px;
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <a href="/" class="wordmark">X3·STAR</a>
+    <nav class="nav-links">
+      <a href="/train">// Train</a>
+      <a href="/scouts">// Scouts</a>
+      <a href="/bounty">// Bounty</a>
+      <a href="/affiliate">// Partner</a>
+      <a href="/account">// Account</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section style="padding: var(--space-8) 0 var(--space-4);">
+      <p class="eyebrow">// {{ p_meta.name | upper }} ORBIT · CREATOR CARD</p>
+      <div style="display: flex; gap: var(--space-4); align-items: center; flex-wrap: wrap; margin-bottom: var(--space-4);">
+        <img src="{{ user.avatar }}" alt="{{ user.nickname }}" class="avatar-lg"
+             onerror="this.src='https://api.dicebear.com/9.x/bottts-neutral/svg?seed={{ platform }}-{{ user.bigo_id }}'">
+        <div>
+          <h1 class="h1" style="font-size: 32px;">{{ user.nickname }}<span class="cursor">_</span></h1>
+          <p class="body muted">
+            ID {{ user.bigo_id }} · {{ user.bio_headline or "Riding the " + p_meta.name + " orbit." }}
+            {% if user.is_verified %}<span class="tag tag-a" style="margin-left: var(--space-2);">A // VERIFIED</span>{% endif %}
+          </p>
+        </div>
+      </div>
+      <div class="actions" style="display: flex; gap: var(--space-2); flex-wrap: wrap;">
+        <a class="btn-primary" href="{{ p_meta.url_tpl.format(id=user.bigo_id) }}" target="_blank" rel="noopener">Follow on {{ p_meta.name }}</a>
+        <button class="btn-secondary" onclick="copyRipple()">Copy ripple link</button>
+        <a class="btn-secondary" href="/flyer/{{ user.bigo_id }}.png" target="_blank" rel="noopener">QR flyer</a>
+        {% if platform == 'bigo' %}
+        <button class="btn-secondary" onclick="copyWidget()">Copy OBS widget link</button>
+        {% endif %}
+      </div>
+      {% if viewer != "owner" %}
+      <p class="body muted" style="margin-top: var(--space-4);">
+        {% if viewer == "anonymous" %}
+        <a href="/login" style="color: var(--star-b);">Log in</a> to edit this card if it is yours.
+        {% elif viewer == "unlinked" %}
+        Link your Bigo ID on your <a href="/account" style="color: var(--star-b);">Account</a> page to edit this card.
+        {% else %}
+        Only the account that linked this ID can edit this card.
+        {% endif %}
+      </p>
+      {% endif %}
+    </section>
+
+    <section class="panel">
+      <p class="eyebrow">// TELEMETRY</p>
+      <div class="stat-grid">
+        <div><p class="label muted">Credits</p><p class="h2" style="font-size: 20px; color: var(--star-a);">{{ user.points }}</p></div>
+        <div><p class="label muted">Rank</p><p class="h2" style="font-size: 20px;">#{{ rank }}</p></div>
+        <div><p class="label muted">Ripple waves</p><p class="h2" style="font-size: 20px;">{{ user.ripple_count or 0 }}</p></div>
+        <div><p class="label muted">Day streak</p><p class="h2" style="font-size: 20px;">{{ user.streak or 0 }}</p></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <p class="eyebrow" style="color: var(--star-c);">// C · TOP 8 SUPPORTER WALL</p>
+      {% if user.top8 %}
+      <div class="top8-grid" style="margin-bottom: var(--space-4);">
+        {% for tid in user.top8 %}
+        <div class="top8-cell">
+          <p class="label muted">0{{ loop.index }}</p>
+          <p class="body" style="font-weight: 600; word-break: break-all;">{{ tid }}</p>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="body muted" style="margin-bottom: var(--space-4);">No supporters pinned yet.</p>
+      {% endif %}
+
+      {% if viewer == "owner" %}
+      <div style="display: flex; flex-direction: column; gap: var(--space-2);">
+        <input id="bioHeadline" type="text" class="field" placeholder="Bio headline" value="{{ user.bio_headline or '' }}" maxlength="120">
+        <input id="top8Ids" type="text" class="field" placeholder="Top 8 supporter IDs, comma separated"
+               value="{{ user.top8 | join(', ') }}">
+        <button onclick="saveCard()" class="btn-secondary" style="align-self: flex-start;">Save card</button>
+      </div>
+      {% endif %}
+    </section>
+
+    <section class="panel">
+      <p class="eyebrow" style="color: var(--star-b);">// B · MULTI-ORBIT LINK HUB</p>
+      {% if user.linked_apps %}
+      <div style="margin-bottom: var(--space-4);">
+        {% for app_key, handle in user.linked_apps.items() %}
+        <div class="quest-row">
+          <span>{{ platforms[app_key].name }}</span>
+          <a href="{{ platforms[app_key].url_tpl.format(id=handle) }}" target="_blank" rel="noopener"
+             style="color: var(--star-b);">{{ handle }}</a>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% if viewer == "owner" %}
+      <div style="display: flex; gap: var(--space-2); flex-wrap: wrap;">
+        <select id="linkApp" class="field" style="max-width: 200px;">
+          {% for key, meta in platforms.items() %}
+          <option value="{{ key }}">{{ meta.name }}</option>
+          {% endfor %}
+        </select>
+        <input id="linkId" type="text" placeholder="Your ID on that app" class="field" style="max-width: 260px;">
+        <button onclick="addLink()" class="btn-secondary">Pin link</button>
+      </div>
+      {% endif %}
+    </section>
+
+    {% if platform == 'bigo' and viewer == 'owner' %}
+    <section class="panel">
+      <p class="eyebrow" style="color: var(--star-b);">// B · AGENCY SCOUT LISTING</p>
+      <p class="body muted" style="margin-bottom: var(--space-4);">
+        List yourself as open to agency offers. Scouts unlock your contact handle with a pass key.
+      </p>
+      <div style="display: flex; gap: var(--space-2); flex-wrap: wrap; align-items: center;">
+        <label class="label muted" style="display: inline-flex; gap: var(--space-2); align-items: center;">
+          <input id="scoutOpen" type="checkbox" {% if user.open_to_agency %}checked{% endif %}> Open to offers
+        </label>
+        <input id="scoutContact" type="text" class="field" style="max-width: 260px;"
+               placeholder="Contact handle" value="{{ user.agency_contact or '' }}">
+        <button onclick="toggleScout()" class="btn-secondary">Save listing</button>
+      </div>
+    </section>
+    {% endif %}
+  </main>
+
+  <script>
+    const creatorId = "{{ user.bigo_id }}";
+    const creatorPlatform = "{{ platform }}";
+    const linkedApps = {{ (user.linked_apps or {}) | tojson }};
+
+    function copyRipple() {
+      navigator.clipboard.writeText(`https://{{ domain }}/ripple/${creatorId}`);
+    }
+    function copyWidget() {
+      navigator.clipboard.writeText(`https://{{ domain }}/widget/${creatorId}`);
+    }
+
+    async function saveCard() {
+      const form = new FormData();
+      form.append("bio_headline", document.getElementById("bioHeadline").value.trim());
+      form.append("top8_ids", document.getElementById("top8Ids").value.trim());
+      const res = await fetch(`/u/${creatorId}/customize`, { method: "POST", body: form });
+      if (res.ok) location.reload();
+      else alert((await res.json()).detail);
+    }
+
+    async function addLink() {
+      const appKey = document.getElementById("linkApp").value;
+      const appId = document.getElementById("linkId").value.trim();
+      if (!appId) return alert("Enter your ID on that app.");
+      linkedApps[appKey] = appId;
+      const form = new FormData();
+      form.append("linked_apps_json", JSON.stringify(linkedApps));
+      const res = await fetch(`/u/${creatorPlatform}/${creatorId}/links`, { method: "POST", body: form });
+      if (res.ok) location.reload();
+      else alert((await res.json()).detail);
+    }
+
+    async function toggleScout() {
+      const form = new FormData();
+      form.append("open_to_agency", document.getElementById("scoutOpen").checked ? "1" : "0");
+      form.append("contact_handle", document.getElementById("scoutContact").value.trim());
+      const res = await fetch(`/u/${creatorId}/scout-toggle`, { method: "POST", body: form });
+      if (res.ok) location.reload();
+      else alert((await res.json()).detail);
+    }
+  </script>
+</body>
+</html>

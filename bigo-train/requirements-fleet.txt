@@ -1,0 +1,6 @@
+# Optional device-fleet + clipper extras (bigo_app_bot, stream_cohost, make_promo_reel, auto_clipper).
+# Core app needs only requirements.txt.
+pure-python-adb
+opencv-python-headless
+numpy
+pytesseract

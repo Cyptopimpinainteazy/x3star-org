@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>X3·STAR // Telemetry</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/tokens.css">
+  <link rel="stylesheet" href="/static/x3-terminal.css">
+</head>
+<body>
+  <header class="nav">
+    <a href="/" class="wordmark">X3·STAR</a>
+    <nav class="nav-links">
+      <a href="/train">// Train</a>
+      <a href="/scouts">// Scouts</a>
+      <a href="/bounty">// Bounty</a>
+      <a href="/account">// Account</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section style="padding: var(--space-8) 0 var(--space-4);">
+      <p class="eyebrow">// TELEMETRY · SYSTEM ADMIN</p>
+      <h1 class="h1">Orbit control<span class="cursor">_</span></h1>
+    </section>
+
+    <section class="grid-3" style="margin-bottom: var(--space-4);">
+      <div class="panel" style="margin-bottom: 0;">
+        <p class="eyebrow">Gross revenue</p>
+        <p class="h2" style="color: var(--star-a);">${{ stats.gross_rev }}</p>
+        <p class="label muted">{{ stats.vip_sales }} VIP orders</p>
+      </div>
+      <div class="panel" style="margin-bottom: 0;">
+        <p class="eyebrow">Active queue</p>
+        <p class="h2">{{ stats.queue_size }}</p>
+        <p class="label muted">{{ stats.total_users }} total nodes</p>
+      </div>
+      <div class="panel" style="margin-bottom: 0;">
+        <p class="eyebrow">Scraper health</p>
+        <p class="h2" style="color: var(--star-b);">{{ stats.scrape_ok }}</p>
+        <p class="label muted">{{ stats.scrape_err }} errors</p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <p class="eyebrow" style="color: var(--star-c);">// PENDING AFFILIATE PAYOUTS · {{ payouts|length }}</p>
+      {% for p in payouts %}
+      <div class="row">
+        <span>{{ p.bigo_id }} · {{ p.method }} ({{ p.destination }})</span>
+        <span style="color: var(--star-a); font-weight: 600;">${{ p.amount_usd }}</span>
+      </div>
+      {% else %}
+      <p class="body muted">No pending affiliate payouts.</p>
+      {% endfor %}
+    </section>
+
+    <section class="panel">
+      <p class="eyebrow" style="color: var(--star-b);">// AGENCY HOST RECRUITS · {{ recruits|length }}</p>
+      {% for rec in recruits %}
+      <div class="row">
+        <span>{{ rec.app | upper }} · New ID: {{ rec.new_app_id }}</span>
+        <span class="muted">Primary: {{ rec.primary_id }}</span>
+      </div>
+      {% else %}
+      <p class="body muted">No new agency recruits logged yet.</p>
+      {% endfor %}
+    </section>
+
+    <section class="panel">
+      <p class="eyebrow">// LIVE STATE</p>
+      <div class="row">
+        <span>Active VIP pins</span>
+        <span style="color: var(--star-c); font-weight: 600;">{{ stats.active_vips }}</span>
+      </div>
+      <div class="row">
+        <span>LIVE nodes</span>
+        <span style="color: var(--star-a); font-weight: 600;">{{ stats.live_now }}</span>
+      </div>
+      <div style="margin-top: var(--space-4); display: flex; gap: var(--space-2); flex-wrap: wrap;">
+        <button onclick="resetWars()" class="btn-secondary">Reset family wars</button>
+        <button onclick="location.reload()" class="btn-secondary">Refresh</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    async function resetWars() {
+      if (!confirm("Reset weekly family wars scores to zero?")) return;
+      const form = new FormData();
+      form.append("secret", "{{ admin_key }}");
+      const res = await fetch("/admin/family-wars/reset", { method: "POST", body: form });
+      if (res.ok) location.reload();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>X3·STAR // {{ p_meta.name }} Orbit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/tokens.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--void);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 22px;
+      padding-bottom: var(--space-16);
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input, select {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      border-radius: var(--radius-sm);
+    }
+    button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible {
+      outline: 2px solid var(--star-b);
+      outline-offset: 2px;
+    }
+    .container { max-width: 960px; margin: 0 auto; padding: var(--space-4); }
+    @media (min-width: 768px) { .container { padding: var(--space-8) var(--space-16); } }
+
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: var(--space-4);
+      border-bottom: 1px solid var(--line);
+    }
+    .wordmark { font-family: var(--font-display); font-size: 20px; font-weight: 800; color: var(--ink); letter-spacing: 0.04em; }
+    .nav-links { display: flex; gap: var(--space-4); }
+    .nav-links a { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .nav-links a:hover { color: var(--star-a); }
+    @media (max-width: 767px) {
+      .nav { flex-wrap: wrap; row-gap: var(--space-2); }
+      .nav-links { flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
+    }
+
+    .hero { padding: var(--space-8) 0 var(--space-4); }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--star-a);
+      margin-bottom: var(--space-2);
+    }
+    .cursor { color: var(--star-a); animation: blink 1s step-end infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .cursor { animation: none; } }
+
+    .orbit-tabs {
+      display: flex;
+      gap: var(--space-2);
+      overflow-x: auto;
+      padding: var(--space-4) 0;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: var(--space-4);
+    }
+    .tab-chip {
+      padding: var(--space-2) var(--space-4);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .tab-chip.active { background: var(--star-a); color: var(--on-star); border-color: var(--star-a); font-weight: 600; }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-md);
+      padding: var(--space-4);
+      margin-bottom: var(--space-4);
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: var(--space-4); }
+    @media (min-width: 768px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+
+    .input-row { display: flex; gap: var(--space-2); margin-bottom: var(--space-2); flex-wrap: wrap; }
+    .field {
+      width: 100%;
+      background: var(--void);
+      border: 1px solid var(--line-strong);
+      color: var(--ink);
+      padding: var(--space-2) var(--space-4);
+    }
+    .btn-primary { background: var(--star-a); color: var(--on-star); border: 1px solid var(--star-a); font-weight: 600; padding: var(--space-2) var(--space-4); cursor: pointer; white-space: nowrap; }
+    .btn-secondary { background: var(--void); color: var(--ink); border: 1px solid var(--line-strong); font-weight: 600; padding: var(--space-2) var(--space-4); cursor: pointer; white-space: nowrap; }
+    .btn-violet { background: var(--star-b); color: var(--on-star); border: 1px solid var(--star-b); font-weight: 600; padding: var(--space-2) var(--space-4); cursor: pointer; white-space: nowrap; }
+    .btn-magenta { background: var(--star-c); color: var(--on-star); border: 1px solid var(--star-c); font-weight: 600; padding: var(--space-2) var(--space-4); cursor: pointer; white-space: nowrap; }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line-strong);
+    }
+    .tag-a { color: var(--star-a); border-color: var(--star-a); }
+    .tag-b { color: var(--star-b); border-color: var(--star-b); }
+    .tag-c { background: var(--star-c); color: var(--on-star); border-color: var(--star-c); font-weight: 600; }
+    .dot { width: 8px; height: 8px; border-radius: var(--radius-pill); display: inline-block; }
+
+    .rider-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-md);
+      padding: var(--space-4);
+      margin-bottom: var(--space-2);
+    }
+    .rider-row.vip { border-color: var(--star-c); }
+    .avatar { width: 48px; height: 48px; border-radius: var(--radius-sm); border: 1px solid var(--line-strong); object-fit: cover; }
+    .muted { color: var(--muted); }
+    .hidden { display: none !important; }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: color-mix(in srgb, var(--void) 88%, transparent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-4);
+      z-index: 50;
+      overflow-y: auto;
+    }
+    .modal-panel { background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-md); padding: var(--space-4); width: 100%; max-width: 520px; }
+    .quest-row { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); padding: 6px 0; border-bottom: 1px solid var(--line); }
+  </style>
+</head>
+<body>
+
+  <header class="nav">
+    <a href="/" class="wordmark">X3·STAR</a>
+    <nav class="nav-links">
+      <a href="/scouts">// Scouts</a>
+      <a href="/bounty">// Bounty</a>
+      <a href="/affiliate">// Partner</a>
+      <a href="/tournament">// Tournament</a>
+      <a href="/contact">// Contact</a>
+      <a href="/account">// Account</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <p class="eyebrow">// LIVE · {{ p_meta.name | upper }} ORBIT</p>
+      <h1 class="display">Three stars. One orbit<span class="cursor">_</span></h1>
+      <p class="body-lg muted" style="margin-top: var(--space-2);">
+        Board the {{ p_meta.name }} chain. Follow active nodes to climb the queue and claim your Top 8 card.
+      </p>
+    </section>
+
+    <nav class="orbit-tabs" aria-label="Streaming orbits">
+      {% for key, meta in platforms.items() %}
+      <a href="/?app={{ key }}" class="tab-chip {% if platform == key %}active{% endif %}">{{ meta.name }}</a>
+      {% endfor %}
+    </nav>
+
+    {% if ripple_host %}
+    <div class="panel" style="border-color: var(--star-c);">
+      <p class="eyebrow" style="color: var(--star-c);">// C · RIPPLE WAVE CAUGHT</p>
+      <p class="body">
+        You arrived on <strong>{{ ripple_host.nickname }}</strong>'s wave. Board below and post your own
+        QR flyer to keep the chain going. Five points per ripple.
+      </p>
+    </div>
+    {% endif %}
+
+    <div class="panel" style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); flex-wrap: wrap;">
+      <div>
+        <p id="raidTitle" class="eyebrow" style="color: var(--star-c);">// C · FLASH RAID · NEXT DROP IN --:--</p>
+        <p id="raidSub" class="body muted">Synchronizing live target node.</p>
+      </div>
+      <button onclick="joinFlashRaid()" class="btn-magenta">Join raid (+3 pts)</button>
+    </div>
+
+    {% if banner %}
+    <div class="panel" style="border-color: var(--star-b);">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); flex-wrap: wrap;">
+        <div>
+          <span class="tag tag-b">B // AGENCY SPONSOR</span>
+          <h2 class="h2" style="font-size: 20px; margin-top: var(--space-2);">{{ banner.title }}</h2>
+          <p class="body muted">{{ banner.subtitle }}</p>
+        </div>
+        <a href="{{ banner.link_url }}" target="_blank" rel="noopener" class="btn-violet">Apply</a>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Boarding terminal and telemetry -->
+    <div class="panel">
+      <p class="eyebrow" style="margin-bottom: var(--space-2);">// TERMINAL · BOARD {{ p_meta.name | upper }}</p>
+      <p class="body muted" data-show-when="anonymous unlinked" hidden style="margin-bottom: var(--space-2);">
+        Log in and link your Bigo ID on your <a href="/account" style="color: var(--star-b);">Account</a> page to ride.
+      </p>
+      {% if platform != 'bigo' %}
+      <p class="body muted" style="margin-bottom: var(--space-2);">
+        Only linked Bigo IDs can ride right now. Other orbits open once their accounts can be linked.
+      </p>
+      {% endif %}
+      <div class="input-row">
+        <input id="myBigoId" type="text" placeholder="Enter {{ p_meta.name }} ID" class="field" style="max-width: 320px;" data-bigo-id>
+        <input id="myFamilyTag" type="text" placeholder="Family tag" class="field" style="max-width: 160px; text-transform: uppercase;">
+        <button onclick="joinTrain()" class="btn-primary">Board train</button>
+      </div>
+      <button onclick="document.getElementById('multiJoinModal').classList.remove('hidden')" class="btn-secondary" style="width: 100%;">
+        Board all 10 orbits at once (+5 bonus pts)
+      </button>
+
+      <!-- Active rider console -->
+      <div id="userStats" class="hidden" style="margin-top: var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--line);">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-4);">
+          <div>
+            <span class="label muted">// CREDITS: </span>
+            <span id="userPoints" style="color: var(--star-a); font-weight: 600;">0</span>
+          </div>
+          <div style="display: flex; gap: var(--space-2); flex-wrap: wrap;">
+            <button onclick="buyVip()" class="btn-magenta">Pin VIP (15 pts)</button>
+            <button onclick="openBulletinModal()" class="btn-secondary">QR flyer</button>
+            <a id="myProfileLink" href="#" class="btn-secondary">Edit Top 8 card</a>
+            <button onclick="copyInvite()" class="btn-secondary">Copy ripple link</button>
+          </div>
+        </div>
+
+        <!-- Daily check-in, quests, spin -->
+        <div style="border-top: 1px solid var(--line); padding-top: var(--space-4);">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-2);">
+            <p class="eyebrow">// DAILY CHECK-IN & TASKS</p>
+            <span id="signinStreakBadge" class="tag tag-c">DAY 1/7</span>
+          </div>
+          <button id="dailySigninBtn" onclick="claimDailySignin()" class="btn-secondary" style="width: 100%; margin-bottom: var(--space-2);">
+            Claim daily check-in
+          </button>
+          <button onclick="claimDailySpin()" class="btn-secondary" style="width: 100%; margin-bottom: var(--space-2);">
+            Mystery spin (needs 3 follows today)
+          </button>
+          <div id="dailyQuestsList"></div>
+        </div>
+
+        <!-- Bio-ambassador raffle -->
+        <div style="border-top: 1px solid var(--line); padding-top: var(--space-4); margin-top: var(--space-4);">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-2);">
+            <p class="eyebrow" style="color: var(--star-b);">// B · BIO RAFFLE</p>
+            <span id="raffleCountdown" class="tag tag-b">--:--</span>
+          </div>
+          <p class="body muted" style="margin-bottom: var(--space-2);">
+            Paste <span id="raffleCode" style="color: var(--star-a);">{{ domain }}</span> in your Bigo bio
+            to enter the 30-minute raffle. Winner gets a 24h VIP pin and a 24h 2x ripple multiplier.
+          </p>
+          <p class="label muted">Pool size: <span id="rafflePool">0</span> ambassadors</p>
+        </div>
+
+        <!-- Priority orbit pins -->
+        <div style="border-top: 1px solid var(--line); padding-top: var(--space-4); margin-top: var(--space-4);">
+          <p class="eyebrow" style="color: var(--star-c);">// PRIORITY ORBIT PIN</p>
+          {% for tier, plan in [
+            ("vip24", "Card $2.99 (24h)"),
+            ("spotlight72", "Spotlight $9.99 (72h)"),
+            ("raid19", "Raid slot $19.99 + 24h VIP")
+          ] %}
+          <div class="quest-row">
+            <span class="body">{{ plan }}</span>
+            <span style="display: flex; gap: var(--space-2);">
+              <button onclick="buyStripeVip('{{ tier }}')" class="btn-secondary">Card</button>
+              <button onclick="buyCryptoVip('{{ tier }}')" class="btn-secondary">Crypto</button>
+            </span>
+          </div>
+          {% endfor %}
+
+          <div class="input-row" style="margin-top: var(--space-4);">
+            <input id="promoCodeInput" type="text" placeholder="Agency VIP code" class="field" style="text-transform: uppercase;">
+            <button onclick="redeemPromo()" class="btn-secondary">Redeem</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active queue -->
+    <p class="eyebrow" style="margin-top: var(--space-8);">// ACTIVE QUEUE · {{ riders|length }} NODES</p>
+    {% for rider in riders %}
+    <div class="rider-row {% if rider.is_vip %}vip{% endif %}">
+      <div style="display: flex; align-items: center; gap: var(--space-4); min-width: 0;">
+        <img src="{{ rider.avatar }}" alt="{{ rider.nickname }}" class="avatar"
+             onerror="this.src='https://api.dicebear.com/9.x/bottts-neutral/svg?seed={{ platform }}-{{ rider.bigo_id }}'">
+        <div style="min-width: 0;">
+          <div style="display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap;">
+            <span style="font-weight: 600;">{{ rider.nickname }}</span>
+            {% if rider.is_live %}<span class="tag tag-c">C // LIVE</span>{% endif %}
+            {% if rider.is_vip %}<span class="tag tag-b">B // VIP</span>{% endif %}
+          </div>
+          <p class="label muted">RANK #{{ rider.rank }} · ID {{ rider.bigo_id }}</p>
+        </div>
+      </div>
+      <button id="btn-{{ rider.bigo_id }}" onclick="handleFollow('{{ rider.bigo_id }}', '{{ rider.profile_link }}')" class="btn-violet">
+        + Follow
+      </button>
+    </div>
+    {% else %}
+    <div class="panel"><p class="body muted">The orbit is empty. Board first and hold the top slot.</p></div>
+    {% endfor %}
+
+    <div class="grid-2" style="margin-top: var(--space-8);">
+      {% if top_families %}
+      <div class="panel" style="margin-bottom: 0;">
+        <p class="eyebrow" style="color: var(--star-b);">// B · FAMILY WARS</p>
+        {% for fam in top_families %}
+        <div class="quest-row">
+          <span>#{{ loop.index }} {{ fam.name }}</span>
+          <span style="color: var(--star-b); font-weight: 600;">{{ fam.score }} pts</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% if top_ripplers %}
+      <div class="panel" style="margin-bottom: 0;">
+        <p class="eyebrow" style="color: var(--star-a);">// A · RIPPLE CHAINS</p>
+        {% for r_user in top_ripplers %}
+        <div class="quest-row">
+          <span>#{{ loop.index }} {{ r_user.nickname }}</span>
+          <span style="color: var(--star-a); font-weight: 600;">{{ r_user.count }} waves</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </main>
+
+  <!-- Ripple flyer modal -->
+  <div id="bulletinModal" class="modal hidden">
+    <div class="modal-panel" style="text-align: center;">
+      <p class="eyebrow" style="color: var(--star-a);">// A · RIPPLE FLYER</p>
+      <p class="body muted" style="margin-bottom: var(--space-4);">Share your QR node.</p>
+      <img id="flyerPreview" src="" alt="Ripple flyer" style="max-width: 100%; border: 1px solid var(--line-strong); border-radius: var(--radius-md); margin-bottom: var(--space-4);">
+      <div style="display: flex; gap: var(--space-2); flex-wrap: wrap; justify-content: center;">
+        <a id="downloadFlyerBtn" href="#" download class="btn-secondary">Save PNG</a>
+        <button onclick="copyBulletinCaption()" class="btn-secondary">Copy caption</button>
+        <button onclick="verifyBigoPost()" class="btn-primary">Verify post (+10 pts)</button>
+        <button onclick="document.getElementById('bulletinModal').classList.add('hidden')" class="btn-secondary">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Multi-orbit boarding modal -->
+  <div id="multiJoinModal" class="modal hidden">
+    <div class="modal-panel">
+      <p class="eyebrow">// A · MULTI-ORBIT BOARDING</p>
+      <p class="body muted" style="margin-bottom: var(--space-4);">Board all platforms. Enter three or more for the bonus.</p>
+      <div class="grid-2" style="margin-bottom: var(--space-4);">
+        {% for key, meta in platforms.items() %}
+        <div>
+          <p class="label muted" style="margin-bottom: 4px;">{{ meta.name }}</p>
+          <input data-plat="{{ key }}" type="text" placeholder="Your ID / handle" class="field multi-plat-input">
+        </div>
+        {% endfor %}
+      </div>
+      <input id="multiFamilyTag" type="text" placeholder="Family tag (optional)" class="field" style="text-transform: uppercase; margin-bottom: var(--space-4);">
+
+      {% if my_agency_links %}
+      <div style="border: 1px solid var(--star-b); border-radius: var(--radius-md); padding: var(--space-4); margin-bottom: var(--space-4);">
+        <p class="eyebrow" style="color: var(--star-b);">// B · {{ agency_brand | upper }}</p>
+        <p class="body muted" style="margin-bottom: var(--space-2);">
+          Join our official agency on a platform below, then claim your +50 point bonus and 48-hour pin.
+        </p>
+        <div style="display: flex; gap: var(--space-2); flex-wrap: wrap; margin-bottom: var(--space-4);">
+          {% for key, url in my_agency_links.items() %}
+          <a href="{{ url }}" target="_blank" rel="noopener" class="btn-secondary">Apply on {{ platforms[key].name }}</a>
+          {% endfor %}
+        </div>
+        <div class="input-row" style="margin-bottom: 0;">
+          <select id="bonusAppSelect" class="field" style="max-width: 160px;">
+            {% for key in my_agency_links.keys() %}
+            <option value="{{ key }}">{{ platforms[key].name }}</option>
+            {% endfor %}
+          </select>
+          <input id="bonusNewAppId" type="text" placeholder="Your new ID" class="field">
+          <button onclick="claimAgencyBonus()" class="btn-primary">Claim +50 pts</button>
+        </div>
+      </div>
+      {% endif %}
+
+      <div style="display: flex; gap: var(--space-2);">
+        <button onclick="submitAllTrains()" class="btn-primary" style="width: 100%;">Board selected orbits</button>
+        <button onclick="document.getElementById('multiJoinModal').classList.add('hidden')" class="btn-secondary">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/account-link.js" defer></script>
+  <script>
+    const activePlatform = "{{ platform }}";
+    // Set from the signed-in account's linked Bigo ID (see the x3:account listener below).
+    let currentUser = "";
+    const refId = new URLSearchParams(window.location.search).get("ref") || "";
+
+    document.addEventListener("x3:account", (event) => {
+      currentUser = event.detail.bigo_id || "";
+      if (currentUser) joinTrain();
+    });
+
+    async function joinTrain() {
+      const bid = document.getElementById("myBigoId").value.trim();
+      if (!bid) return;
+      const form = new FormData();
+      form.append("bigo_id", bid);
+      form.append("platform", activePlatform);
+      form.append("family_tag", document.getElementById("myFamilyTag").value.trim());
+      if (refId) form.append("ref", refId);
+
+      const res = await fetch("/join", { method: "POST", body: form });
+      const data = await res.json();
+      if (!res.ok) return alert(data.detail);
+
+      currentUser = bid;
+      document.getElementById("userStats").classList.remove("hidden");
+      document.getElementById("userPoints").innerText = data.user.points;
+      document.getElementById("myProfileLink").href = `/u/${activePlatform}/${bid}`;
+      loadDailyTasks();
+    }
+
+    async function handleFollow(targetId, profileUrl) {
+      if (!currentUser) return alert("Log in and link your Bigo ID first.");
+      if (currentUser === targetId) return;
+      const btn = document.getElementById(`btn-${targetId}`);
+      const form = new FormData();
+      form.append("follower_id", currentUser);
+      form.append("target_id", targetId);
+      form.append("platform", activePlatform);
+
+      const startRes = await fetch("/follow/start", { method: "POST", body: form });
+      if (!startRes.ok) return alert((await startRes.json()).detail);
+
+      window.open(profileUrl, "_blank", "noopener");
+      btn.innerText = "Wait 5s";
+      btn.className = "btn-secondary";
+      setTimeout(() => {
+        btn.innerText = "Claim +1 pt";
+        btn.className = "btn-violet";
+        btn.onclick = () => verifyFollow(targetId);
+      }, 5000);
+    }
+
+    async function verifyFollow(targetId) {
+      const form = new FormData();
+      form.append("follower_id", currentUser);
+      form.append("target_id", targetId);
+      form.append("platform", activePlatform);
+      const res = await fetch("/follow/verify", { method: "POST", body: form });
+      const data = await res.json();
+      if (!res.ok) return alert(data.detail);
+
+      const btn = document.getElementById(`btn-${targetId}`);
+      btn.innerText = "Followed";
+      btn.disabled = true;
+      btn.className = "btn-secondary";
+      const ptsEl = document.getElementById("userPoints");
+      ptsEl.innerText = parseInt(ptsEl.innerText) + data.points_earned;
+      loadDailyTasks();
+    }
+
+    async function buyVip() {
+      const form = new FormData();
+      form.append("bigo_id", currentUser);
+      form.append("platform", activePlatform);
+      const res = await fetch("/boost/vip", { method: "POST", body: form });
+      if (res.ok) location.reload();
+      else alert((await res.json()).detail);
+    }
+
+    async function buyCryptoVip(tier) {
+      const form = new FormData();
+      form.append("bigo_id", currentUser);
+      form.append("tier", tier);
+      const res = await fetch("/checkout/crypto", { method: "POST", body: form });
+      const data = await res.json();
+      if (res.ok) window.location.href = data.invoice_url;
+      else alert(data.detail);
+    }
+
+    async function buyStripeVip(tier) {
+      const form = new FormData();
+      form.append("bigo_id", currentUser);
+      form.append("tier", tier);
+      const res = await fetch("/checkout/stripe", { method: "POST", body: form });
+      const data = await res.json();
+      if (res.ok) window.location.href = data.checkout_url;
+      else alert(data.detail);
+    }
+
+    function openBulletinModal() {
+      const url = `/flyer/${currentUser}.png?t=${Date.now()}`;
+      document.getElementById("flyerPreview").src = url;
+      document.getElementById("downloadFlyerBtn").href = url;
+      document.getElementById("bulletinModal").classList.remove("hidden");
+    }
+
+    function copyBulletinCaption() {
+      const text = `X3·STAR // {{ p_meta.name }} Orbit — Follow and ride the chain: https://{{ domain }}/ripple/${currentUser} #BigoFollowTrain`;
+      navigator.clipboard.writeText(text);
+    }
+
+    function copyInvite() {
+      navigator.clipboard.writeText(`https://{{ domain }}/ripple/${currentUser}`);
+    }
+
+    async function verifyBigoPost() {
+      const form = new FormData();
+      form.append("bigo_id", currentUser);
+      const res = await fetch("/bulletin/verify", { method: "POST", body: form });
+      const data = await res.json();
+      if (!res.ok) return alert(data.detail);
+      document.getElementById("userPoints").innerText = data.new_total;
+      document.getElementById("bulletinModal").classList.add("hidden");
+    }
+
+    async function loadDailyTasks() {
+      const res = await fetch(`/api/daily/status/${encodeURIComponent(currentUser)}`);
+      if (!res.ok) return;
+      const data = await res.json();
+
+      const dayNum = (data.signin_day % 7) + 1;
+      document.getElementById("signinStreakBadge").innerText = `DAY ${dayNum}/7`;
+      const signBtn = document.getElementById("dailySigninBtn");
+      if (data.signed_in_today) {
+        signBtn.innerText = "Checked in today";
+        signBtn.disabled = true;
+        signBtn.className = "btn-secondary";
+      } else {
+        signBtn.innerText = `Claim day ${dayNum} check-in (+${data.next_reward} pts)`;
+      }
+
+      document.getElementById("dailyQuestsList").innerHTML = data.quests.map(q => {
+        let action = `<span class="label muted">${q.progress}/${q.target}</span>`;
+        if (q.claimed) {
+          action = `<span class="label" style="color: var(--star-a);">CLAIMED</span>`;
+        } else if (q.completed) {
+          action = `<button onclick="claimQuest('${q.key}')" class="btn-primary">Claim +${q.reward}</button>`;
+        }
+        return `<div class="quest-row"><span>${q.title}</span>${action}</div>`;
+      }).join("");
+    }
+
+    async function claimDailySignin() {
+      const form = new FormData();
+      form.append("bigo_id", currentUser);
+      const res = await fetch("/daily/signin", { method: "POST", body: form });
+      const data = await res.json();
+      if (!res.ok) return alert(data.detail);
+      document.getElementById("userPoints").innerText = data.new_points;
+      loadDailyTasks();
+    }
+
+    async function claimQuest(key) {
+      const form = new FormData();
+      form.append("bigo_id", currentUser);
+      form.append("quest_key", key);
+      const res = await fetch("/daily/quest/claim", { method: "POST", body: form });
+      const data = await res.json();
+      if (res.ok) {
+        document.getElementById("userPoints").innerText = data.new_points;
+        loadDailyTasks();
+      }
+    }
+
+    async function claimDailySpin() {
+      const form = new FormData();
+      form.append("bigo_id", currentUser);
+      const res = await fetch("/spin/daily", { method: "POST", body: form });
+      const data = await res.json();
+      if (!res.ok) return alert(data.detail);
+      document.getElementById("userPoints").innerText = data.points;
+      alert(data.prize);
+      loadDailyTasks();
+    }
+
+    async function redeemPromo() {
+      if (!currentUser) return alert("Log in and link your Bigo ID first.");
+      const code = document.getElementById("promoCodeInput").value.trim();
+      if (!code) return alert("Enter a promo code.");
+      const form = new FormData();
+      form.append("bigo_id", currentUser);
+      form.append("code", code);
+      const res = await fetch("/voucher/redeem", { method: "POST", body: form });
+      const data = await res.json();
+      if (!res.ok) return alert(data.detail);
+      alert(`Redeemed. ${data.hours_added} hours of VIP pin activated.`);
+      location.reload();
+    }
+
+    let activeRaidTarget = null;
+    async function refreshRaidStatus() {
+      const res = await fetch("/api/raid/status");
+      if (!res.ok) return;
+      const data = await res.json();
+      activeRaidTarget = data.target;
+      const mins = String(Math.floor(data.seconds_remaining / 60)).padStart(2, "0");
+      const secs = String(data.seconds_remaining % 60).padStart(2, "0");
+      document.getElementById("raidTitle").innerText = data.is_raiding_now
+        ? "// C · FLASH RAID ACTIVE NOW"
+        : `// C · FLASH RAID IN ${mins}:${secs}`;
+      document.getElementById("raidSub").innerText = activeRaidTarget
+        ? `Target node: ${activeRaidTarget.nickname} (${activeRaidTarget.bigo_id})`
+        : "Waiting for next live node.";
+    }
+    setInterval(refreshRaidStatus, 5000);
+    refreshRaidStatus();
+
+    async function refreshRaffleStatus() {
+      const res = await fetch("/api/raffle/status");
+      if (!res.ok) return;
+      const data = await res.json();
+      const mins = String(Math.floor(data.seconds_remaining / 60)).padStart(2, "0");
+      const secs = String(data.seconds_remaining % 60).padStart(2, "0");
+      document.getElementById("raffleCountdown").innerText = `NEXT DRAW ${mins}:${secs}`;
+      document.getElementById("rafflePool").innerText = data.pool_size;
+    }
+    setInterval(refreshRaffleStatus, 15000);
+    refreshRaffleStatus();
+
+    async function joinFlashRaid() {
+      if (!activeRaidTarget) return;
+      window.open(activeRaidTarget.platform === "bigo"
+        ? `https://bigo.tv/${activeRaidTarget.bigo_id}`
+        : `/u/${activeRaidTarget.platform}/${activeRaidTarget.bigo_id}`, "_blank", "noopener");
+      if (!currentUser) return;
+      const form = new FormData();
+      form.append("bigo_id", currentUser);
+      const res = await fetch("/raid/join-drop", { method: "POST", body: form });
+      if (res.ok) document.getElementById("userPoints").innerText = (await res.json()).new_points;
+      else alert((await res.json()).detail);
+    }
+
+    async function claimAgencyBonus() {
+      if (!currentUser) return alert("Board the train with your primary ID first.");
+      const form = new FormData();
+      form.append("bigo_id", currentUser);
+      form.append("target_app", document.getElementById("bonusAppSelect").value);
+      form.append("new_app_id", document.getElementById("bonusNewAppId").value.trim());
+      const res = await fetch("/agency/claim-bonus", { method: "POST", body: form });
+      const data = await res.json();
+      if (!res.ok) return alert(data.detail);
+      alert(data.message);
+      document.getElementById("userPoints").innerText = data.points;
+    }
+
+    async function submitAllTrains() {
+      const accounts = {};
+      document.querySelectorAll(".multi-plat-input").forEach(inp => {
+        if (inp.value.trim()) accounts[inp.dataset.plat] = inp.value.trim();
+      });
+      if (!Object.keys(accounts).length) return alert("Enter at least one ID.");
+
+      const form = new FormData();
+      form.append("accounts_json", JSON.stringify(accounts));
+      form.append("family_tag", document.getElementById("multiFamilyTag").value.trim());
+      if (refId) form.append("ref", refId);
+      const res = await fetch("/join/all", { method: "POST", body: form });
+      if (res.ok) location.reload();
+      else alert((await res.json()).detail);
+    }
+  </script>
+</body>
+</html>

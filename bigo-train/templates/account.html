@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>X3·STAR // Account</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/tokens.css">
+  <link rel="stylesheet" href="/static/x3-terminal.css">
+</head>
+<body>
+  <header class="nav">
+    <a href="/" class="wordmark">X3·STAR</a>
+    <nav class="nav-links">
+      <a href="/train">// Train</a>
+      <a href="/scouts">// Scouts</a>
+      <a href="/bounty">// Bounty</a>
+      <a href="/affiliate">// Partner</a>
+      <a href="/account" aria-current="page">// Account</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section style="padding: var(--space-8) 0 var(--space-4);">
+      <p class="eyebrow">// ACCOUNT</p>
+      <h1 class="h1">Your account<span class="cursor">_</span></h1>
+      <p class="body-lg muted" style="margin-top: var(--space-2);">
+        Linking a Bigo ID proves you own it. You get a one-time code to post on that profile.
+      </p>
+    </section>
+
+    {% if notice %}
+    <p class="body" role="status" style="color: var(--star-a);">{{ notice }}</p>
+    {% endif %}
+
+    <section class="panel">
+      <p class="eyebrow">Signed in as {{ account.username }}</p>
+      <form method="post" action="/logout" style="display: flex; flex-direction: column; gap: var(--space-2);">
+        <button class="btn-secondary" type="submit" style="align-self: flex-start;">Log out</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <p class="eyebrow">// BIGO LINK</p>
+      {% if error %}
+      <p class="body" role="alert" style="color: var(--star-c);">{{ error }}</p>
+      {% endif %}
+
+      {% if account.bigo_id %}
+      <div class="row">
+        <span class="label muted">Bigo ID</span>
+        <span>{{ account.bigo_id }} <span class="tag tag-a">Linked and verified</span></span>
+      </div>
+      <div class="row">
+        <span class="label muted">Verified on</span>
+        <span>{{ account.verified_text }}</span>
+      </div>
+      <p class="body" style="margin-top: var(--space-4);">
+        <a href="/u/{{ account.bigo_id }}" style="color: var(--star-b);">Open your rider card</a>
+      </p>
+      <form method="post" action="/account/link/remove" style="display: flex; flex-direction: column; gap: var(--space-2); margin-top: var(--space-4);">
+        <button class="btn-secondary" type="submit" style="align-self: flex-start;">Remove link</button>
+      </form>
+      {% else %}
+        {% if claim %}
+        <p class="label muted">Your code for {{ claim.bigo_id }}</p>
+        <p class="h2">{{ claim.code }}</p>
+        <p class="body">Post this exact code publicly on your Bigo profile (Posts tab), then press Verify.</p>
+        <form method="post" action="/account/link/verify" style="display: flex; flex-direction: column; gap: var(--space-2); margin-top: var(--space-2); margin-bottom: var(--space-4);">
+          <button class="btn-primary" type="submit" style="align-self: flex-start;">Verify</button>
+        </form>
+        {% endif %}
+      <form method="post" action="/account/link/start" style="display: flex; flex-direction: column; gap: var(--space-2);">
+        <label class="label muted" for="bigo_id">Bigo ID</label>
+        <input class="field" id="bigo_id" name="bigo_id" type="text" value="{{ bigo_id_value }}" autocapitalize="off" spellcheck="false">
+        {% if claim %}
+        <button class="btn-secondary" type="submit" style="align-self: flex-start;">Get a new code</button>
+        {% else %}
+        <button class="btn-primary" type="submit" style="align-self: flex-start;">Get link code</button>
+        {% endif %}
+      </form>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>

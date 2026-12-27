@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>X3·STAR // Tournament</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/tokens.css">
+  <link rel="stylesheet" href="/static/x3-terminal.css">
+  <style>
+    .board-row { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); padding: var(--space-2) 0; border-bottom: 1px solid var(--line); }
+    .board-row:last-child { border-bottom: none; }
+    .avatar { width: 40px; height: 40px; border-radius: var(--radius-sm); border: 1px solid var(--line-strong); object-fit: cover; }
+  </style>
+  <script src="/static/account-link.js" defer></script>
+</head>
+<body>
+  <header class="nav">
+    <a href="/" class="wordmark">X3·STAR</a>
+    <nav class="nav-links">
+      <a href="/train">// Train</a>
+      <a href="/scouts">// Scouts</a>
+      <a href="/bounty">// Bounty</a>
+      <a href="/affiliate">// Partner</a>
+      <a href="/account">// Account</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section style="padding: var(--space-8) 0 var(--space-4);">
+      <p class="eyebrow" style="color: var(--star-c);">// P · PLAY · LIVE TOURNAMENT ROOM</p>
+      <h1 class="h1">{% if tournament %}{{ tournament.title }}{% else %}Tournament{% endif %}<span class="cursor">_</span></h1>
+      <p class="body-lg muted" style="margin-top: var(--space-2);">
+        {% if tournament %}
+          Live now in the multi-guest room. {{ tournament.live_note or "Board the train, claim a mic, and climb." }}
+        {% else %}
+          No tournament running right now. Board the train to qualify for the next one.
+        {% endif %}
+      </p>
+    </section>
+
+    {% if tournament %}
+    <section class="panel">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); flex-wrap: wrap;">
+        <div>
+          <p class="eyebrow" style="color: var(--star-a);">// C · CLIMB BOARD · TOP 5 LIVE</p>
+          <p class="body muted">Seats go to whoever holds the highest rank when the mic opens.</p>
+        </div>
+        <a href="/train" class="btn-primary">Board the train</a>
+      </div>
+      {% for rider in riders %}
+      <div class="board-row">
+        <div style="display: flex; align-items: center; gap: var(--space-2); min-width: 0;">
+          <span class="tag tag-a">0{{ rider.rank }}</span>
+          <img src="{{ rider.avatar }}" alt="" class="avatar">
+          <span style="font-weight: 600;">{{ rider.nickname }}</span>
+          {% if rider.is_vip %}<span class="tag tag-b">B // VIP</span>{% endif %}
+        </div>
+        <span style="color: var(--star-a); font-weight: 600;">{{ rider.points }} credits</span>
+      </div>
+      {% else %}
+      <p class="body muted">The board is empty. Be the first node.</p>
+      {% endfor %}
+    </section>
+
+    <section class="panel">
+      <p class="eyebrow" style="color: var(--star-c);">// C · LIVE CODE DROPS</p>
+      {% for d in drops %}
+      <div class="board-row">
+        <div>
+          <span class="tag tag-c">{{ d.code }}</span>
+          <span class="body muted" style="margin-left: var(--space-2);">{{ d.hours }}h VIP · up to {{ d.max_uses }} riders</span>
+        </div>
+        {% if d.active %}
+        <button onclick="claimCode('{{ d.code }}')" class="btn-secondary">Claim code</button>
+        {% else %}
+        <span class="label muted">EXPIRED</span>
+        {% endif %}
+      </div>
+      {% else %}
+      <p class="body muted">No codes dropped yet. Stay in the room.</p>
+      {% endfor %}
+    </section>
+    {% endif %}
+
+    <section class="panel">
+      <p class="eyebrow" style="color: var(--star-b);">// B · ROOM SHOUTOUT</p>
+      <p class="body muted" style="margin-bottom: var(--space-4);">
+        Copy this into the room chat or your Bigo Bar to pull riders into the tournament.
+      </p>
+      <div style="display: flex; gap: var(--space-2); flex-wrap: wrap;">
+        <input id="shoutId" type="text" placeholder="Log in and link your Bigo ID" class="field" style="max-width: 240px;" data-bigo-id>
+        <button onclick="copyShoutout()" class="btn-secondary">Copy shoutout</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <p class="eyebrow">// NEXT FLASH RAID</p>
+      <p id="raidLine" class="body muted">Synchronizing.</p>
+    </section>
+  </main>
+
+  <script>
+    function copyShoutout() {
+      const id = document.getElementById("shoutId").value.trim();
+      if (!id) return alert("Log in and link your Bigo ID first.");
+      navigator.clipboard.writeText(
+        `X3·STAR tournament is live. Board the train, claim a mic, and take the crown: https://{{ domain }}/ripple/${id} #BigoLive`
+      );
+    }
+
+    async function claimCode(code) {
+      const id = document.getElementById("shoutId").value.trim();
+      if (!id) return alert("Log in and link your Bigo ID first.");
+      const form = new FormData();
+      form.append("bigo_id", id);
+      form.append("code", code);
+      const res = await fetch("/voucher/redeem", { method: "POST", body: form });
+      const data = await res.json();
+      if (!res.ok) return alert(data.detail);
+      alert(`Redeemed. ${data.hours_added} hours of VIP pin activated.`);
+      location.reload();
+    }
+
+    async function refreshRaid() {
+      const res = await fetch("/api/raid/status");
+      if (!res.ok) return;
+      const d = await res.json();
+      const mins = String(Math.floor(d.seconds_remaining / 60)).padStart(2, "0");
+      const secs = String(d.seconds_remaining % 60).padStart(2, "0");
+      document.getElementById("raidLine").innerText = d.is_raiding_now
+        ? `Raid active now. Target: ${d.target ? d.target.nickname : "top node"}.`
+        : `Next drop in ${mins}:${secs}. Be live and in a room.`;
+    }
+    refreshRaid();
+    setInterval(refreshRaid, 5000);
+  </script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>X3·STAR // Talent Scouts</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/tokens.css">
+  <link rel="stylesheet" href="/static/x3-terminal.css">
+</head>
+<body>
+  <header class="nav">
+    <a href="/" class="wordmark">X3·STAR</a>
+    <nav class="nav-links">
+      <a href="/train">// Train</a>
+      <a href="/bounty">// Bounty</a>
+      <a href="/affiliate">// Partner</a>
+      <a href="/account">// Account</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section style="padding: var(--space-8) 0 var(--space-4);">
+      <p class="eyebrow" style="color: var(--star-b);">// A · AI + LEARN · ROSTER DIRECTORY</p>
+      <h1 class="h1">Talent scouts<span class="cursor">_</span></h1>
+      <p class="body-lg muted" style="margin-top: var(--space-2);">
+        Apply to our official creator network or unlock direct contact handles for active broadcasters.
+      </p>
+    </section>
+
+    {% if my_agency_links %}
+    <section class="panel" style="border-color: var(--star-b);">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-2);">
+        <span class="tag tag-b">A // OFFICIAL NETWORK</span>
+        <span class="tag tag-c">C // +50 VIP CREDITS</span>
+      </div>
+      <h2 class="h2" style="font-size: 20px; margin-bottom: var(--space-2);">{{ agency_brand }}</h2>
+      <p class="body muted" style="margin-bottom: var(--space-4);">
+        Join our official agency roster to earn host payouts and receive a 48-hour priority pin on the train.
+      </p>
+      <div style="display: flex; gap: var(--space-2); flex-wrap: wrap;">
+        {% for key, url in my_agency_links.items() %}
+        <a href="{{ url }}" target="_blank" rel="noopener" class="btn-primary">Apply on {{ platforms[key].name }}</a>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    {% if not unlocked %}
+    <form method="get" action="/scouts" class="panel" style="display: flex; gap: var(--space-2);">
+      <input name="pass_key" type="text" placeholder="Enter agency scout pass key" class="field">
+      <button class="btn-secondary">Unlock contacts</button>
+    </form>
+    {% endif %}
+
+    <section class="panel">
+      <p class="eyebrow" style="color: var(--star-b);">// OPEN ROSTER NODES · {{ talents|length }}</p>
+      {% for t in talents %}
+      <div class="row">
+        <div>
+          <p style="font-weight: 600;">{{ t.nickname }} <span class="muted">· ID {{ t.bigo_id }}</span></p>
+          <p class="body muted">
+            Waves: {{ t.ripple_count or 0 }} · Streak: {{ t.streak or 0 }}d ·
+            {% if unlocked %}
+              <span style="color: var(--star-a);">Contact: {{ t.agency_contact or 'Message in app' }}</span>
+            {% else %}
+              <span>Contact locked</span>
+            {% endif %}
+          </p>
+        </div>
+        <a href="https://bigo.tv/{{ t.bigo_id }}" target="_blank" rel="noopener" class="btn-secondary">Inspect</a>
+      </div>
+      {% else %}
+      <p class="body muted">No open creator nodes listed yet.</p>
+      {% endfor %}
+    </section>
+  </main>
+</body>
+</html>

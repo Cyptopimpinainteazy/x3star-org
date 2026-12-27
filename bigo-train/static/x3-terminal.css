@@ -1,0 +1,109 @@
+/* X3·STAR shared terminal layout. Colours and type come from tokens.css. */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--void);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 22px;
+  padding-bottom: var(--space-16);
+}
+a { color: inherit; text-decoration: none; }
+button, input, select {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  border-radius: var(--radius-sm);
+}
+button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible {
+  outline: 2px solid var(--star-b);
+  outline-offset: 2px;
+}
+.nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-4);
+  border-bottom: 1px solid var(--line);
+}
+@media (min-width: 768px) { .nav { padding: var(--space-4) var(--space-16); } }
+.wordmark { font-family: var(--font-display); font-size: 20px; font-weight: 800; }
+.nav-links { display: flex; gap: var(--space-4); }
+.nav-links a { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.nav-links a:hover { color: var(--star-a); }
+/* Six links do not fit beside the wordmark on a phone: let the nav wrap onto two rows. */
+@media (max-width: 767px) {
+  .nav { flex-wrap: wrap; row-gap: var(--space-2); }
+  .nav-links { flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
+}
+.container { max-width: 780px; margin: 0 auto; padding: var(--space-4); }
+@media (min-width: 768px) { .container { padding: var(--space-8) var(--space-16); } }
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--star-a);
+  margin-bottom: var(--space-2);
+}
+.cursor { color: var(--star-a); animation: blink 1s step-end infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .cursor { animation: none; } }
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--line);
+}
+.row:last-child { border-bottom: none; }
+.field {
+  width: 100%;
+  background: var(--void);
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+  padding: var(--space-2) var(--space-4);
+}
+.btn-primary {
+  display: inline-block;
+  background: var(--star-a);
+  color: var(--on-star);
+  border: 1px solid var(--star-a);
+  font-weight: 600;
+  padding: var(--space-2) var(--space-4);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn-secondary {
+  display: inline-block;
+  background: var(--void);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  font-weight: 600;
+  padding: var(--space-2) var(--space-4);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.tag {
+  display: inline-block;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-strong);
+}
+.tag-a { color: var(--star-a); border-color: var(--star-a); }
+.tag-b { color: var(--star-b); border-color: var(--star-b); }
+.tag-c { background: var(--star-c); color: var(--on-star); border-color: var(--star-c); font-weight: 600; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
+.muted { color: var(--muted); }
+.hidden { display: none !important; }

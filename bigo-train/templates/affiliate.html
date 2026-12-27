@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>X3·STAR // Partner Ledger</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/tokens.css">
+  <link rel="stylesheet" href="/static/x3-terminal.css">
+  <script src="/static/account-link.js" defer></script>
+</head>
+<body>
+  <header class="nav">
+    <a href="/" class="wordmark">X3·STAR</a>
+    <nav class="nav-links">
+      <a href="/train">// Train</a>
+      <a href="/scouts">// Scouts</a>
+      <a href="/bounty">// Bounty</a>
+      <a href="/account">// Account</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section style="padding: var(--space-8) 0 var(--space-4);">
+      <p class="eyebrow">// C · CHAIN · 25 PERCENT REVENUE SHARE</p>
+      <h1 class="h1">Partner ledger<span class="cursor">_</span></h1>
+      <p class="body-lg muted" style="margin-top: var(--space-2);">
+        Earn 25 percent on every VIP pin or flash raid purchased by your referred nodes.
+      </p>
+    </section>
+
+    <section class="panel">
+      <div style="display: flex; gap: var(--space-2); margin-bottom: var(--space-4);">
+        <input id="affBigoId" type="text" placeholder="Log in and link your Bigo ID" class="field" data-bigo-id>
+        <button onclick="loadAffStats()" class="btn-primary">Load ledger</button>
+      </div>
+      <p id="affNotice" class="body muted" role="alert" style="color: var(--star-c);" hidden></p>
+      <p class="body muted" data-show-when="anonymous unlinked" hidden>
+        Your ledger loads after you <a href="/login" style="color: var(--star-b);">log in</a> and link your Bigo ID on your <a href="/account" style="color: var(--star-b);">Account</a> page.
+      </p>
+
+      <div id="affDashboard" class="hidden" style="border-top: 1px solid var(--line); padding-top: var(--space-4);">
+        <div class="grid-3" style="margin-bottom: var(--space-4);">
+          <div class="panel" style="margin-bottom: 0;">
+            <p class="eyebrow">Available</p>
+            <p id="affBalance" class="h2" style="font-size: 20px; color: var(--star-a);">$0.00</p>
+          </div>
+          <div class="panel" style="margin-bottom: 0;">
+            <p class="eyebrow">Lifetime</p>
+            <p id="affTotal" class="h2" style="font-size: 20px;">$0.00</p>
+          </div>
+          <div class="panel" style="margin-bottom: 0;">
+            <p class="eyebrow">Referrals</p>
+            <p id="affRefs" class="h2" style="font-size: 20px;">0</p>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: var(--space-2); flex-wrap: wrap; margin-bottom: var(--space-4);">
+          <button onclick="copyAffLink()" class="btn-secondary">Copy partner link</button>
+          <button onclick="convertToVip()" class="btn-secondary">Convert $1.50 to 24h VIP</button>
+        </div>
+
+        <p class="eyebrow">// PAYOUT REQUEST ($20.00 MINIMUM)</p>
+        <div style="display: flex; gap: var(--space-2); flex-wrap: wrap;">
+          <select id="payMethod" class="field" style="max-width: 160px;">
+            <option>USDT (TRC20)</option>
+            <option>PayPal</option>
+            <option>CashApp</option>
+          </select>
+          <input id="payDest" type="text" placeholder="Wallet address or handle" class="field" style="max-width: 260px;">
+          <button onclick="requestPayout()" class="btn-secondary">Withdraw</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <p class="eyebrow">// TOP PARTNER NODES</p>
+      {% for a in top_affiliates %}
+      <div class="row">
+        <span>0{{ loop.index }} · {{ a.nickname }}</span>
+        <span style="color: var(--star-a); font-weight: 600;">${{ a.earned }}</span>
+      </div>
+      {% else %}
+      <p class="body muted">No partner payouts recorded yet.</p>
+      {% endfor %}
+    </section>
+  </main>
+
+  <script>
+    document.addEventListener("x3:account", (event) => {
+      if (event.detail.bigo_id) loadAffStats();
+    });
+
+    async function loadAffStats() {
+      const res = await fetch("/api/affiliate/me");
+      const notice = document.getElementById("affNotice");
+      if (!res.ok) {
+        notice.innerText = (await res.json()).detail;
+        notice.hidden = false;
+        return;
+      }
+      notice.hidden = true;
+      const data = await res.json();
+      document.getElementById("affDashboard").classList.remove("hidden");
+      document.getElementById("affBalance").innerText = `$${data.balance.toFixed(2)}`;
+      document.getElementById("affTotal").innerText = `$${data.total_earned.toFixed(2)}`;
+      document.getElementById("affRefs").innerText = data.referrals;
+    }
+
+    function copyAffLink() {
+      const id = document.getElementById("affBigoId").value.trim();
+      navigator.clipboard.writeText(`https://{{ domain }}/ripple/${encodeURIComponent(id)}`);
+    }
+
+    async function convertToVip() {
+      const form = new FormData();
+      form.append("bigo_id", document.getElementById("affBigoId").value.trim());
+      const res = await fetch("/affiliate/convert-vip", { method: "POST", body: form });
+      if (res.ok) loadAffStats();
+      else alert((await res.json()).detail);
+    }
+
+    async function requestPayout() {
+      const form = new FormData();
+      form.append("bigo_id", document.getElementById("affBigoId").value.trim());
+      form.append("method", document.getElementById("payMethod").value);
+      form.append("destination", document.getElementById("payDest").value);
+      const res = await fetch("/affiliate/payout", { method: "POST", body: form });
+      if (res.ok) loadAffStats();
+      else alert((await res.json()).detail);
+    }
+  </script>
+</body>
+</html>

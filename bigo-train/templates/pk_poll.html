@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>X3·STAR // {{ h1.nickname }} vs {{ h2.nickname }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/tokens.css">
+  <link rel="stylesheet" href="/static/x3-terminal.css">
+  <script src="/static/account-link.js" defer></script>
+</head>
+<body>
+  <header class="nav">
+    <a href="/" class="wordmark">X3·STAR</a>
+    <nav class="nav-links">
+      <a href="/train">// Train</a>
+      <a href="/scouts">// Scouts</a>
+      <a href="/bounty">// Bounty</a>
+      <a href="/account">// Account</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section style="padding: var(--space-8) 0 var(--space-4);">
+      <p class="eyebrow" style="color: var(--star-c);">// P · PLAY · LIVE PK PREDICTION</p>
+      <h1 class="h1">{{ h1.nickname }} vs {{ h2.nickname }}<span class="cursor">_</span></h1>
+      <p class="body-lg muted" style="margin-top: var(--space-2);">
+        Cast a prediction vote before the match closes. Verified riders earn +2 credits.
+      </p>
+    </section>
+
+    <section class="panel">
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); margin-bottom: var(--space-4);">
+        <div class="panel" style="margin-bottom: 0; border-color: var(--star-a);">
+          <span class="tag tag-a" style="margin-bottom: var(--space-2);">A // NODE 01</span>
+          <img src="{{ h1.avatar }}" alt="{{ h1.nickname }}" style="width: 72px; height: 72px; border-radius: var(--radius-sm); border: 1px solid var(--line-strong); object-fit: cover; display: block; margin-bottom: var(--space-2);">
+          <p style="font-weight: 600; margin-bottom: var(--space-2);">{{ h1.nickname }}</p>
+          <button onclick="castVote('v1')" class="btn-primary" style="width: 100%;">Vote {{ h1.nickname[:12] }}</button>
+        </div>
+
+        <div class="panel" style="margin-bottom: 0; border-color: var(--star-c);">
+          <span class="tag tag-c" style="margin-bottom: var(--space-2);">C // NODE 02</span>
+          <img src="{{ h2.avatar }}" alt="{{ h2.nickname }}" style="width: 72px; height: 72px; border-radius: var(--radius-sm); border: 1px solid var(--line-strong); object-fit: cover; display: block; margin-bottom: var(--space-2);">
+          <p style="font-weight: 600; margin-bottom: var(--space-2);">{{ h2.nickname }}</p>
+          <button onclick="castVote('v2')" class="btn-secondary" style="width: 100%; border-color: var(--star-c); color: var(--star-c);">Vote {{ h2.nickname[:12] }}</button>
+        </div>
+      </div>
+
+      <!-- Tug-of-war telemetry bar -->
+      <div style="margin-bottom: var(--space-4);">
+        <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px;">
+          <span style="color: var(--star-a);">A · {{ pct1 }}% ({{ v1 }} votes)</span>
+          <span style="color: var(--star-c);">C · {{ pct2 }}% ({{ v2 }} votes)</span>
+        </div>
+        <div style="width: 100%; height: 10px; background: var(--void); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); display: flex; overflow: hidden;">
+          <div style="width: {{ pct1 }}%; background: var(--star-a); height: 100%;"></div>
+          <div style="width: {{ pct2 }}%; background: var(--star-c); height: 100%;"></div>
+        </div>
+      </div>
+
+      <input id="voterBigoId" type="text" placeholder="Your linked Bigo ID (optional: +2 credits)" class="field" data-bigo-id>
+      <p class="body muted" data-show-when="anonymous unlinked" hidden style="margin-top: var(--space-2);">
+        Your vote counts either way. Log in and link your Bigo ID on your <a href="/account" style="color: var(--star-b);">Account</a> page to earn the +2 credits.
+      </p>
+    </section>
+  </main>
+
+  <script>
+    async function castVote(side) {
+      const form = new FormData();
+      form.append("side", side);
+      form.append("voter_id", document.getElementById("voterBigoId").value);
+      const res = await fetch(window.location.pathname + "/vote", { method: "POST", body: form });
+      const data = await res.json();
+      if (res.ok) {
+        if (data.bonus_awarded) alert("Vote counted. +2 credits added.");
+        location.reload();
+      } else {
+        alert(data.detail);
+      }
+    }
+  </script>
+</body>
+</html>

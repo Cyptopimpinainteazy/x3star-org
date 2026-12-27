@@ -1,0 +1,5 @@
+# Keep local data, secrets and build debris out of the image.
+data/
+.env
+.venv/
+__pycache__/

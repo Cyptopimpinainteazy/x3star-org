@@ -1,0 +1,104 @@
+{
+  "v": 3,
+  "assetGroups": {
+    "logos": {
+      "files": {
+        "grok-image-1e4712e3-9053-4420-b420-30a1e5a6f8a8.jpg": {
+          "blob": "61ef1ed5703db284c6514308d7a62b74",
+          "name": "grok-image-1e4712e3-9053-4420-b420-30a1e5a6f8a8.jpg",
+          "sha256": "f73bd71dfca8bdacdce126eaa65c34a6bfd044fea5081513bfbfc981c8b611f6",
+          "size": 308799,
+          "type": "image/jpeg"
+        },
+        "grok-image-1e4712e3-9053-4420-b420-30a1e5a6f8a8~20~281~29.jpg": {
+          "blob": "61ef1ed5703db284c6514308d7a62b74",
+          "name": "grok-image-1e4712e3-9053-4420-b420-30a1e5a6f8a8 (1).jpg",
+          "sha256": "f73bd71dfca8bdacdce126eaa65c34a6bfd044fea5081513bfbfc981c8b611f6",
+          "size": 308799,
+          "type": "image/jpeg"
+        },
+        "grok-video-1bc91a81-bc3b-4463-828e-9fe101f506f6.mp4": {
+          "blob": "9faa2e2e5f72de9bf20685f8a88d2d36",
+          "name": "grok-video-1bc91a81-bc3b-4463-828e-9fe101f506f6.mp4",
+          "sha256": "42150e5f2529bd2beb8233a2b5330858fc527b060e233d885dfcdf2d25539843",
+          "size": 2379337,
+          "type": "video/mp4"
+        },
+        "grok-video-5e584cf8-6de5-43e4-82f0-2d71064a5d48.mp4": {
+          "blob": "2683fffcc44b272576cc3b453998cf37",
+          "name": "grok-video-5e584cf8-6de5-43e4-82f0-2d71064a5d48.mp4",
+          "sha256": "e0b01925e5820b4836693bcd6eeb68c7a19a16b2b96e2fe1efde91f1167d8455",
+          "size": 2758072,
+          "type": "video/mp4"
+        },
+        "grok-video-8e23eecb-35c2-4946-85cb-632f39226379.mp4": {
+          "blob": "8ea975adba9b4975a0e5a6463899a7a7",
+          "name": "grok-video-8e23eecb-35c2-4946-85cb-632f39226379.mp4",
+          "sha256": "05244aa515ef450deaf3473c8068f759f3e82ed4545893c946a61fbdd849dde5",
+          "size": 1970322,
+          "type": "video/mp4"
+        },
+        "grok-video-ca9bad1b-00de-49ec-af5c-2ebca3be26fd~281~29.mp4": {
+          "blob": "6ec74c3030f291936484ba5da97d3e9a",
+          "name": "grok-video-ca9bad1b-00de-49ec-af5c-2ebca3be26fd(1).mp4",
+          "sha256": "c497855460b514cc62ede04384b47e547448536cd65cd89e2e86e07f0ef46d6a",
+          "size": 2271152,
+          "type": "video/mp4"
+        },
+        "imagine-1bc91a81.mp4": {
+          "blob": "9faa2e2e5f72de9bf20685f8a88d2d36",
+          "name": "imagine-1bc91a81.mp4",
+          "sha256": "42150e5f2529bd2beb8233a2b5330858fc527b060e233d885dfcdf2d25539843",
+          "size": 2379337,
+          "type": "video/mp4"
+        },
+        "imagine-2d07b7b3.mp4": {
+          "blob": "29db14ae70bdaf30e6335f38e94b62d6",
+          "name": "imagine-2d07b7b3.mp4",
+          "sha256": "c93214670cb638120f26d9cc54e577813183c7e3c237cbeacce7a9379934120d",
+          "size": 5356692,
+          "type": "video/mp4"
+        },
+        "imagine-5e584cf8.mp4": {
+          "blob": "2683fffcc44b272576cc3b453998cf37",
+          "name": "imagine-5e584cf8.mp4",
+          "sha256": "e0b01925e5820b4836693bcd6eeb68c7a19a16b2b96e2fe1efde91f1167d8455",
+          "size": 2758072,
+          "type": "video/mp4"
+        },
+        "imagine-ca9bad1b.mp4": {
+          "blob": "6ec74c3030f291936484ba5da97d3e9a",
+          "name": "imagine-ca9bad1b.mp4",
+          "sha256": "c497855460b514cc62ede04384b47e547448536cd65cd89e2e86e07f0ef46d6a",
+          "size": 2271152,
+          "type": "video/mp4"
+        }
+      },
+      "name": "logos",
+      "order": []
+    }
+  },
+  "blobs": {},
+  "createdOnFiles": {
+    "at": "2026-11-20T21:00:00Z",
+    "v": 1
+  },
+  "docs": {
+    "readme": "project/README.md",
+    "sections": []
+  },
+  "groups": [
+    "logos"
+  ],
+  "lastChange": {
+    "by": "Claude",
+    "at": "2026-11-20T23:30:00Z",
+    "via": "Claude Code",
+    "note": "Matched the system to the logo: blue, violet and magenta, a spinning 3D logo over the city map, 14 subdomain markers."
+  },
+  "layout": "files",
+  "libraries": [],
+  "namespace": "X3star",
+  "sections": {},
+  "title": "X3·STAR"
+}

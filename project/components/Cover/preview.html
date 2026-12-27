@@ -1,0 +1,58 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>X3·STAR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--void); color: var(--ink); font-family: var(--font-sans); overflow: hidden; }
+  .cover { position: relative; width: 960px; height: 288px; overflow: hidden; }
+  .art { position: absolute; top: 0; left: 480px; width: 480px; height: 288px; overflow: hidden; }
+  .art svg { display: block; }
+  .a { fill: var(--star-a); } .b { fill: var(--star-b); } .c { fill: var(--star-c); }
+  .panel { fill: var(--surface); }
+  .blk { rx: var(--radius-md); }
+  .grid { fill: var(--line-strong); }
+  .words { position: absolute; left: var(--space-8); bottom: var(--space-8); max-width: 440px; }
+  .name { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 64px; line-height: .95; letter-spacing: 0; color: var(--ink); }
+  .tagline { margin: var(--space-2) 0 0 4px; font-size: 14px; line-height: 20px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="cover">
+  <div class="art" aria-hidden="true">
+    <svg viewBox="0 0 480 288" width="480" height="288">
+      <!--
+        blocks      star-a 160×224 bled off the top (the lead star, largest) · star-b 128×128 · star-c 128×64 (the rarest, smallest) · surface 160 wide bled off the right edge — about 35% of 960×288
+        arrangement one tall amber slab with two satellites stacked beside it and a dark panel behind, space-4 gutters, bottoms on one line space-8 above the edge
+        pattern     precise / telemetry row: a dot grid at one space-8 pitch on the surface panel, with three dots lit in star-a, star-b, star-c — "three stars in a field" is the brand's own description of itself
+        scales      space-4 (gutters, lit dot diameter), space-8 (pitch, insets), space-16 multiples (block sides), radius-md (block corners), space-2 (grid dot diameter)
+      -->
+      <rect class="panel blk" x="320" y="32" width="192" height="224"/>
+      <rect class="a blk" x="0" y="-32" width="160" height="288"/>
+      <rect class="b blk" x="176" y="64" width="128" height="128"/>
+      <rect class="c blk" x="176" y="208" width="128" height="48"/>
+      <g class="grid">
+        <circle cx="352" cy="64" r="4"/><circle cx="384" cy="64" r="4"/><circle cx="416" cy="64" r="4"/><circle cx="448" cy="64" r="4"/>
+        <circle cx="352" cy="96" r="4"/><circle cx="416" cy="96" r="4"/><circle cx="448" cy="96" r="4"/>
+        <circle cx="352" cy="128" r="4"/><circle cx="384" cy="128" r="4"/><circle cx="416" cy="128" r="4"/><circle cx="448" cy="128" r="4"/>
+        <circle cx="352" cy="160" r="4"/><circle cx="384" cy="160" r="4"/><circle cx="448" cy="160" r="4"/>
+        <circle cx="352" cy="192" r="4"/><circle cx="384" cy="192" r="4"/><circle cx="416" cy="192" r="4"/><circle cx="448" cy="192" r="4"/>
+        <circle cx="384" cy="224" r="4"/><circle cx="416" cy="224" r="4"/><circle cx="448" cy="224" r="4"/>
+      </g>
+      <circle class="a" cx="384" cy="96" r="8"/>
+      <circle class="b" cx="416" cy="160" r="8"/>
+      <circle class="c" cx="352" cy="224" r="8"/>
+    </svg>
+  </div>
+  <div class="words">
+    <h1 class="name">X3·STAR</h1>
+    <p class="tagline">Three stars. One orbit.</p>
+  </div>
+</div>
+</body>
+</html>

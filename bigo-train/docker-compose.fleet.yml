@@ -1,0 +1,133 @@
+# Optional device-fleet overlay. Run on top of the core stack:
+#   docker compose -f docker-compose.yml -f docker-compose.fleet.yml up -d
+#
+# Host prerequisites (kernel modules, one-time):
+#   sudo modprobe binder_linux devices="binder,hwbinder,vndbinder"
+#   sudo modprobe v4l2loopback devices=4 video_nr=10,11,12,13 card_label="CamBigo,CamPoppo,CamTango,CamChamet" exclusive_caps=1
+#
+# First-time setup per node: adb connect 127.0.0.1:555x (SSH-forward the port),
+# scrcpy in, install bigo.apk, log in to one secondary Bigo account, then crop
+# UI icons into templates_cv/ (see README "Device fleet").
+
+services:
+  redroid_1:
+    image: redroid/redroid:12.0.0-latest
+    restart: unless-stopped
+    privileged: true
+    ports:
+      - "127.0.0.1:5555:5555"
+    volumes:
+      - redroid_data_1:/data
+    command:
+      - androidboot.redroid_width=1080
+      - androidboot.redroid_height=1920
+      - androidboot.redroid_dpi=480
+      - androidboot.redroid_gpu_mode=guest
+
+  redroid_2:
+    image: redroid/redroid:12.0.0-latest
+    restart: unless-stopped
+    privileged: true
+    ports:
+      - "127.0.0.1:5556:5555"
+    volumes:
+      - redroid_data_2:/data
+    command:
+      - androidboot.redroid_width=1080
+      - androidboot.redroid_height=1920
+      - androidboot.redroid_dpi=480
+      - androidboot.redroid_gpu_mode=guest
+
+  redroid_3:
+    image: redroid/redroid:12.0.0-latest
+    restart: unless-stopped
+    privileged: true
+    ports:
+      - "127.0.0.1:5557:5555"
+    volumes:
+      - redroid_data_3:/data
+    command:
+      - androidboot.redroid_width=1080
+      - androidboot.redroid_height=1920
+      - androidboot.redroid_dpi=480
+      - androidboot.redroid_gpu_mode=guest
+
+  redroid_stream:
+    # 24/7 stream node fed by the virtual camera below.
+    image: redroid/redroid:12.0.0-latest
+    restart: unless-stopped
+    privileged: true
+    devices:
+      - "/dev/video10:/dev/video10"
+    ports:
+      - "127.0.0.1:5558:5555"
+    volumes:
+      - redroid_stream_data:/data
+    command:
+      - androidboot.redroid_width=1080
+      - androidboot.redroid_height=1920
+      - androidboot.redroid_dpi=480
+      - androidboot.redroid_gpu_mode=guest
+
+  app_bot:
+    build: .
+    restart: unless-stopped
+    command: python bigo_app_bot.py
+    depends_on:
+      - redis
+      - redroid_1
+      - redroid_2
+      - redroid_3
+    shm_size: '1gb'
+    volumes:
+      - ./templates_cv:/app/templates_cv
+    environment:
+      - REDIS_URL=redis://redis:6379
+      - ADB_FLEET=redroid_1:5555,redroid_2:5555,redroid_3:5555
+      - MAIN_BIGO_ID=${MAIN_BIGO_ID}
+      - ADMIN_TG_CHAT_ID=${ADMIN_TG_CHAT_ID}
+
+  streamer:
+    # Loops ./videos/*.mp4 into the virtual camera with the live ticker overlay.
+    image: jrottenberg/ffmpeg:6.1-alpine
+    restart: unless-stopped
+    privileged: true
+    devices:
+      - "/dev/video10:/dev/video10"
+    volumes:
+      - ./videos:/videos
+      - ./stream_data:/stream_data
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        echo "X3·STAR 24/7 LOUNGE — RIDE FREE AT ${SITE_DOMAIN:-x3star.net}" > /stream_data/overlay_stats.txt
+        while true; do
+          for f in /videos/*.mp4; do
+            [ -e "$$f" ] || continue
+            ffmpeg -re -i "$$f" \
+              -vf "scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2,drawtext=textfile=/stream_data/overlay_stats.txt:reload=1:fontcolor=white:fontsize=34:box=1:boxcolor=black@0.65:boxborderw=12:x=(w-text_w)/2:y=110" \
+              -f v4l2 -pix_fmt yuv420p /dev/video10
+          done
+          sleep 1
+        done
+
+  cohost:
+    build: .
+    restart: unless-stopped
+    command: python stream_cohost.py
+    depends_on:
+      - redis
+      - redroid_stream
+    shm_size: '1gb'
+    volumes:
+      - ./stream_data:/stream_data
+    environment:
+      - REDIS_URL=redis://redis:6379
+      - STREAM_ADB_SERIAL=redroid_stream:5555
+      - SITE_DOMAIN=${SITE_DOMAIN:-x3star.net}
+
+volumes:
+  redroid_data_1:
+  redroid_data_2:
+  redroid_data_3:
+  redroid_stream_data:

@@ -1,0 +1,73 @@
+/* x3star — generated from tokens.json */
+:root, [data-theme="dark"] {
+  --void: #05050d; /* Page background: deep-space black with a blue cast, as behind the logo. The three.js scene clears to it. */
+  --surface: #0e0e1c; /* Raised panels, cards and tag backgrounds when they must separate from void. */
+  --line: #1f1f3a; /* Decorative hairlines and dividers on void and surface. Not for control borders. */
+  --line-strong: #5f5fa8; /* Borders of controls on void and surface (3:1 or better on both); building outlines in the scene. */
+  --ink: #eef0ff; /* Headlines and body copy on void and surface. The logo's chrome white. */
+  --muted: #a3a6cc; /* Secondary copy, captions and labels on void and surface. */
+  --star-a: #7fe0ff; /* Ice blue, the bright edge of the logo's chrome. Primary brand colour: primary button fill, the cursor, key highlights, the Chain kind. As text, only on void or surface. */
+  --star-b: #8f6bff; /* Violet, the body of the logo. Focus rings and the AI + Learn kind. Darker than star-a so the two differ in lightness. */
+  --star-c: #ff4fd8; /* Magenta, the hot end of the logo's wordmark. Sparing accent and the Play kind. */
+  --on-star: #05050d; /* Text and icons on star-a, star-b and star-c fills. */
+}
+:root {
+  --space-2: 8px; /* Gaps inside a control; icon to label. */
+  --space-4: 16px; /* Gaps between sibling controls; mobile page gutter. */
+  --space-8: 32px; /* Between text blocks; desktop nav padding. */
+  --space-16: 64px; /* Desktop page gutter and section rhythm. */
+  --radius-sm: 2px; /* Buttons, chips, inputs, tags: nearly square, like terminal cells. */
+  --radius-md: 4px; /* Cards and panels. */
+  --radius-pill: 999px; /* Status dots only. */
+  --font-display: "Orbitron", "JetBrains Mono", ui-monospace, sans-serif;
+  --font-sans: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --text-display: 800 48px/54px var(--font-display); /* The one hero headline per page. */
+  --text-h1: 800 40px/46px var(--font-display); /* Section headlines. */
+  --text-h2: 700 28px/34px var(--font-display); /* Sub-section and card headlines; the X3·STAR wordmark in the nav at 20px. */
+  --text-body-lg: 400 16px/26px var(--font-sans); /* Hero sub-copy and lead paragraphs. */
+  --text-body: 400 14px/22px var(--font-sans); /* Default copy, nav links, button labels (at weight 600). */
+  --text-label: 500 12px/16px var(--font-mono); /* Uppercase eyebrows, scene captions and data labels. */
+}
+.display {
+  font-family: var(--font-display);
+  font-size: 48px;
+  line-height: 54px;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+.h1 {
+  font-family: var(--font-display);
+  font-size: 40px;
+  line-height: 46px;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+.h2 {
+  font-family: var(--font-display);
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.body-lg {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 26px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.body {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}

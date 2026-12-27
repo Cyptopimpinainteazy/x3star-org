@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>X3·STAR</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/tokens.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      background: var(--void);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 22px;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, a.btn {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+    button:focus-visible, a:focus-visible {
+      outline: 2px solid var(--star-b);
+      outline-offset: 2px;
+    }
+
+    .nav {
+      position: relative;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: var(--space-4);
+      background: var(--void);
+      border-bottom: 1px solid var(--line);
+    }
+    @media (min-width: 900px) {
+      .nav {
+        position: fixed;
+        top: 0; left: 0; right: 0;
+        padding: var(--space-4) var(--space-16);
+        background: transparent;
+        border-bottom: none;
+      }
+    }
+    .wordmark {
+      font-family: var(--font-display);
+      font-size: 20px;
+      line-height: 24px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .nav-right { display: flex; gap: var(--space-4); align-items: center; }
+    @media (max-width: 899px) {
+      .nav { flex-wrap: wrap; row-gap: var(--space-2); }
+      .nav-right { flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
+    }
+    .nav-link { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+    .nav-link:hover { color: var(--star-a); }
+
+    .stage { display: flex; flex-direction: column; }
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 52vh;
+      min-height: 340px;
+      background: var(--void);
+    }
+    @media (min-width: 900px) {
+      .canvas-wrap { position: fixed; inset: 0; height: 100vh; z-index: 1; }
+    }
+    #cityCanvas { display: block; width: 100%; height: 100%; outline: none; }
+
+    .scanlines {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 2px,
+        var(--void) 2px,
+        var(--void) 3px
+      );
+      opacity: 0.35;
+    }
+
+    #markerLabels {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .marker-btn {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--void);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      padding: 2px 6px;
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    .marker-btn .hex {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      font-weight: 600;
+      color: var(--on-star);
+      border-radius: var(--radius-sm);
+    }
+
+    .hero-scrim {
+      position: relative;
+      z-index: 10;
+      background: var(--void);
+      padding: var(--space-4);
+    }
+    @media (min-width: 900px) {
+      .hero-scrim {
+        position: fixed;
+        top: 0; left: 0; bottom: 0;
+        width: 480px;
+        padding: var(--space-16);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        background: linear-gradient(90deg, var(--void) 72%, transparent 100%);
+        pointer-events: none;
+      }
+      .hero-scrim > * { pointer-events: auto; }
+    }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: var(--space-4);
+    }
+    .cursor { color: var(--star-a); animation: blink 1s step-end infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .cursor { animation: none; } }
+
+    .actions {
+      display: flex;
+      gap: var(--space-4);
+      margin-top: var(--space-8);
+      flex-wrap: wrap;
+    }
+    .btn-primary {
+      background: var(--star-a);
+      color: var(--on-star);
+      border: 1px solid var(--star-a);
+      padding: var(--space-2) var(--space-4);
+    }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line-strong);
+      padding: var(--space-2) var(--space-4);
+    }
+
+    .place-card {
+      margin-top: var(--space-8);
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-md);
+      padding: var(--space-4);
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--space-2);
+    }
+    .kind-badge {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+      color: var(--on-star);
+      font-weight: 600;
+    }
+    .card-nav { display: flex; gap: var(--space-2); margin-top: var(--space-4); }
+
+    .filter-bar {
+      position: relative;
+      z-index: 15;
+      display: flex;
+      gap: var(--space-2);
+      padding: var(--space-4);
+      background: var(--void);
+      border-top: 1px solid var(--line);
+      flex-wrap: wrap;
+    }
+    @media (min-width: 900px) {
+      .filter-bar {
+        position: fixed;
+        bottom: var(--space-8);
+        right: var(--space-16);
+        background: transparent;
+        border-top: none;
+        padding: 0;
+      }
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: var(--space-2) var(--space-4);
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      color: var(--ink);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .chip.off { opacity: 0.45; }
+    .dot { width: 8px; height: 8px; border-radius: var(--radius-pill); display: inline-block; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <header class="nav">
+    <a href="/" class="wordmark">X3·STAR</a>
+    <div class="nav-right">
+      <a href="/train" class="nav-link">Train</a>
+      <a href="/scouts" class="nav-link">Scouts</a>
+      <a href="/bounty" class="nav-link">Bounty</a>
+      <a href="/affiliate" class="nav-link">Partner</a>
+      <a href="/tournament" class="nav-link">Tournament</a>
+      <a href="/contact" class="nav-link">Contact</a>
+      <a href="/account" class="nav-link">Account</a>
+    </div>
+  </header>
+
+  <div class="stage">
+    <div class="canvas-wrap">
+      <canvas id="cityCanvas" tabindex="0" aria-label="Interactive 3D city map"></canvas>
+      <div class="scanlines"></div>
+      <div id="markerLabels"></div>
+    </div>
+
+    <section class="hero-scrim">
+      <p class="eyebrow">// drag to look · arrows to fly · click a light</p>
+      <h1 class="display">Three stars. One orbit<span class="cursor">_</span></h1>
+      <p class="body-lg" style="color: var(--muted); margin-top: var(--space-4);">
+        Every part of x3star is a light on this map. Fly over it, pick one, and go in.
+      </p>
+
+      <div id="defaultActions" class="actions">
+        <button id="tourBtn" class="btn-primary">Start the tour</button>
+        <a href="/train" class="btn btn-secondary">Open creator train</a>
+      </div>
+
+      <div id="placeCard" class="place-card hidden">
+        <div class="card-header">
+          <span id="cardKind" class="kind-badge">C · CHAIN</span>
+          <button id="backMapBtn" class="btn-secondary" style="padding: 2px 8px; font-size: 12px;">Back to the map</button>
+        </div>
+        <h2 id="cardTitle" class="h2" style="margin-bottom: var(--space-2);">Place name</h2>
+        <p id="cardText" class="body" style="color: var(--muted);">One line description.</p>
+        <div class="card-nav">
+          <a id="cardGoBtn" href="/train" class="btn btn-primary">Enter orbit</a>
+          <button id="prevBtn" class="btn-secondary">Prev</button>
+          <button id="nextBtn" class="btn-secondary">Next</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="filter-bar" role="group" aria-label="Filter map markers by kind">
+      <button class="chip" data-kind="Chain">
+        <span class="dot" style="background: var(--star-a);"></span>
+        <span>C · Chain</span>
+      </button>
+      <button class="chip" data-kind="AI + Learn">
+        <span class="dot" style="background: var(--star-b);"></span>
+        <span>A · AI + Learn</span>
+      </button>
+      <button class="chip" data-kind="Play">
+        <span class="dot" style="background: var(--star-c);"></span>
+        <span>P · Play</span>
+      </button>
+    </div>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from "three";
+
+    const places = [
+      { kind: "Chain", name: "Ripple Train", url: "/train", text: "Board the queue, follow active nodes, and climb with verified two-tier ripples." },
+      { kind: "Chain", name: "Agency Bounty", url: "/bounty", text: "Track weekly family recruitment scores and claim the top roster pool." },
+      { kind: "Chain", name: "Partner Ledger", url: "/affiliate", text: "Earn 25 percent share on every VIP pin or flash raid purchased by your referrals." },
+      { kind: "AI + Learn", name: "Talent Scouts", url: "/scouts", text: "Apply for official host payouts or unlock direct creator contact handles." },
+      { kind: "AI + Learn", name: "AI Co-Host", url: "/scouts", text: "Automated room ticker overlays, chat replies, and scheduled flash raids." },
+      { kind: "Play", name: "Bigo Live Orbit", url: "/?app=bigo", text: "Enter the Bigo Live queue and claim your custom Top 8 supporter wall." },
+      { kind: "Play", name: "Poppo Live Orbit", url: "/?app=poppo", text: "Join the Poppo creator chain and link your official host profile." },
+      { kind: "Play", name: "Tango Live Orbit", url: "/?app=tango", text: "Follow active Tango broadcasters and pin your room to the top slot." },
+      { kind: "Play", name: "Chamet + Mico", url: "/?app=chamet", text: "Cross-link your Chamet, Mico, and Uplive handles on one terminal card." },
+      { kind: "Play", name: "Multi-Orbit Hub", url: "/train", text: "Board all ten live streaming queues simultaneously with one profile." },
+      { kind: "Play", name: "Tournament Room", url: "/tournament", text: "Climb the board, claim a mic in the multi-guest room, and catch live code drops." }
+    ];
+
+    // Read every scene colour from the design tokens; never hard-code one.
+    const styles = getComputedStyle(document.documentElement);
+    const tok = {
+      void: styles.getPropertyValue("--void").trim() || "#05050d",
+      surface: styles.getPropertyValue("--surface").trim() || "#0e0e1c",
+      lineStrong: styles.getPropertyValue("--line-strong").trim() || "#5f5fa8",
+      ink: styles.getPropertyValue("--ink").trim() || "#eef0ff",
+      muted: styles.getPropertyValue("--muted").trim() || "#a3a6cc",
+      starA: styles.getPropertyValue("--star-a").trim() || "#7fe0ff",
+      starB: styles.getPropertyValue("--star-b").trim() || "#8f6bff",
+      starC: styles.getPropertyValue("--star-c").trim() || "#ff4fd8"
+    };
+    const kindConfig = {
+      "Chain":      { color: tok.starA, letter: "C" },
+      "AI + Learn": { color: tok.starB, letter: "A" },
+      "Play":       { color: tok.starC, letter: "P" }
+    };
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const canvas = document.getElementById("cityCanvas");
+
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    } catch (e) {
+      renderer = null;  // Fallback stays on the plain void hero with the same copy.
+    }
+
+    if (renderer) {
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(tok.void);
+      scene.fog = new THREE.FogExp2(new THREE.Color(tok.void), 0.0085);
+      const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 500);
+
+      // Opening move: close on the logo, then pull back to the city.
+      const startCam = new THREE.Vector3(6, 26, 20);
+      const cityCam = new THREE.Vector3(18, 42, 68);
+      camera.position.copy(reducedMotion ? cityCam : startCam);
+      const targetPos = camera.position.clone();
+      const lookAtCurrent = new THREE.Vector3(6, 22, 0);
+      const lookAtTarget = new THREE.Vector3(6, 8, 0);
+      let introActive = !reducedMotion;
+      let introTimer = 0;
+
+      // Ground + river
+      const ground = new THREE.Mesh(
+        new THREE.PlaneGeometry(260, 260),
+        new THREE.MeshStandardMaterial({ color: tok.void, roughness: 0.9 })
+      );
+      ground.rotation.x = -Math.PI / 2;
+      scene.add(ground);
+
+      const river = new THREE.Mesh(
+        new THREE.PlaneGeometry(14, 260),
+        new THREE.MeshBasicMaterial({ color: tok.starB, transparent: true, opacity: 0.18 })
+      );
+      river.rotation.x = -Math.PI / 2;
+      river.position.set(-12, 0.05, 0);
+      scene.add(river);
+
+      // Ringed planet and dark moon on the horizon
+      const planet = new THREE.Mesh(
+        new THREE.SphereGeometry(14, 24, 24),
+        new THREE.MeshBasicMaterial({ color: tok.surface })
+      );
+      planet.position.set(75, 48, -140);
+      scene.add(planet);
+      const pRing = new THREE.Mesh(
+        new THREE.RingGeometry(18, 25, 48),
+        new THREE.MeshBasicMaterial({ color: tok.lineStrong, side: THREE.DoubleSide, transparent: true, opacity: 0.45 })
+      );
+      pRing.position.copy(planet.position);
+      pRing.rotation.set(1.2, 0.3, 0.2);
+      scene.add(pRing);
+
+      // Street grid
+      const grid = new THREE.GridHelper(200, 25, new THREE.Color(tok.muted), new THREE.Color(tok.muted));
+      grid.material.transparent = true;
+      grid.material.opacity = 0.2;
+      grid.position.y = 0.08;
+      scene.add(grid);
+
+      // Procedural city buildings + place markers
+      const buildingMat = new THREE.MeshStandardMaterial({ color: tok.surface, roughness: 0.6, metalness: 0.4 });
+      const edgeMat = new THREE.LineBasicMaterial({ color: tok.lineStrong });
+      const markerEntries = [];
+      const labelsRoot = document.getElementById("markerLabels");
+      let placeIdx = 0;
+
+      for (let gx = -5; gx <= 6; gx++) {
+        for (let gz = -5; gz <= 5; gz++) {
+          const wx = gx * 12;
+          const wz = gz * 12;
+          if (Math.abs(wx + 12) < 9) continue;  // Keep the river clear.
+          const distCenter = Math.hypot(wx - 8, wz);
+          const h = Math.max(3, 18 - distCenter * 0.22 + ((Math.abs(gx * 7 + gz * 13) % 5) * 1.4));
+          const isMarkerSlot = (gx + gz) % 2 === 0 && placeIdx < places.length && distCenter < 58;
+
+          if (isMarkerSlot) {
+            const p = places[placeIdx];
+            const cfg = kindConfig[p.kind];
+            const solidMat = new THREE.MeshBasicMaterial({ color: cfg.color });
+            const box = new THREE.Mesh(new THREE.BoxGeometry(6, h, 6), solidMat);
+            box.position.set(wx, h / 2, wz);
+            scene.add(box);
+
+            const beam = new THREE.Mesh(
+              new THREE.CylinderGeometry(0.35, 0.9, 44, 12, 1, true),
+              new THREE.MeshBasicMaterial({ color: cfg.color, transparent: true, opacity: 0.28, side: THREE.DoubleSide })
+            );
+            beam.position.set(wx, h + 22, wz);
+            scene.add(beam);
+
+            const btn = document.createElement("button");
+            btn.className = "marker-btn";
+            btn.innerHTML = `<span class="hex" style="background:${cfg.color}">${cfg.letter}</span><span>${p.name}</span>`;
+            const capturedIdx = placeIdx;
+            btn.addEventListener("click", () => selectPlace(capturedIdx));
+            labelsRoot.appendChild(btn);
+
+            markerEntries.push({
+              place: p,
+              index: capturedIdx,
+              pos: new THREE.Vector3(wx, h + 6, wz),
+              camPos: new THREE.Vector3(wx + 14, h + 16, wz + 22),
+              box, beam, btn
+            });
+            placeIdx++;
+          } else {
+            const boxGeo = new THREE.BoxGeometry(6, h, 6);
+            const box = new THREE.Mesh(boxGeo, buildingMat);
+            box.position.set(wx, h / 2, wz);
+            const edges = new THREE.LineSegments(new THREE.EdgesGeometry(boxGeo), edgeMat);
+            box.add(edges);
+            scene.add(box);
+          }
+        }
+      }
+
+      // 3D chrome X3·STAR logo and its three orbiting stars
+      const logoGroup = new THREE.Group();
+      logoGroup.position.set(8, 25, 0);
+      scene.add(logoGroup);
+      const chromeMat = new THREE.MeshStandardMaterial({ color: tok.ink, metalness: 0.9, roughness: 0.15 });
+      const slab1 = new THREE.Mesh(new THREE.BoxGeometry(1.4, 11, 1.4), chromeMat);
+      slab1.rotation.z = Math.PI / 4;
+      const slab2 = new THREE.Mesh(new THREE.BoxGeometry(1.4, 11, 1.4), chromeMat);
+      slab2.rotation.z = -Math.PI / 4;
+      const coreSphere = new THREE.Mesh(new THREE.SphereGeometry(1.5, 20, 20), chromeMat);
+      logoGroup.add(slab1, slab2, coreSphere);
+
+      const starLights = [
+        { color: tok.starA, radius: 9,  tiltX: 0.5,  tiltZ: 0.2,  speed: 0.9 },
+        { color: tok.starB, radius: 11, tiltX: -0.4, tiltZ: 0.6,  speed: 0.7 },
+        { color: tok.starC, radius: 13, tiltX: 0.2,  tiltZ: -0.5, speed: 0.55 }
+      ].map(cfg => {
+        const ring = new THREE.Mesh(
+          new THREE.TorusGeometry(cfg.radius, 0.08, 8, 64),
+          new THREE.MeshBasicMaterial({ color: cfg.color, transparent: true, opacity: 0.5 })
+        );
+        ring.rotation.set(cfg.tiltX, 0, cfg.tiltZ);
+        logoGroup.add(ring);
+
+        const starMesh = new THREE.Mesh(
+          new THREE.SphereGeometry(0.55, 16, 16),
+          new THREE.MeshBasicMaterial({ color: cfg.color })
+        );
+        const light = new THREE.PointLight(new THREE.Color(cfg.color), 3.5, 95);
+        starMesh.add(light);
+        ring.add(starMesh);
+        return { ...cfg, starMesh };
+      });
+      scene.add(new THREE.AmbientLight(new THREE.Color(tok.ink), 0.35));
+
+      // Interaction: drag to look, arrows or WASD to fly, Esc to return
+      let dragging = false, lastX = 0, lastY = 0;
+      const keys = {};
+      function cancelIntro() {
+        if (introActive) {
+          introActive = false;
+          targetPos.copy(cityCam);
+          lookAtTarget.set(6, 6, 0);
+        }
+      }
+      canvas.addEventListener("pointerdown", e => { cancelIntro(); dragging = true; lastX = e.clientX; lastY = e.clientY; });
+      window.addEventListener("pointerup", () => { dragging = false; });
+      window.addEventListener("pointermove", e => {
+        if (!dragging) return;
+        const dx = (e.clientX - lastX) * 0.1;
+        const dy = (e.clientY - lastY) * 0.1;
+        targetPos.x -= dx;
+        targetPos.z -= dy;
+        lookAtTarget.x -= dx;
+        lookAtTarget.z -= dy;
+        lastX = e.clientX;
+        lastY = e.clientY;
+      });
+      window.addEventListener("keydown", e => {
+        keys[e.key.toLowerCase()] = true;
+        if (e.key === "Escape") resetMapView();
+      });
+      window.addEventListener("keyup", e => { keys[e.key.toLowerCase()] = false; });
+
+      // Place selection and tour controls
+      let activePlaceIndex = -1;
+      const placeCard = document.getElementById("placeCard");
+      const defaultActions = document.getElementById("defaultActions");
+
+      function selectPlace(idx) {
+        cancelIntro();
+        activePlaceIndex = idx;
+        const entry = markerEntries[idx];
+        if (!entry) return;
+        const p = entry.place;
+        const cfg = kindConfig[p.kind];
+        targetPos.copy(entry.camPos);
+        lookAtTarget.copy(entry.pos);
+        if (reducedMotion) {
+          camera.position.copy(targetPos);
+          lookAtCurrent.copy(lookAtTarget);
+        }
+        const badge = document.getElementById("cardKind");
+        badge.innerText = `${cfg.letter} · ${p.kind}`;
+        badge.style.background = cfg.color;
+        document.getElementById("cardTitle").innerText = p.name;
+        document.getElementById("cardText").innerText = p.text;
+        document.getElementById("cardGoBtn").href = p.url;
+        defaultActions.classList.add("hidden");
+        placeCard.classList.remove("hidden");
+      }
+
+      function resetMapView() {
+        activePlaceIndex = -1;
+        targetPos.copy(cityCam);
+        lookAtTarget.set(6, 6, 0);
+        placeCard.classList.add("hidden");
+        defaultActions.classList.remove("hidden");
+      }
+
+      document.getElementById("tourBtn").addEventListener("click", () => selectPlace(0));
+      document.getElementById("backMapBtn").addEventListener("click", resetMapView);
+      document.getElementById("prevBtn").addEventListener("click", () => {
+        selectPlace((activePlaceIndex - 1 + markerEntries.length) % markerEntries.length);
+      });
+      document.getElementById("nextBtn").addEventListener("click", () => {
+        selectPlace((activePlaceIndex + 1) % markerEntries.length);
+      });
+
+      // Kind filter chips
+      const visibleKinds = new Set(["Chain", "AI + Learn", "Play"]);
+      document.querySelectorAll(".chip").forEach(chip => {
+        chip.addEventListener("click", () => {
+          const k = chip.dataset.kind;
+          if (visibleKinds.has(k)) { visibleKinds.delete(k); chip.classList.add("off"); }
+          else { visibleKinds.add(k); chip.classList.remove("off"); }
+          markerEntries.forEach(m => {
+            const show = visibleKinds.has(m.place.kind);
+            m.box.visible = show;
+            m.beam.visible = show;
+            m.btn.classList.toggle("hidden", !show);
+          });
+        });
+      });
+
+      // Resize and render loop
+      function resize() {
+        const wrap = canvas.parentElement;
+        renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+        camera.aspect = wrap.clientWidth / wrap.clientHeight;
+        camera.updateProjectionMatrix();
+      }
+      window.addEventListener("resize", resize);
+      resize();
+
+      const clock = new THREE.Clock();
+      function animate() {
+        requestAnimationFrame(animate);
+        const dt = clock.getDelta();
+        const elapsed = clock.getElapsedTime();
+
+        if (introActive) {
+          introTimer += dt;
+          if (introTimer > 2.0) cancelIntro();
+        }
+
+        const speed = 28 * dt;
+        if (keys["arrowup"] || keys["w"]) { targetPos.z -= speed; lookAtTarget.z -= speed; }
+        if (keys["arrowdown"] || keys["s"]) { targetPos.z += speed; lookAtTarget.z += speed; }
+        if (keys["arrowleft"] || keys["a"]) { targetPos.x -= speed; lookAtTarget.x -= speed; }
+        if (keys["arrowright"] || keys["d"]) { targetPos.x += speed; lookAtTarget.x += speed; }
+
+        if (!reducedMotion) {
+          logoGroup.rotation.y = elapsed * 0.45;
+          logoGroup.position.y = 25 + Math.sin(elapsed * 1.4) * 0.6;
+          starLights.forEach(s => {
+            const a = elapsed * s.speed;
+            s.starMesh.position.set(Math.cos(a) * s.radius, Math.sin(a) * s.radius, 0);
+          });
+        }
+        camera.position.lerp(targetPos, reducedMotion ? 1 : 0.06);
+        lookAtCurrent.lerp(lookAtTarget, reducedMotion ? 1 : 0.06);
+        camera.lookAt(lookAtCurrent);
+
+        // Project 3D marker coordinates onto the 2D screen labels
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        markerEntries.forEach(m => {
+          if (!m.box.visible) return;
+          const proj = m.pos.clone().project(camera);
+          if (proj.z > 1) {
+            m.btn.style.display = "none";
+          } else {
+            m.btn.style.display = "inline-flex";
+            m.btn.style.left = `${(proj.x * 0.5 + 0.5) * w}px`;
+            m.btn.style.top = `${(-proj.y * 0.5 + 0.5) * h}px`;
+          }
+        });
+        renderer.render(scene, camera);
+      }
+      animate();
+    }
+  </script>
+</body>
+</html>

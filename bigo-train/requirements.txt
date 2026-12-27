@@ -1,0 +1,12 @@
+fastapi
+uvicorn
+redis
+playwright
+jinja2
+python-multipart
+aiogram>=3.0.0
+httpx
+pillow
+qrcode[pil]
+stripe>=7.0.0
+tweepy>=4.14.0

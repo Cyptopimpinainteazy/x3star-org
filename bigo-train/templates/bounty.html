@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>X3·STAR // Agency Bounty</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/tokens.css">
+  <link rel="stylesheet" href="/static/x3-terminal.css">
+  <script src="/static/account-link.js" defer></script>
+</head>
+<body>
+  <header class="nav">
+    <a href="/" class="wordmark">X3·STAR</a>
+    <nav class="nav-links">
+      <a href="/train">// Train</a>
+      <a href="/scouts">// Scouts</a>
+      <a href="/affiliate">// Partner</a>
+      <a href="/account">// Account</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section style="padding: var(--space-8) 0 var(--space-4);">
+      <p class="eyebrow">// C · CHAIN · WEEKLY RECRUITER POOL</p>
+      <h1 class="h1">Agency bounty<span class="cursor">_</span></h1>
+      <p class="body-lg muted" style="margin-top: var(--space-2);">
+        Current weekly prize pool: <span style="color: var(--star-a);">{{ prize_pool }}</span>.
+      </p>
+    </section>
+
+    <section class="panel">
+      <p class="eyebrow">// TRACKED RECRUITMENT LINK</p>
+      <div style="display: flex; gap: var(--space-2);">
+        <input id="agencyBigoId" type="text" placeholder="Log in and link your Bigo ID" class="field" data-bigo-id>
+        <button onclick="copyBountyLink()" class="btn-primary">Copy link</button>
+      </div>
+      <p class="body muted" data-show-when="anonymous unlinked" hidden style="margin-top: var(--space-2);">
+        Log in and link your Bigo ID on your <a href="/account" style="color: var(--star-b);">Account</a> page to get your tracked link.
+      </p>
+    </section>
+
+    <section class="panel">
+      <p class="eyebrow">// WEEKLY STANDINGS</p>
+      {% for l in leaders %}
+      <div class="row">
+        <div>
+          <span class="tag tag-a" style="margin-right: var(--space-2);">0{{ l.rank }}</span>
+          <span style="font-weight: 600;">{{ l.nickname }}</span>
+          <span class="muted">· {{ l.family }}</span>
+        </div>
+        <span style="color: var(--star-a); font-weight: 600;">{{ l.recruits }} recruits</span>
+      </div>
+      {% else %}
+      <p class="body muted">No verified recruits recorded this cycle.</p>
+      {% endfor %}
+    </section>
+  </main>
+
+  <script>
+    function copyBountyLink() {
+      const id = document.getElementById("agencyBigoId").value.trim();
+      if (!id) return;
+      navigator.clipboard.writeText(`https://{{ domain }}/ripple/${encodeURIComponent(id)}`);
+    }
+  </script>
+</body>
+</html>

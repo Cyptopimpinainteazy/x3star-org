@@ -1,0 +1,1 @@
+The X3·STAR logo: a chrome X with a core sphere and three orbit rings, over the wordmark, in ice blue, violet and magenta on a starfield. The image is a full poster with its background baked in, not a transparent mark; place it only on `void`. The videos are the same logo with different animated effects.

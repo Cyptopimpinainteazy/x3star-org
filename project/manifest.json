@@ -1,0 +1,169 @@
+{
+  "manifestVersion": 3,
+  "name": "x3star",
+  "namespace": "X3star",
+  "files": [
+    "components/LandingPage/README.md",
+    "tokens.css"
+  ],
+  "libraries": [],
+  "components": [
+    {
+      "name": "LandingPage",
+      "group": "Pages",
+      "summary": "The x3star front page: a full-screen three.js city map you fly over."
+    }
+  ],
+  "assetGroups": [
+    {
+      "name": "logos",
+      "files": [
+        {
+          "path": "assets/logos/grok-image-1e4712e3-9053-4420-b420-30a1e5a6f8a8 (1).jpg",
+          "id": "61ef1ed5703db284c6514308d7a62b74"
+        },
+        {
+          "path": "assets/logos/grok-image-1e4712e3-9053-4420-b420-30a1e5a6f8a8.jpg",
+          "id": "61ef1ed5703db284c6514308d7a62b74"
+        },
+        {
+          "path": "assets/logos/grok-video-1bc91a81-bc3b-4463-828e-9fe101f506f6.mp4",
+          "id": "9faa2e2e5f72de9bf20685f8a88d2d36"
+        },
+        {
+          "path": "assets/logos/grok-video-5e584cf8-6de5-43e4-82f0-2d71064a5d48.mp4",
+          "id": "2683fffcc44b272576cc3b453998cf37"
+        },
+        {
+          "path": "assets/logos/grok-video-8e23eecb-35c2-4946-85cb-632f39226379.mp4",
+          "id": "8ea975adba9b4975a0e5a6463899a7a7"
+        },
+        {
+          "path": "assets/logos/grok-video-ca9bad1b-00de-49ec-af5c-2ebca3be26fd(1).mp4",
+          "id": "6ec74c3030f291936484ba5da97d3e9a"
+        },
+        {
+          "path": "assets/logos/imagine-1bc91a81.mp4",
+          "id": "9faa2e2e5f72de9bf20685f8a88d2d36"
+        },
+        {
+          "path": "assets/logos/imagine-2d07b7b3.mp4",
+          "id": "29db14ae70bdaf30e6335f38e94b62d6"
+        },
+        {
+          "path": "assets/logos/imagine-5e584cf8.mp4",
+          "id": "2683fffcc44b272576cc3b453998cf37"
+        },
+        {
+          "path": "assets/logos/imagine-ca9bad1b.mp4",
+          "id": "6ec74c3030f291936484ba5da97d3e9a"
+        }
+      ]
+    }
+  ],
+  "storage": {
+    "files": {
+      "assets/logos/grok-image-1e4712e3-9053-4420-b420-30a1e5a6f8a8 (1).jpg": {
+        "store": "blob",
+        "id": "61ef1ed5703db284c6514308d7a62b74",
+        "sha256": "f73bd71dfca8bdacdce126eaa65c34a6bfd044fea5081513bfbfc981c8b611f6",
+        "bytes": 308799,
+        "type": "image/jpeg",
+        "name": "grok-image-1e4712e3-9053-4420-b420-30a1e5a6f8a8 (1).jpg",
+        "addedAt": "2026-11-20T21:12:12.819Z",
+        "via": "page"
+      },
+      "assets/logos/grok-image-1e4712e3-9053-4420-b420-30a1e5a6f8a8.jpg": {
+        "store": "blob",
+        "id": "61ef1ed5703db284c6514308d7a62b74",
+        "sha256": "f73bd71dfca8bdacdce126eaa65c34a6bfd044fea5081513bfbfc981c8b611f6",
+        "bytes": 308799,
+        "type": "image/jpeg",
+        "name": "grok-image-1e4712e3-9053-4420-b420-30a1e5a6f8a8.jpg",
+        "addedAt": "2026-11-20T21:12:12.892Z",
+        "via": "page"
+      },
+      "assets/logos/grok-video-1bc91a81-bc3b-4463-828e-9fe101f506f6.mp4": {
+        "store": "blob",
+        "id": "9faa2e2e5f72de9bf20685f8a88d2d36",
+        "sha256": "42150e5f2529bd2beb8233a2b5330858fc527b060e233d885dfcdf2d25539843",
+        "bytes": 2379337,
+        "type": "video/mp4",
+        "name": "grok-video-1bc91a81-bc3b-4463-828e-9fe101f506f6.mp4",
+        "addedAt": "2026-11-20T21:12:12.934Z",
+        "via": "page"
+      },
+      "assets/logos/grok-video-5e584cf8-6de5-43e4-82f0-2d71064a5d48.mp4": {
+        "store": "blob",
+        "id": "2683fffcc44b272576cc3b453998cf37",
+        "sha256": "e0b01925e5820b4836693bcd6eeb68c7a19a16b2b96e2fe1efde91f1167d8455",
+        "bytes": 2758072,
+        "type": "video/mp4",
+        "name": "grok-video-5e584cf8-6de5-43e4-82f0-2d71064a5d48.mp4",
+        "addedAt": "2026-11-20T21:12:12.861Z",
+        "via": "page"
+      },
+      "assets/logos/grok-video-8e23eecb-35c2-4946-85cb-632f39226379.mp4": {
+        "store": "blob",
+        "id": "8ea975adba9b4975a0e5a6463899a7a7",
+        "sha256": "05244aa515ef450deaf3473c8068f759f3e82ed4545893c946a61fbdd849dde5",
+        "bytes": 1970322,
+        "type": "video/mp4",
+        "name": "grok-video-8e23eecb-35c2-4946-85cb-632f39226379.mp4",
+        "addedAt": "2026-11-20T21:12:13.756Z",
+        "via": "page"
+      },
+      "assets/logos/grok-video-ca9bad1b-00de-49ec-af5c-2ebca3be26fd(1).mp4": {
+        "store": "blob",
+        "id": "6ec74c3030f291936484ba5da97d3e9a",
+        "sha256": "c497855460b514cc62ede04384b47e547448536cd65cd89e2e86e07f0ef46d6a",
+        "bytes": 2271152,
+        "type": "video/mp4",
+        "name": "grok-video-ca9bad1b-00de-49ec-af5c-2ebca3be26fd(1).mp4",
+        "addedAt": "2026-11-20T21:12:10.056Z",
+        "via": "page"
+      },
+      "assets/logos/imagine-1bc91a81.mp4": {
+        "store": "blob",
+        "id": "9faa2e2e5f72de9bf20685f8a88d2d36",
+        "sha256": "42150e5f2529bd2beb8233a2b5330858fc527b060e233d885dfcdf2d25539843",
+        "bytes": 2379337,
+        "type": "video/mp4",
+        "name": "imagine-1bc91a81.mp4",
+        "addedAt": "2026-11-20T21:12:12.050Z",
+        "via": "page"
+      },
+      "assets/logos/imagine-2d07b7b3.mp4": {
+        "store": "blob",
+        "id": "29db14ae70bdaf30e6335f38e94b62d6",
+        "sha256": "c93214670cb638120f26d9cc54e577813183c7e3c237cbeacce7a9379934120d",
+        "bytes": 5356692,
+        "type": "video/mp4",
+        "name": "imagine-2d07b7b3.mp4",
+        "addedAt": "2026-11-20T21:12:15.287Z",
+        "via": "page"
+      },
+      "assets/logos/imagine-5e584cf8.mp4": {
+        "store": "blob",
+        "id": "2683fffcc44b272576cc3b453998cf37",
+        "sha256": "e0b01925e5820b4836693bcd6eeb68c7a19a16b2b96e2fe1efde91f1167d8455",
+        "bytes": 2758072,
+        "type": "video/mp4",
+        "name": "imagine-5e584cf8.mp4",
+        "addedAt": "2026-11-20T21:12:11.102Z",
+        "via": "page"
+      },
+      "assets/logos/imagine-ca9bad1b.mp4": {
+        "store": "blob",
+        "id": "6ec74c3030f291936484ba5da97d3e9a",
+        "sha256": "c497855460b514cc62ede04384b47e547448536cd65cd89e2e86e07f0ef46d6a",
+        "bytes": 2271152,
+        "type": "video/mp4",
+        "name": "imagine-ca9bad1b.mp4",
+        "addedAt": "2026-11-20T21:12:12.101Z",
+        "via": "page"
+      }
+    },
+    "blobBytesUsed": 15044374
+  }
+}
