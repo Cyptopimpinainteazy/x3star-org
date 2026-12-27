@@ -1,0 +1,135 @@
+{
+  "verified_utc": "2026-12-27T22:34:47Z",
+  "baseline_commit": "5cdfaffdf3c20c3c474c603644274360d9fe0e47",
+  "branch": "feat/unified-creator-network",
+  "tested_worktree_dirty": true,
+  "gates": [
+    {
+      "command": ".venv/bin/python -m pytest -q",
+      "result": "PASS",
+      "tests_passed": 159,
+      "warnings": "Existing Starlette/httpx TestClient deprecation warning"
+    },
+    {
+      "command": ".venv/bin/python smoke_test.py",
+      "result": "PASS",
+      "checks_passed": 76,
+      "scope": "fakeredis offline regression checks"
+    },
+    {
+      "command": ".venv/bin/python -m compileall -q main.py social scripts tests",
+      "result": "PASS"
+    },
+    {
+      "command": "node --check static/community.js",
+      "result": "PASS"
+    },
+    {
+      "command": "bash -n verify_deploy.sh",
+      "result": "PASS",
+      "scope": "syntax only; no deployment performed"
+    },
+    {
+      "command": "git diff --check",
+      "result": "PASS"
+    },
+    {
+      "command": ".venv/bin/python scripts/verify_community.py",
+      "result": "PASS",
+      "details": "integration.json"
+    }
+  ],
+  "independent_review": {
+    "agent": "integration_review",
+    "result": "No remaining blocking findings after fixes; final reviewed changes include creator navigation and SQLite offloading.",
+    "sqlite_write_lock_seconds": 0.8,
+    "unrelated_50ms_timer_before_seconds": 0.86,
+    "unrelated_50ms_timer_after_seconds": 0.061,
+    "fix": "Offloaded SQLite from ASGI event loop; restored secondary tools navigation"
+  },
+  "local_preview": {
+    "url": "http://127.0.0.1:8010",
+    "routes_verified_http_200": [
+      "/",
+      "/creators",
+      "/platforms",
+      "/platforms/tiktok",
+      "/city",
+      "/train",
+      "/sitemap.xml",
+      "/robots.txt"
+    ],
+    "process_configuration": "Loopback only; local HTTP cookies; existing Redis and persistent account database; original port 8000 server preserved."
+  },
+  "limitations": [
+    "No production deployment target or Git remote configured in this folder.",
+    "External Bigo scraper and live ownership proof not exercised; real Redis tests use explicitly cached fixture riders and fixture proof.",
+    "Local throughput probe is not production-scale or sustained capacity evidence.",
+    "No social platform posts, purchases, or paid acquisition executed.",
+    "Domain verification, search indexing and real audience growth require the public deployment and observed traffic."
+  ],
+  "source_sha256": {
+    "bigo-train/auto_clipper.py": "9af0f5ca253650bc4f5c35cb6a5bddc7e19437962284ede3db1e9d7440b5f484",
+    "bigo-train/auto_seed.py": "75b21f09617e9c359ea040eb030599305fe63a78fb2b988619c4550270a4d44b",
+    "bigo-train/bigo_app_bot.py": "f570b2d87609ffa2411bccb278ea777cb05c71e12ca895ddfe8c250a533c1973",
+    "bigo-train/daily_social_poster.py": "b95ce52f863b3ee23082d47c469cbd02e7b28aa337d10961ad171d4dd90d8473",
+    "bigo-train/fb_group_poster.py": "43b62c16ec367c43560e3b93efd708c63bdd694458c50539a0cca6c666db665a",
+    "bigo-train/main.py": "f45d1067de8a0d78d83e64913740eb4ffb737824cae70fc22b95a215e5f074b8",
+    "bigo-train/make_promo_reel.py": "720433205fff57a2fe8e384a67b6c037b5cff41f1f1087db43d56dc66b65bcbd",
+    "bigo-train/make_templates_cv.py": "6f0014ec95eb2909912c0eb2ec69c9ac65c65f8724c65a427f8aba06c99e04dd",
+    "bigo-train/promo_broadcaster.py": "b2cfa07723418779f6765f0de125abcfefd0f753197efd56c7569f80e3d38bbe",
+    "bigo-train/scout_bot.py": "e5117cc75ad2c80574da83f4450c872ccc703ca3457c0cd652c3b9993cb91a19",
+    "bigo-train/scraper.py": "a38a6401a624b10f1f54168f1d371f734c71775aba0f7be5fb9f121178630070",
+    "bigo-train/scripts/verify_community.py": "5cfc573c27c9a95ed05a1bc2b57af17c16598fe504da064c743d3374bd8d7b96",
+    "bigo-train/smoke_test.py": "d4c2e90f2269c484dd71f5a6ddc21a65677bf2262f55551570cdd00791033963",
+    "bigo-train/social/__init__.py": "9e02cc266281ffce9a44824869faa3c3a933962b81964584b026a7526054acb7",
+    "bigo-train/social/accounts.py": "6ae355d90db1555ed17e38c71f2ef1e1cb128f8d5f9c1fe3177e3d10113e1d1f",
+    "bigo-train/social/catalog.py": "f5a4b16cf5c5a274b4797718d609edc4463042b264f7da1052d3ae65baeb7bf3",
+    "bigo-train/social/community.py": "bd77840fc976e66efdee9797081782221073c2e623339637c6fe5b3250e708c5",
+    "bigo-train/social/community_routes.py": "b462355723b5a7cd5c2ca2646f667c65a58f435044887b00df8b6a996d60affb",
+    "bigo-train/social/db.py": "20bc031c418204067f9ffabf199c4fdc0d8c8e33115fa5e6de9877f7006f3325",
+    "bigo-train/social/guard.py": "51db3a511cb96c2f768744dc7327ba2591e4ca112971830e9ea05182a66f3e68",
+    "bigo-train/social/routes.py": "94e394d2371d27dc0ddbf5b48090d8481e3abd131aee45c65e72c0cff6a501ed",
+    "bigo-train/social/security.py": "e36cd6c39ee71c8d0fd339d237bc3a94f392da571ef004efdd5f715b4f1bde04",
+    "bigo-train/static/account-link.js": "8068f1406a5e64812c244b59fe755b640ad6a92e3a3a30b45fb9af2683db3e79",
+    "bigo-train/static/community.css": "08fbab14258671ab43f0ca4e9e16c8b7de18a902fa037d825e7fa89cdf189377",
+    "bigo-train/static/community.js": "51d31fac3e6e99c0ed91393a6516b54409160b04688d399f69d630852b05b43e",
+    "bigo-train/static/tokens.css": "6096cd979366042188708421c27cb7d585ac7f02ee925282c1f3db836028dd93",
+    "bigo-train/static/x3-terminal.css": "6ea81d6fdb9dcfa62e4f4473d74dc17964dec20199bfa90879d00805f27818e8",
+    "bigo-train/stream_cohost.py": "ccb2d373dd05ff4f375cb7da86c57d461fb8dda0fffd9a163849d0ff5ebe5247",
+    "bigo-train/templates/account.html": "76f677d6aa92c67c5681f47d7696e5136467466632f6424fea713e2327aacb9d",
+    "bigo-train/templates/admin.html": "9469b343550cb31963c76997e30954f381b743a397b14456a351230a778125c5",
+    "bigo-train/templates/affiliate.html": "fc570c3e046e7820b56ed55ee11f69ea487bcd7d28ce026e1b95905d067a1082",
+    "bigo-train/templates/bounty.html": "e223b9b59dbeb07e23b7c95a6d566075b4ed955b4bbe0b6d58332e60eac69bc4",
+    "bigo-train/templates/community_base.html": "fcc9c8fe60044b3d0549e87ded9bf26c9c6348dbbf897a526b9804249f02f2f3",
+    "bigo-train/templates/contact.html": "482bfe325642a4cce37085a81e2a5242df5e077b6b2a9b7e130bab72f9471aef",
+    "bigo-train/templates/creator.html": "5bc095a9ac735c149d4e30437e80d3363606ad76aebe9e28a16a5d0ebe1b8db1",
+    "bigo-train/templates/creators.html": "3183fcef1d5aac5ba26824b201ef5751639b8f4c77e06f84d37d68db6473e0a4",
+    "bigo-train/templates/edit_creator.html": "7bbd306f70db0b051e5baab81b41f79c88f122c39062024ac7e4251c84acf600",
+    "bigo-train/templates/home.html": "6a756c3aef5de4392730b0305dbcf3df586e1a7cafd4484b0ce43d41e9593c76",
+    "bigo-train/templates/index.html": "ca42ee12e9486f4300bbf0f08d10e92f05949371be7ad351b84c80a70abcb334",
+    "bigo-train/templates/landing.html": "7b91ca268e79ac7c0bb3b0b7ece872e1f0c00ab428ac29473892a132ec3b8688",
+    "bigo-train/templates/login.html": "f834b945113cf9585578f813db39a49506061267cd1286103bee4cc42315d66f",
+    "bigo-train/templates/pk_poll.html": "71c34e826bad30d71deb435a889c3ba24066ecc9b2060c97aa7c0a502c19a8bf",
+    "bigo-train/templates/profile.html": "2cc71e91cb41bb027a2d44b6fab5eb688c1f3c99829a18612111334e7441e4d6",
+    "bigo-train/templates/scouts.html": "dd72e437a943c32b21d6cefaa9771e47c4067f9836014c5d47ff7d8c33bcb123",
+    "bigo-train/templates/signup.html": "148e156b79fa568aeb035bd58acb92d6a50317ede2e9ac1ad0ddf2862e59aa50",
+    "bigo-train/templates/site_nav.html": "6715ded43e224d14c03bea1c4da9494076d4cd84ebf8d388a343e4c16f4a3e64",
+    "bigo-train/templates/tournament.html": "3550605d4a53fb738ee89ded9531d57193754219adbe6c835d08ffbef9f630cf",
+    "bigo-train/templates/train_unavailable.html": "7d57df25e8d3c9a42d1d0b24320ee9aae3d7b297cc545ca9872d0398959eeaaf",
+    "bigo-train/templates/widget.html": "1544c116562c875e447a3760ef59e66de06f043eae9d0bd7fa88bd18019d5698",
+    "bigo-train/tests/conftest.py": "65834983fc46b8b7aa7c68b5f5a6ced61f6287c7b1dc3d559965a25a64dc3962",
+    "bigo-train/tests/test_accounts.py": "2c69f29179c13969fcd6b28b30d2c14265ced26f6f4ece368e57b91cc684850a",
+    "bigo-train/tests/test_community.py": "14971d158151bf3d735af502deffc3884e5cb51516d7c8036822985e0718a1ef",
+    "bigo-train/tests/test_db.py": "795f972e47c8d69621c6ae637b2923ed9ad6b1cfb5ca6e9f8bcc89d24516e30d",
+    "bigo-train/tests/test_gating.py": "d880c26261cad687e16998f87258288d116f2135be6dbe6ed9a571a74870bde6",
+    "bigo-train/tests/test_money_and_admin.py": "ee16be2636cdd0b61bc562160a8f0af56bda8ac0420ec7754ac011bba3277c86",
+    "bigo-train/tests/test_nav.py": "fb65bb611eda2709ee38a6ca8bccfbe144981449c3804a8b7c0fadf6460df095",
+    "bigo-train/tests/test_routes.py": "20c97d31a26a7c0325c95eadb279ee3a1acc939243b63e284f55f31c673e16e7",
+    "bigo-train/tests/test_scraper_marker.py": "7ff5bbebdec4c77213b2ec52135cd4b22cf9ecc5699006e57bc1b86f59af9f10",
+    "bigo-train/tests/test_security.py": "d6b3bb3a19269ebcf4ec7cfe5d2fbc45ee54885f73c1b5101548eef98df51f26",
+    "bigo-train/tg_bot.py": "9a6d2c8660bf1d475a206f94c55bd7b00706758554d5e3a301051ef0a0cd2fc0",
+    "bigo-train/worker.py": "0239080a3f3f781ea5e429cd970425bee4eecb410f6b9c14475aa45574de0c60"
+  },
+  "implementation_commit": "783cb78ad7418a4aa685a300196e7060a970bf01"
+}

@@ -1,0 +1,114 @@
+{
+  "started_utc": "2026-12-27T22:35:14Z",
+  "checks": [
+    "Real HTTP signup, publish, discovery, filtering and validated outbound redirect",
+    "Anonymous writes and cross-origin writes refused over real HTTP",
+    "Real web-process restart preserves the SQLite profile and authenticated session",
+    "Real Redis cached Bigo boarding, wrong-owner refusal, referral cookie/template handoff; Bigo proof is fixture-only",
+    "Chromium desktop and 390/320px: signup \u2192 account \u2192 editor \u2192 publish \u2192 public profile, clipboard, responsive layouts, no-JS public profile",
+    "Unpublish removes public page and outbound route",
+    "Redis outage: train 503; public directory and sitemap stay 200"
+  ],
+  "local_read_probe": {
+    "requests": 90,
+    "concurrency": 12,
+    "duration_seconds": 0.335,
+    "requests_per_second": 268.34,
+    "p50_ms": 41.26,
+    "p95_ms": 57.08,
+    "p99_ms": 74.66,
+    "scope": "one local uvicorn worker; two fixture profiles; no external APIs or TLS; not production capacity"
+  },
+  "aggregate_counts": {
+    "measurement": "Daily request counts, not unique users; 90-day retention.",
+    "counters": [
+      {
+        "day": "2026-12-27",
+        "event": "arrival",
+        "source": "tiktok",
+        "platform": "",
+        "count": 1
+      },
+      {
+        "day": "2026-12-27",
+        "event": "outbound",
+        "source": "tiktok",
+        "platform": "twitch",
+        "count": 1
+      },
+      {
+        "day": "2026-12-27",
+        "event": "publish",
+        "source": "direct",
+        "platform": "",
+        "count": 1
+      },
+      {
+        "day": "2026-12-27",
+        "event": "publish",
+        "source": "tiktok",
+        "platform": "",
+        "count": 1
+      },
+      {
+        "day": "2026-12-27",
+        "event": "signup",
+        "source": "direct",
+        "platform": "",
+        "count": 1
+      },
+      {
+        "day": "2026-12-27",
+        "event": "signup",
+        "source": "tiktok",
+        "platform": "",
+        "count": 1
+      }
+    ]
+  },
+  "result": "PASS",
+  "environment": {
+    "python": "3.12.3",
+    "redis": "Redis server v=7.0.15 sha=00000000:0 malloc=jemalloc-5.3.0 bits=64 build=9d5b9ad0902a17d6"
+  },
+  "git_base": "5cdfaffdf3c20c3c474c603644274360d9fe0e47",
+  "working_state": [
+    " M Caddyfile",
+    " M README.md",
+    " M main.py",
+    " M smoke_test.py",
+    " M social/db.py",
+    " M templates/account.html",
+    " M templates/admin.html",
+    " M templates/affiliate.html",
+    " M templates/bounty.html",
+    " M templates/contact.html",
+    " M templates/index.html",
+    " M templates/landing.html",
+    " M templates/login.html",
+    " M templates/pk_poll.html",
+    " M templates/profile.html",
+    " M templates/scouts.html",
+    " M templates/signup.html",
+    " M templates/tournament.html",
+    " M tests/test_nav.py",
+    "?? ../WIKI.md",
+    "?? ../audit-artifacts/",
+    "?? docs/unification.md",
+    "?? scripts/",
+    "?? social/catalog.py",
+    "?? social/community.py",
+    "?? social/community_routes.py",
+    "?? static/community.css",
+    "?? static/community.js",
+    "?? static/social-card.png",
+    "?? templates/community_base.html",
+    "?? templates/creator.html",
+    "?? templates/creators.html",
+    "?? templates/edit_creator.html",
+    "?? templates/home.html",
+    "?? templates/site_nav.html",
+    "?? templates/train_unavailable.html",
+    "?? tests/test_community.py"
+  ]
+}
