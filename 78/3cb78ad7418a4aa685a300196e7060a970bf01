@@ -1,0 +1,88 @@
+bigo-train/Caddyfile
+  s_f445410f2ff422::t_b53eb5bc88e5b3 3
+bigo-train/templates/site_nav.html
+  s_f445410f2ff422::t_ae7a15eb7b0d7d 1-9
+bigo-train/templates/admin.html
+  s_f445410f2ff422::t_b53eb5bc88e5b3 41-46
+  s_f445410f2ff422::t_ae7a15eb7b0d7d 14
+  s_f445410f2ff422::t_1d84f050701895 37-40
+bigo-train/templates/edit_creator.html
+  s_f445410f2ff422::t_ae7a15eb7b0d7d 5-6
+  s_f445410f2ff422::t_1e1534361d4b1f 1-4,7
+bigo-train/templates/home.html
+  s_f445410f2ff422::t_ae7a15eb7b0d7d 3
+  s_f445410f2ff422::t_1a6bc5e770f652 1-2,4-35
+bigo-train/templates/bounty.html
+  s_f445410f2ff422::t_ae7a15eb7b0d7d 15
+bigo-train/templates/login.html
+  s_f445410f2ff422::t_ae7a15eb7b0d7d 14
+bigo-train/templates/index.html
+  s_f445410f2ff422::t_ae7a15eb7b0d7d 156,163,405,409
+  s_f445410f2ff422::t_b53eb5bc88e5b3 220
+  s_f445410f2ff422::t_455120ff5a0955 413
+bigo-train/templates/profile.html
+  s_f445410f2ff422::t_ae7a15eb7b0d7d 29
+bigo-train/templates/affiliate.html
+  s_f445410f2ff422::t_ae7a15eb7b0d7d 15
+bigo-train/templates/signup.html
+  s_f445410f2ff422::t_ae7a15eb7b0d7d 14,21,33
+bigo-train/templates/pk_poll.html
+  s_f445410f2ff422::t_ae7a15eb7b0d7d 15
+bigo-train/tests/test_community.py
+  s_f445410f2ff422::t_38d29b6cc43308 128-129
+  s_f445410f2ff422::t_858a6de2baab10 1-127,130-143
+bigo-train/README.md
+  s_f445410f2ff422::t_b53eb5bc88e5b3 1,8-90,93-94,100,132-133,136,138
+bigo-train/templates/scouts.html
+  s_f445410f2ff422::t_ae7a15eb7b0d7d 14
+bigo-train/static/community.css
+  s_f445410f2ff422::t_ae7a15eb7b0d7d 4-8
+  s_f445410f2ff422::t_93529617bc1404 1-3
+bigo-train/templates/creators.html
+  s_f445410f2ff422::t_ae7a15eb7b0d7d 9-11
+  s_f445410f2ff422::t_bb303a9092df13 1-8,12-15
+bigo-train/tests/test_nav.py
+  s_f445410f2ff422::t_ae7a15eb7b0d7d 27-29
+bigo-train/social/community_routes.py
+  s_f445410f2ff422::t_38d29b6cc43308 10-227
+  s_f445410f2ff422::t_bef6dfb4bd3350 1-9,228-240
+bigo-train/templates/tournament.html
+  s_f445410f2ff422::t_ae7a15eb7b0d7d 20
+bigo-train/templates/account.html
+  s_f445410f2ff422::t_ae7a15eb7b0d7d 14,21,29-35,48,63
+  s_f445410f2ff422::t_38d29b6cc43308 36-39
+bigo-train/main.py
+  s_f445410f2ff422::t_38d29b6cc43308 14,210,320
+  s_f445410f2ff422::t_ae7a15eb7b0d7d 254,316-319,330-333,343-348
+  s_f445410f2ff422::t_b53eb5bc88e5b3 27,208,338-341,1730
+  s_f445410f2ff422::t_780fe853ed7367 207
+  s_f445410f2ff422::t_d1bd56af2476a2 209
+  s_f445410f2ff422::t_739294e71474a9 211-213
+  s_f445410f2ff422::t_d80345bc820c2e 321-323
+bigo-train/templates/contact.html
+  s_f445410f2ff422::t_ae7a15eb7b0d7d 14
+bigo-train/templates/landing.html
+  s_f445410f2ff422::t_ae7a15eb7b0d7d 6-8,64-65,251,264,269,315-320
+bigo-train/templates/community_base.html
+  s_f445410f2ff422::t_ae7a15eb7b0d7d 10-33
+  s_f445410f2ff422::t_38d29b6cc43308 37
+  s_f445410f2ff422::t_c6f88cffb55674 1-9,34-36,38-41
+bigo-train/templates/creator.html
+  s_f445410f2ff422::t_9a1b9215e91d9c 1-7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "783cb78ad7418a4aa685a300196e7060a970bf01",
+  "prompts": {},
+  "sessions": {
+    "s_f445410f2ff422": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4f0fa6ac-b37c-4bec-9162-9c24802a0647",
+        "model": "claude-haiku-5-5"
+      },
+      "human_author": "crypto pimpim <cryptopimpinainteazy@gmail.com>"
+    }
+  }
+}
