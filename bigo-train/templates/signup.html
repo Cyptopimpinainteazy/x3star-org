@@ -11,23 +11,14 @@
   <link rel="stylesheet" href="/static/x3-terminal.css">
 </head>
 <body>
-  <header class="nav">
-    <a href="/" class="wordmark">X3·STAR</a>
-    <nav class="nav-links">
-      <a href="/train">// Train</a>
-      <a href="/scouts">// Scouts</a>
-      <a href="/bounty">// Bounty</a>
-      <a href="/affiliate">// Partner</a>
-      <a href="/account">// Account</a>
-    </nav>
-  </header>
+  {% include "site_nav.html" %}
 
   <main class="container">
     <section style="padding: var(--space-8) 0 var(--space-4);">
       <p class="eyebrow">// ACCOUNT</p>
       <h1 class="h1">Create account<span class="cursor">_</span></h1>
       <p class="body-lg muted" style="margin-top: var(--space-2);">
-        Usernames are 3 to 24 letters, digits or underscores. Passwords are 10 to 128 characters.
+        Create a profile for your channels, get discovered by topic, and share one link with your community. No Bigo account required. Usernames are 3 to 24 letters, digits or underscores; passwords are 10 to 128 characters.
       </p>
     </section>
 
@@ -39,6 +30,7 @@
         <label class="label muted" for="username">Username</label>
         <input class="field" id="username" name="username" type="text" value="{{ username }}" autocomplete="username" autocapitalize="off" spellcheck="false">
 
+        <p class="body muted">Keep your password somewhere safe. Email password recovery is not available yet.</p>
         <label class="label muted" for="password">Password</label>
         <input class="field" id="password" name="password" type="password" autocomplete="new-password">
 

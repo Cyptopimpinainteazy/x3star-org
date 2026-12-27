@@ -153,24 +153,14 @@
 </head>
 <body>
 
-  <header class="nav">
-    <a href="/" class="wordmark">X3·STAR</a>
-    <nav class="nav-links">
-      <a href="/scouts">// Scouts</a>
-      <a href="/bounty">// Bounty</a>
-      <a href="/affiliate">// Partner</a>
-      <a href="/tournament">// Tournament</a>
-      <a href="/contact">// Contact</a>
-      <a href="/account">// Account</a>
-    </nav>
-  </header>
+  {% include "site_nav.html" %}
 
   <main class="container">
     <section class="hero">
       <p class="eyebrow">// LIVE · {{ p_meta.name | upper }} ORBIT</p>
       <h1 class="display">Three stars. One orbit<span class="cursor">_</span></h1>
       <p class="body-lg muted" style="margin-top: var(--space-2);">
-        Board the {{ p_meta.name }} chain. Follow active nodes to climb the queue and claim your Top 8 card.
+        A promotion queue for verified Bigo account owners. Open creator profiles, support their work, and return for daily activities. Timed train points do not verify an external follow.
       </p>
     </section>
 
@@ -227,9 +217,7 @@
         <input id="myFamilyTag" type="text" placeholder="Family tag" class="field" style="max-width: 160px; text-transform: uppercase;">
         <button onclick="joinTrain()" class="btn-primary">Board train</button>
       </div>
-      <button onclick="document.getElementById('multiJoinModal').classList.remove('hidden')" class="btn-secondary" style="width: 100%;">
-        Board all 10 orbits at once (+5 bonus pts)
-      </button>
+      <a href="/account/profile" class="btn-secondary">Your creator profile</a>
 
       <!-- Active rider console -->
       <div id="userStats" class="hidden" style="margin-top: var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--line);">
@@ -414,14 +402,15 @@
     const activePlatform = "{{ platform }}";
     // Set from the signed-in account's linked Bigo ID (see the x3:account listener below).
     let currentUser = "";
-    const refId = new URLSearchParams(window.location.search).get("ref") || "";
+    const refId = new URLSearchParams(window.location.search).get("ref") || {{ referral_id|default('')|tojson }};
 
     document.addEventListener("x3:account", (event) => {
       currentUser = event.detail.bigo_id || "";
-      if (currentUser) joinTrain();
+      if (currentUser && activePlatform === "bigo") joinTrain();
     });
 
     async function joinTrain() {
+      if (!currentUser) return alert("Log in and link your Bigo ID first.");
       const bid = document.getElementById("myBigoId").value.trim();
       if (!bid) return;
       const form = new FormData();

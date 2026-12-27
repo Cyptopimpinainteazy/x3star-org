@@ -1,23 +1,103 @@
-# X3·STAR Creator Train
+# X3·STAR Creator Network
 
 The multi-app live-creator follow train, running inside the x3star design system.
 Every page is styled strictly from [../project/tokens.css](../project/tokens.css):
 deep-space `void`, the three star colours, Orbitron + JetBrains Mono, hard corners,
 no shadows, no emoji.
 
-## What it does
+## Unified creator journey
+
+The homepage now explains the creator community. The existing visual city is at
+`/city`, the Bigo promotion queue at `/train`, and account verification at
+`/account`. All use the same navigation and design tokens.
+
+1. Visit `/creators` or `/platforms` to discover published creators.
+2. Create an account at `/signup` (no Bigo account needed).
+3. Open `/account/profile`, write a bio, choose an interest, and add public HTTPS
+   profile/channel URLs. Twenty platform destinations are configured in
+   `social/catalog.py`, including TikTok, YouTube, Twitch, Instagram and the ten
+   original live platforms. Links are self-reported, not API connections or proof
+   of ownership. No feeds are imported.
+4. Check Publish and save. Your public address is `/creators/your_username`.
+   Copy it into your bios, share it through your device's share sheet, or use the
+   X/Telegram share links. Uncheck Publish and save to remove the public page.
+5. Bigo owners can optionally verify ownership on `/account` and use `/train`.
+   Other legacy platform queue URLs now lead to their working discovery pages.
+
+Only published community profiles count in the new directory. Existing Redis
+seed/demo riders are separate and never presented as community signups. Profile
+pages are server-rendered and work without JavaScript. Public links are HTTPS,
+platform restricted and marked as member content. Signup and profile pages retain
+plain HTML form submission and server-side ownership/origin checks.
+
+## Measuring acquisition
+
+Use a tagged landing URL such as
+`https://YOUR_DOMAIN/platforms/tiktok?utm_source=tiktok&utm_medium=bio`.
+Only an allowlisted source is stored in a seven-day HttpOnly attribution cookie;
+raw query values, IP addresses, referrers and visitor IDs are not stored. Daily
+counters are retained for 90 days. Recognised sources are platform slugs plus
+`direct`, `search`, `creator_share` and `other`. Medium is not stored.
+
+Arrivals on tagged links, successful signup requests, saves of published profiles,
+and outbound profile-link requests are counted. These are **request counts, not
+unique people, verified followers, revenue or conversion rates**. Repeated edits
+increment publishing counts. Untagged copied addresses do not identify their
+source. Crawlers and repeated requests can affect counts.
+
+The existing admin dashboard shows these daily counters. `/api/growth` provides
+the same aggregates with `Authorization: Bearer $ADMIN_SECRET` (minimum 16
+characters), independent of Redis. Do not place secrets in shared links.
+Private account/admin/API responses are no-store and noindex.
+
+`/sitemap.xml` includes canonical public pages and published profiles, with
+1,000-profile chunks once needed. `/robots.txt` points at it. Canonical and social
+metadata use configured `SITE_DOMAIN`, never incoming Host headers. Set this to
+the actual production domain before deployment. Changing local code does not
+publish it or submit a sitemap to a search engine.
+
+## Verify the integration
+
+```bash
+.venv/bin/python -m pytest -q
+.venv/bin/python smoke_test.py
+.venv/bin/python -m compileall -q main.py social scripts tests
+node --check static/community.js
+.venv/bin/python scripts/verify_community.py
+```
+
+The final script needs `redis-server` and Playwright Chromium. It starts isolated
+loopback Redis and HTTP processes, uses a disposable real SQLite database,
+exercises browser onboarding at desktop and 390/320px sizes, checks authorization,
+referral handoff, unpublish and a real Redis outage, then removes the test services
+and database. It records JSON and screenshots in `../audit-artifacts/`.
+Bigo proof and cached riders in that script are fixtures; it does not verify a
+real external Bigo account. Its concurrent read probe is a local diagnostic,
+not a production capacity guarantee. Existing services/data are left alone.
+
+Account, public-profile and aggregate data use the existing `SOCIAL_DB_PATH` /
+Docker `social_data` volume. Back up SQLite in addition to Redis. Use
+`SECURE_COOKIES=0` only for local HTTP; production HTTPS keeps the default `1`.
+No self-service email password recovery is configured; the signup page says so.
+
+## Existing train and optional tools
+
+The following original tools are preserved. Some require credentials, operator
+configuration or external service access; their presence does not establish a
+live integration. No social posting or device automation was activated by the
+community integration.
+
+
 
 - **10 streaming orbits** (Bigo, Poppo, Tango, Mico, Chamet, Uplive, Clapper,
-  Favorited, Yalla, LiveMe), each with its own Redis-ranked queue at `/train` and
-  `/?app=<platform>` (or `<platform>.<domain>` subdomains).
-- **Verified follow train**: follow a rider, wait 5s, claim the point. LIVE riders
+  Favorited, Yalla, LiveMe), with preserved Redis data and APIs. Active boarding requires verified Bigo ownership; other platform entry links lead to creator discovery.
+- **Timed follow activity**: open a rider link, wait 5s, claim a train point. This does not prove an external follow. LIVE riders
   and VIP pins float to the top.
 - **Ripple referrals** (`/ripple/<id>` + QR flyers), family wars, agency bounty,
   25% affiliate ledger, daily check-in and quests, mystery spin, 30-minute flash
   raids, PK prediction polls, OBS stream widget, Top 8 supporter cards, admin
   telemetry, and Stripe + NOWPayments VIP checkout (disabled until keys are set).
-- **Landing page** at `/`: the three.js chrome-logo city flyover described by the
-  design system, with markers for every feature.
+- **City page** at `/city`: the preserved three.js chrome-logo city flyover, linked to the creator network.
 
 ## Layout
 
@@ -49,13 +129,13 @@ python auto_seed.py                       # optional demo data
 # open http://localhost:8000
 ```
 
-`/` renders the 3D city. `http://localhost:8000/train` is the Bigo terminal,
-`/?app=poppo` switches orbits. Boarding a *new* Bigo ID scrapes bigo.tv once
+`/` renders the creator network. `/city` opens the 3D map. `http://localhost:8000/train` is the Bigo terminal;
+`/?app=poppo` leads to Poppo creator discovery. Boarding a *new* Bigo ID scrapes bigo.tv once
 (cached 15m); other platforms create profiles directly, so they work offline.
 
-## Offline test suite
+## Legacy offline test suite
 
-`smoke_test.py` runs 46 checks against an in-process fake Redis — no server
+`smoke_test.py` runs 76 checks against an in-process fake Redis — no server
 needed: `pip install fakeredis && python smoke_test.py`
 
 ## Run with Docker

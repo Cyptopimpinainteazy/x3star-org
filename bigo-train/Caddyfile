@@ -1,6 +1,6 @@
 {$SITE_DOMAIN}, *.{$SITE_DOMAIN} {
     @api_heavy {
-        path /join /join/all /follow/* /checkout/* /voucher/* /signup /login /account/link/*
+        path /join /join/all /follow/* /checkout/* /voucher/* /signup /login /account/link/* /account/profile
     }
     rate_limit @api_heavy {
         zone heavy_zone {

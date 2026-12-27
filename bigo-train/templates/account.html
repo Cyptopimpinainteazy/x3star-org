@@ -11,23 +11,14 @@
   <link rel="stylesheet" href="/static/x3-terminal.css">
 </head>
 <body>
-  <header class="nav">
-    <a href="/" class="wordmark">X3·STAR</a>
-    <nav class="nav-links">
-      <a href="/train">// Train</a>
-      <a href="/scouts">// Scouts</a>
-      <a href="/bounty">// Bounty</a>
-      <a href="/affiliate">// Partner</a>
-      <a href="/account" aria-current="page">// Account</a>
-    </nav>
-  </header>
+  {% include "site_nav.html" %}
 
   <main class="container">
     <section style="padding: var(--space-8) 0 var(--space-4);">
       <p class="eyebrow">// ACCOUNT</p>
       <h1 class="h1">Your account<span class="cursor">_</span></h1>
       <p class="body-lg muted" style="margin-top: var(--space-2);">
-        Linking a Bigo ID proves you own it. You get a one-time code to post on that profile.
+        Start with your creator profile. Add the platforms where you create, publish your page, and share it with your community.
       </p>
     </section>
 
@@ -36,6 +27,17 @@
     {% endif %}
 
     <section class="panel">
+      <p class="eyebrow">// Your next step</p>
+      <h2 class="h2">One profile. All your channels.</h2>
+      <p class="body muted">You do not need a Bigo account to publish a creator profile. Choose your topic, add a bio and your public platform links.</p>
+      <p style="margin-top: var(--space-4);"><a href="/account/profile" class="btn-primary">Set up your creator profile</a> <a href="/creators" class="btn-secondary">Discover creators</a></p>
+    </section>
+    <section class="panel">
+      <p class="eyebrow">// Existing creator tools</p>
+      <p class="body"><a href="/train">Bigo train</a> · <a href="/tournament">Tournament</a> · <a href="/scouts">Talent scouts</a> · <a href="/bounty">Agency bounty</a> · <a href="/affiliate">Partner ledger</a></p>
+      <p class="body muted">Bigo actions require verified ownership. Cash-outs are paused by default. Partner opportunities depend on operator configuration.</p>
+    </section>
+    <section class="panel">
       <p class="eyebrow">Signed in as {{ account.username }}</p>
       <form method="post" action="/logout" style="display: flex; flex-direction: column; gap: var(--space-2);">
         <button class="btn-secondary" type="submit" style="align-self: flex-start;">Log out</button>
@@ -43,7 +45,7 @@
     </section>
 
     <section class="panel">
-      <p class="eyebrow">// BIGO LINK</p>
+      <p class="eyebrow">// Optional: Bigo train verification</p>
       {% if error %}
       <p class="body" role="alert" style="color: var(--star-c);">{{ error }}</p>
       {% endif %}
@@ -58,7 +60,7 @@
         <span>{{ account.verified_text }}</span>
       </div>
       <p class="body" style="margin-top: var(--space-4);">
-        <a href="/u/{{ account.bigo_id }}" style="color: var(--star-b);">Open your rider card</a>
+        <a href="/train" style="color: var(--star-a);">Open the Bigo train to board or manage your rider card</a>
       </p>
       <form method="post" action="/account/link/remove" style="display: flex; flex-direction: column; gap: var(--space-2); margin-top: var(--space-4);">
         <button class="btn-secondary" type="submit" style="align-self: flex-start;">Remove link</button>

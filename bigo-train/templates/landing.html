@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>X3·STAR</title>
+  <title>Explore the X3·STAR city</title>
+  <meta name="description" content="Explore the X3·STAR creator network through our interactive city map.">
+  <link rel="canonical" href="https://{{ domain }}/city">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -59,6 +61,8 @@
       font-weight: 800;
       color: var(--ink);
     }
+    .nav-links { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+    .nav-links a { font-size: 12px; color: var(--muted); }
     .nav-right { display: flex; gap: var(--space-4); align-items: center; }
     @media (max-width: 899px) {
       .nav { flex-wrap: wrap; row-gap: var(--space-2); }
@@ -244,18 +248,7 @@
 </head>
 <body>
 
-  <header class="nav">
-    <a href="/" class="wordmark">X3·STAR</a>
-    <div class="nav-right">
-      <a href="/train" class="nav-link">Train</a>
-      <a href="/scouts" class="nav-link">Scouts</a>
-      <a href="/bounty" class="nav-link">Bounty</a>
-      <a href="/affiliate" class="nav-link">Partner</a>
-      <a href="/tournament" class="nav-link">Tournament</a>
-      <a href="/contact" class="nav-link">Contact</a>
-      <a href="/account" class="nav-link">Account</a>
-    </div>
-  </header>
+  {% include "site_nav.html" %}
 
   <div class="stage">
     <div class="canvas-wrap">
@@ -268,12 +261,12 @@
       <p class="eyebrow">// drag to look · arrows to fly · click a light</p>
       <h1 class="display">Three stars. One orbit<span class="cursor">_</span></h1>
       <p class="body-lg" style="color: var(--muted); margin-top: var(--space-4);">
-        Every part of x3star is a light on this map. Fly over it, pick one, and go in.
+        Explore the creator network as a city of light. Discover creators, publish your profile, or visit the Bigo train.
       </p>
 
       <div id="defaultActions" class="actions">
         <button id="tourBtn" class="btn-primary">Start the tour</button>
-        <a href="/train" class="btn btn-secondary">Open creator train</a>
+        <a href="/creators" class="btn btn-secondary">Discover creators</a>
       </div>
 
       <div id="placeCard" class="place-card hidden">
@@ -319,17 +312,12 @@
     import * as THREE from "three";
 
     const places = [
-      { kind: "Chain", name: "Ripple Train", url: "/train", text: "Board the queue, follow active nodes, and climb with verified two-tier ripples." },
-      { kind: "Chain", name: "Agency Bounty", url: "/bounty", text: "Track weekly family recruitment scores and claim the top roster pool." },
-      { kind: "Chain", name: "Partner Ledger", url: "/affiliate", text: "Earn 25 percent share on every VIP pin or flash raid purchased by your referrals." },
-      { kind: "AI + Learn", name: "Talent Scouts", url: "/scouts", text: "Apply for official host payouts or unlock direct creator contact handles." },
-      { kind: "AI + Learn", name: "AI Co-Host", url: "/scouts", text: "Automated room ticker overlays, chat replies, and scheduled flash raids." },
-      { kind: "Play", name: "Bigo Live Orbit", url: "/?app=bigo", text: "Enter the Bigo Live queue and claim your custom Top 8 supporter wall." },
-      { kind: "Play", name: "Poppo Live Orbit", url: "/?app=poppo", text: "Join the Poppo creator chain and link your official host profile." },
-      { kind: "Play", name: "Tango Live Orbit", url: "/?app=tango", text: "Follow active Tango broadcasters and pin your room to the top slot." },
-      { kind: "Play", name: "Chamet + Mico", url: "/?app=chamet", text: "Cross-link your Chamet, Mico, and Uplive handles on one terminal card." },
-      { kind: "Play", name: "Multi-Orbit Hub", url: "/train", text: "Board all ten live streaming queues simultaneously with one profile." },
-      { kind: "Play", name: "Tournament Room", url: "/tournament", text: "Climb the board, claim a mic in the multi-guest room, and catch live code drops." }
+      { kind: "Chain", name: "Discover creators", url: "/creators", text: "Find creators by platform and topic. Explore their public channels." },
+      { kind: "Chain", name: "Your creator profile", url: "/account/profile", text: "Publish a bio and your platform links on one page you can share anywhere." },
+      { kind: "AI + Learn", name: "Explore platforms", url: "/platforms", text: "Discover creators across video, streaming and community platforms." },
+      { kind: "AI + Learn", name: "Creator opportunities", url: "/scouts", text: "Explore the existing host and agency listings. Availability depends on configured partners." },
+      { kind: "Play", name: "Bigo creator train", url: "/train", text: "A separate promotion queue for accounts with verified Bigo ownership. Train points are not proof of an external follow." },
+      { kind: "Play", name: "Tournament room", url: "/tournament", text: "Visit the existing Bigo community leaderboard and room." }
     ];
 
     // Read every scene colour from the design tokens; never hard-code one.

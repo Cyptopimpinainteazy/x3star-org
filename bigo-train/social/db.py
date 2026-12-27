@@ -1,9 +1,36 @@
 """SQLite store for accounts, sessions, login throttling and Bigo link claims."""
 import os
+from contextlib import contextmanager
 import sqlite3
 from pathlib import Path
 
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS creator_profiles (
+    account_id INTEGER PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE,
+    display_name TEXT NOT NULL,
+    bio TEXT NOT NULL DEFAULT '',
+    topic TEXT NOT NULL,
+    published INTEGER NOT NULL DEFAULT 0 CHECK(published IN (0, 1)),
+    updated_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS creator_published ON creator_profiles(published, account_id DESC);
+CREATE INDEX IF NOT EXISTS creator_topic ON creator_profiles(published, topic, account_id DESC);
+CREATE TABLE IF NOT EXISTS creator_links (
+    account_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+    platform TEXT NOT NULL,
+    url TEXT NOT NULL,
+    PRIMARY KEY (account_id, platform)
+);
+CREATE INDEX IF NOT EXISTS creator_platform ON creator_links(platform, account_id);
+CREATE TABLE IF NOT EXISTS growth_daily (
+    day TEXT NOT NULL,
+    event TEXT NOT NULL,
+    source TEXT NOT NULL,
+    platform TEXT NOT NULL DEFAULT '',
+    count INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY(day, event, source, platform)
+);
+
 CREATE TABLE IF NOT EXISTS accounts (
     id INTEGER PRIMARY KEY,
     username TEXT NOT NULL UNIQUE,
@@ -47,3 +74,14 @@ def connect() -> sqlite3.Connection:
     conn.execute("PRAGMA foreign_keys=ON")
     conn.executescript(SCHEMA)
     return conn
+
+
+@contextmanager
+def transaction():
+    """Commit or roll back and always close the connection."""
+    conn = connect()
+    try:
+        with conn:
+            yield conn
+    finally:
+        conn.close()

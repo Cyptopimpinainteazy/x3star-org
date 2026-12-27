@@ -1,0 +1,9 @@
+<header class="nav site-nav">
+  <a href="/" class="wordmark" aria-label="X3 STAR home">X3·STAR</a>
+  <nav class="nav-links" aria-label="Main navigation">
+    <a href="/creators"{% if request.url.path.startswith('/creators') %} aria-current="page"{% endif %}>Discover</a>
+    <a href="/platforms"{% if request.url.path.startswith('/platforms') %} aria-current="page"{% endif %}>Platforms</a>
+    <a href="/train"{% if request.url.path == '/train' %} aria-current="page"{% endif %}>Bigo train</a>
+    <a href="/account"{% if request.url.path.startswith('/account') %} aria-current="page"{% endif %}>Your account</a>
+  </nav>
+</header>

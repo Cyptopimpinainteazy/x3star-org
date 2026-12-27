@@ -24,4 +24,6 @@ NAV_PAGES = [
 
 @pytest.mark.parametrize("name", NAV_PAGES)
 def test_nav_links_to_account(name):
-    assert 'href="/account"' in (TEMPLATES / f"{name}.html").read_text(encoding="utf-8")
+    page = (TEMPLATES / f"{name}.html").read_text(encoding="utf-8")
+    assert '{% include "site_nav.html" %}' in page
+    assert 'href="/account"' in (TEMPLATES / "site_nav.html").read_text(encoding="utf-8")

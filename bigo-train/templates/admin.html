@@ -11,15 +11,7 @@
   <link rel="stylesheet" href="/static/x3-terminal.css">
 </head>
 <body>
-  <header class="nav">
-    <a href="/" class="wordmark">X3·STAR</a>
-    <nav class="nav-links">
-      <a href="/train">// Train</a>
-      <a href="/scouts">// Scouts</a>
-      <a href="/bounty">// Bounty</a>
-      <a href="/account">// Account</a>
-    </nav>
-  </header>
+  {% include "site_nav.html" %}
 
   <main class="container">
     <section style="padding: var(--space-8) 0 var(--space-4);">
@@ -42,6 +34,16 @@
         <p class="eyebrow">Scraper health</p>
         <p class="h2" style="color: var(--star-b);">{{ stats.scrape_ok }}</p>
         <p class="label muted">{{ stats.scrape_err }} errors</p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <p class="eyebrow">// Creator network acquisition · last 90 days</p>
+      <p class="body muted">Daily request counts, not unique users. Publish counts include saved edits to published profiles. Sources come from tagged links.</p>
+      <div style="max-height: 420px; overflow: auto; margin-top: var(--space-4);">
+      {% for item in growth_counters %}
+        <div class="row"><span>{{ item.day }} · {{ item.source }} · {{ item.event }}{% if item.platform %} · {{ item.platform }}{% endif %}</span><strong>{{ item.count }}</strong></div>
+      {% else %}<p class="body muted">No acquisition activity recorded yet. Share a link with a utm_source tag to measure arrivals.</p>{% endfor %}
       </div>
     </section>
 

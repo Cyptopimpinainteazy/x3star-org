@@ -11,22 +11,27 @@ import httpx
 import qrcode
 import stripe
 from PIL import Image, ImageDraw
+from starlette.concurrency import run_in_threadpool
 from fastapi import Depends, FastAPI, Request, Form, HTTPException, Header
-from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse, Response
+from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse, Response, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 import redis.asyncio as redis
 
 from scraper import fetch_bigo_profile, verify_bigo_bulletin_post
 
-app = FastAPI(title="X3·STAR Creator Train")
+app = FastAPI(title="X3·STAR Creator Network")
 app.mount("/static", StaticFiles(directory="static"), name="static")
 templates = Jinja2Templates(directory="templates")
 
+from social.community import growth_report
 from social.routes import current_account, router as social_router  # noqa: E402  account pages
 from social.guard import require_account, require_linked_owner, viewer_state  # noqa: E402
 
 app.include_router(social_router)
+from social.community_routes import router as community_router, home, acquisition_middleware, train_unavailable  # noqa: E402
+app.include_router(community_router)
+app.middleware("http")(acquisition_middleware)
 
 r = redis.from_url(os.getenv("REDIS_URL", "redis://redis:6379"), decode_responses=True)
 
@@ -199,6 +204,13 @@ async def get_leaderboard_context():
 
 
 async def render_train_terminal(request: Request, platform: str, ripple_host: dict = None):
+    try:
+        return await _render_train_terminal(request, platform, ripple_host)
+    except (redis.ConnectionError, redis.TimeoutError):
+        return await run_in_threadpool(train_unavailable, request)
+
+
+async def _render_train_terminal(request: Request, platform: str, ripple_host: dict = None):
     platform = get_platform(platform)
     p_meta = PLATFORMS[platform]
     top_ids = await r.zrevrange(f"train:queue:{platform}", 0, 29)
@@ -239,6 +251,7 @@ async def render_train_terminal(request: Request, platform: str, ripple_host: di
         "top_families": top_families,
         "top_ripplers": top_ripplers,
         "ripple_host": ripple_host,
+        "referral_id": (ripple_host or {}).get("bigo_id") or request.cookies.get("x3_train_ref", ""),
         "agency_brand": AGENCY_BRAND_NAME,
         "my_agency_links": MY_AGENCY_LINKS,
     })
@@ -300,20 +313,39 @@ async def root_entry(request: Request, app: str = ""):
     host = request.headers.get("x-forwarded-host", request.headers.get("host", ""))
     sub = host.split(".")[0].lower()
     if app or sub in PLATFORMS:
-        return await render_train_terminal(request, app or sub)
+        platform = get_platform(app or sub)
+        if platform != "bigo":
+            return RedirectResponse(f"/platforms/{platform}", status_code=303)
+        return await render_train_terminal(request, platform)
+    return await run_in_threadpool(home, request)
+
+
+@app.get("/city", response_class=HTMLResponse)
+async def city_page(request: Request):
     return templates.TemplateResponse(request, "landing.html", {"request": request, "domain": SITE_DOMAIN})
 
 
 @app.get("/train", response_class=HTMLResponse)
 async def train_terminal(request: Request, app: str = "bigo"):
-    return await render_train_terminal(request, app)
+    platform = get_platform(app)
+    if platform != "bigo":
+        return RedirectResponse(f"/platforms/{platform}", status_code=303)
+    return await render_train_terminal(request, platform)
 
 
 @app.get("/ripple/{ref_id}", response_class=HTMLResponse)
 async def ripple_landing(request: Request, ref_id: str):
-    ref_raw = await r.get(f"user:bigo:{ref_id}")
+    try:
+        ref_raw = await r.get(f"user:bigo:{ref_id}")
+    except (redis.ConnectionError, redis.TimeoutError):
+        return await run_in_threadpool(train_unavailable, request)
     ref_user = json.loads(ref_raw) if ref_raw else None
-    return await render_train_terminal(request, "bigo", ripple_host=ref_user)
+    response = await render_train_terminal(request, "bigo", ripple_host=ref_user)
+    if ref_user:
+        from social.routes import SECURE_COOKIES
+        response.set_cookie("x3_train_ref", ref_id, max_age=7*86400,
+                            httponly=True, secure=SECURE_COOKIES, samesite="lax")
+    return response
 
 
 @app.get("/contact", response_class=HTMLResponse)
@@ -1695,6 +1727,7 @@ async def admin_stats(request: Request, key: str = ""):
     return templates.TemplateResponse(request, "admin.html", {
         "request": request,
         "admin_key": key,
+        "growth_counters": await run_in_threadpool(growth_report),
         "stats": {
             "total_users": len(await r.keys("user:*")),
             "queue_size": queue_size,
@@ -1763,23 +1796,3 @@ async def get_city_map_data(app: str = "bigo"):
         "platform_name": p_meta["name"],
         "buildings": buildings,
     }
-
-
-@app.get("/sitemap.xml")
-async def dynamic_sitemap():
-    user_keys = await r.keys("user:*")
-    urls = [
-        f"<url><loc>https://{SITE_DOMAIN}/</loc><changefreq>hourly</changefreq></url>",
-        f"<url><loc>https://{SITE_DOMAIN}/scouts</loc><changefreq>daily</changefreq></url>",
-    ]
-    for key in user_keys[:5000]:
-        bigo_id = key.replace("user:", "")
-        urls.append(f"<url><loc>https://{SITE_DOMAIN}/u/{bigo_id}</loc><changefreq>daily</changefreq></url>")
-
-    xml_content = (
-        '<?xml version="1.0" encoding="UTF-8"?>'
-        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-        + "".join(urls) +
-        "</urlset>"
-    )
-    return Response(content=xml_content, media_type="application/xml")

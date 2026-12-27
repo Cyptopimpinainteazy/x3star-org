@@ -76,9 +76,9 @@ check("static account-link.js", res.status_code == 200 and "x3:account" in res.t
 
 res = client.get("/")
 check("landing 200", res.status_code == 200)
-check("landing copy", "Three stars. One orbit" in res.text)
+check("landing copy", "Your people." in res.text)
 check("landing nav", "/contact" in res.text and 'href="/account"' in res.text)
-check("landing importmap", "three@0.160.0" in res.text)
+check("city importmap", "three@0.160.0" in client.get("/city").text)
 
 # --- accounts ---------------------------------------------------------------------
 res = client.get("/api/me")

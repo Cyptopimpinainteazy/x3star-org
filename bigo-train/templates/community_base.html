@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#05050d">
+  <title>{{ page_title }}</title>
+  <meta name="description" content="{{ description }}">
+  <link rel="canonical" href="{{ canonical }}">
+  {% if noindex|default(false) %}<meta name="robots" content="noindex, nofollow">{% else %}{% block robots %}{% endblock %}{% endif %}
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="X3·STAR">
+  <meta property="og:title" content="{{ page_title }}">
+  <meta property="og:description" content="{{ description }}">
+  <meta property="og:url" content="{{ canonical }}">
+  <meta property="og:image" content="{{ site_url }}/static/social-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="X3·STAR — Your people. Across platforms.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ page_title }}">
+  <meta name="twitter:description" content="{{ description }}">
+  <meta name="twitter:image" content="{{ site_url }}/static/social-card.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/tokens.css">
+  <link rel="stylesheet" href="/static/community.css">
+  <script src="/static/community.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  {% include "site_nav.html" %}
+  <main id="main" class="shell" tabindex="-1">{% block content %}{% endblock %}</main>
+  <footer class="site-footer shell">
+    <div><a class="wordmark" href="/">X3<span>·</span>STAR</a><p class="muted">A home for your creator identity.</p></div>
+    <nav aria-label="More from X3·STAR"><a href="/city">Explore the city</a><a href="/scouts">Talent scouts</a><a href="/contact">Contact</a><a href="/bounty">Agency bounty</a><a href="/affiliate">Partner ledger</a><a href="/tournament">Tournament</a></nav>
+    <p class="small muted footer-note">Independent creator community. Platform links are added by members. Platform names belong to their respective owners.</p>
+  </footer>
+</body>
+</html>
