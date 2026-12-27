@@ -1,0 +1,20 @@
+audit-artifacts/creator-network-20261227/integration.json
+  s_f445410f2ff422::t_b53eb5bc88e5b3 1-113
+  s_f445410f2ff422::t_da278c6eab3ac1 114
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "61276518864e41db0c0dcc395dc6413ce3c5d498",
+  "prompts": {},
+  "sessions": {
+    "s_f445410f2ff422": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4f0fa6ac-b37c-4bec-9162-9c24802a0647",
+        "model": "claude-haiku-5-5"
+      },
+      "human_author": "crypto pimpim <cryptopimpinainteazy@gmail.com>"
+    }
+  }
+}
