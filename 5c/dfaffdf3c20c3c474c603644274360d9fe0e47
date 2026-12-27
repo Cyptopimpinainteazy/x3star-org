@@ -1,0 +1,49 @@
+bigo-train/.dockerignore
+  s_f445410f2ff422::t_05be96fa84fd91 1-5
+bigo-train/README.md
+  s_176c01ee3b4755::t_b4b45e56d73e05 1-164
+bigo-train/backup_redis.sh
+  s_176c01ee3b4755::t_dd64be79bc84da 1-9
+bigo-train/pytest.ini
+  s_f445410f2ff422::t_5d83f104b397b8 1-2
+bigo-train/requirements.txt
+  s_176c01ee3b4755::t_ae439af3d0916d 1-12
+bigo-train/setup.sh
+  s_176c01ee3b4755::t_faec403ab540fc 1-30
+bigo-train/social/accounts.py
+  s_176c01ee3b4755::t_c43715c6edf2f7 1-244
+bigo-train/static/tokens.css
+  s_176c01ee3b4755::t_c7a159695915ff 1-73
+bigo-train/stream_loop.sh
+  s_176c01ee3b4755::t_a1a3666551e8b3 1-20
+bigo-train/tests/test_accounts.py
+  s_176c01ee3b4755::t_952add47f9a605 1-131
+bigo-train/tests/test_routes.py
+  s_176c01ee3b4755::t_59bad248db56e2 1-240
+bigo-train/verify_deploy.sh
+  s_176c01ee3b4755::t_9cbad7564ea276 1-57
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5cdfaffdf3c20c3c474c603644274360d9fe0e47",
+  "prompts": {},
+  "sessions": {
+    "s_176c01ee3b4755": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "8aad10ed-fdb9-4553-bf8d-b999533fa4b3",
+        "model": "unknown"
+      },
+      "human_author": "crypto pimpim <cryptopimpinainteazy@gmail.com>"
+    },
+    "s_f445410f2ff422": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4f0fa6ac-b37c-4bec-9162-9c24802a0647",
+        "model": "claude-haiku-5-5"
+      },
+      "human_author": "crypto pimpim <cryptopimpinainteazy@gmail.com>"
+    }
+  }
+}
