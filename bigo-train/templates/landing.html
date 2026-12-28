@@ -398,7 +398,7 @@
 
     // Six cities on one planet. Each is one of the site's destinations; the first is the landing city.
     const cities = [
-      { kind: "Chain", name: "Discover creators", url: "/creators", lat: 38, lon: -100, text: "Find creators by platform and topic. Explore their public channels." },
+      { kind: "Chain", name: "Denver downtown", url: "/creators", lat: 39.7392, lon: -104.9903, text: "Your home district. Each tower is a creator profile; walk up to one to open it." },
       { kind: "Chain", name: "Your creator profile", url: "/account/profile", lat: 52, lon: 8, text: "Publish a bio and your platform links on one page you can share anywhere." },
       { kind: "AI + Learn", name: "Explore platforms", url: "/platforms", lat: 33, lon: 128, text: "Discover creators across video, streaming and community platforms." },
       { kind: "AI + Learn", name: "Creator opportunities", url: "/scouts", lat: -24, lon: -48, text: "Explore the existing host and agency listings. Availability depends on configured partners." },
@@ -642,6 +642,20 @@
       return new THREE.Vector3(s * Math.cos(t), u, s * Math.sin(t));
     }
 
+    const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+    // A rider's building opens its profile card; the card's button goes to the profile.
+    function showRiderCard(r) {
+      cardKind.textContent = "PROFILE";
+      cardKind.style.color = tok.starA;
+      cardTitle.textContent = r.nickname;
+      cardText.textContent = `${rankLabel(r)} · ${r.points} pts${r.is_live ? " · Live now" : ""}${r.is_vip ? " · VIP" : ""}`;
+      cardGoBtn.href = r.card_url;
+      cardGoBtn.textContent = "Open profile";
+      placeCard.classList.remove("hidden");
+      defaultActions.classList.add("hidden");
+    }
+
     function initWorld() {
       let renderer;
       try {
@@ -650,16 +664,23 @@
         return null;  // No WebGL: the map key and cards still work.
       }
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-      const scene = new THREE.Scene();
-      scene.background = new THREE.Color(tok.void);
-      const camera = new THREE.PerspectiveCamera(45, 1, 0.5, 3000);
+      const camera = new THREE.PerspectiveCamera(45, 1, 0.5, 8000);
 
-      scene.add(new THREE.AmbientLight(0xffffff, 0.55));
-      const sun = new THREE.DirectionalLight(0xffffff, 1.6);
-      sun.position.set(300, 180, 200);
-      scene.add(sun);
+      // Two scenes share one camera: the planet, and the city at real scale, in metres.
+      const globe = new THREE.Scene();
+      globe.background = new THREE.Color(tok.void);
+      const city = new THREE.Scene();
+      city.background = new THREE.Color(tok.void);
+      city.fog = new THREE.FogExp2(new THREE.Color(tok.void), 0.00028);
+      for (const s of [globe, city]) {
+        s.add(new THREE.AmbientLight(0xffffff, 0.6));
+        const sun = new THREE.DirectionalLight(0xffffff, 1.4);
+        sun.position.set(300, 500, 200);
+        s.add(sun);
+      }
+      let activeScene = globe;
 
-      // Stars around the planet
+      // ---- The planet ----
       const starCount = 1400;
       const starPos = new Float32Array(starCount * 3);
       for (let i = 0; i < starCount; i++) {
@@ -668,21 +689,19 @@
       }
       const starGeo = new THREE.BufferGeometry();
       starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
-      scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: tok.starA, size: 1.6, sizeAttenuation: false })));
+      globe.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: tok.starA, size: 1.6, sizeAttenuation: false })));
 
-      // The planet and its atmosphere
       const planet = new THREE.Mesh(
         new THREE.SphereGeometry(WORLD_R, 96, 64),
         new THREE.MeshStandardMaterial({ map: makePlanetTexture(THREE), roughness: 0.95, metalness: 0 })
       );
-      scene.add(planet);
-      const halo = new THREE.Mesh(
+      globe.add(planet);
+      globe.add(new THREE.Mesh(
         new THREE.SphereGeometry(WORLD_R * 1.07, 64, 48),
         new THREE.MeshBasicMaterial({ color: tok.starA, transparent: true, opacity: 0.14, side: THREE.BackSide, blending: THREE.AdditiveBlending, depthWrite: false })
-      );
-      scene.add(halo);
+      ));
 
-      // Cities: a ring, a cluster of towers, a light beam and a hit target
+      // Each destination is a beacon on the planet; the landing city's beacon is only a click target.
       const cityGroups = [];
       const hitTargets = [];
       const labelLayer = document.getElementById("markerLabels");
@@ -693,33 +712,33 @@
         const group = new THREE.Group();
         group.position.copy(n).multiplyScalar(WORLD_R);
         group.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), n);
-        scene.add(group);
+        globe.add(group);
 
-        const ring = new THREE.Mesh(
-          new THREE.RingGeometry(2.2, 2.6, 56),
-          new THREE.MeshBasicMaterial({ color: cfg.color, transparent: true, opacity: 0.7, side: THREE.DoubleSide, depthWrite: false })
-        );
-        ring.rotation.x = -Math.PI / 2;
-        ring.position.y = 0.05;
-        group.add(ring);
-
-        const towerMat = new THREE.MeshStandardMaterial({ color: cfg.color, emissive: cfg.color, emissiveIntensity: 0.9, roughness: 0.4 });
-        let seed = (i + 1) * 9301;
-        const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
-        for (let k = 0; k < 14; k++) {
-          const a = rnd() * Math.PI * 2, r = rnd() * 2.2;
-          const h = 0.8 + rnd() * 2.6, w = 0.25 + rnd() * 0.3;
-          const tower = new THREE.Mesh(new THREE.BoxGeometry(w, h, w), towerMat);
-          tower.position.set(Math.cos(a) * r, h / 2, Math.sin(a) * r);
-          group.add(tower);
+        if (i !== HOME) {
+          const ring = new THREE.Mesh(
+            new THREE.RingGeometry(2.2, 2.6, 56),
+            new THREE.MeshBasicMaterial({ color: cfg.color, transparent: true, opacity: 0.7, side: THREE.DoubleSide, depthWrite: false })
+          );
+          ring.rotation.x = -Math.PI / 2;
+          ring.position.y = 0.05;
+          group.add(ring);
+          const towerMat = new THREE.MeshStandardMaterial({ color: cfg.color, emissive: cfg.color, emissiveIntensity: 0.9, roughness: 0.4 });
+          let seed = (i + 1) * 9301;
+          const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+          for (let k = 0; k < 14; k++) {
+            const a = rnd() * Math.PI * 2, r = rnd() * 2.2;
+            const h = 0.8 + rnd() * 2.6, w = 0.25 + rnd() * 0.3;
+            const tower = new THREE.Mesh(new THREE.BoxGeometry(w, h, w), towerMat);
+            tower.position.set(Math.cos(a) * r, h / 2, Math.sin(a) * r);
+            group.add(tower);
+          }
+          const beam = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.08, 0.2, 26, 8, 1, true),
+            new THREE.MeshBasicMaterial({ color: cfg.color, transparent: true, opacity: 0.22, depthWrite: false, blending: THREE.AdditiveBlending })
+          );
+          beam.position.y = 13;
+          group.add(beam);
         }
-
-        const beam = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.08, 0.2, 26, 8, 1, true),
-          new THREE.MeshBasicMaterial({ color: cfg.color, transparent: true, opacity: 0.22, depthWrite: false, blending: THREE.AdditiveBlending })
-        );
-        beam.position.y = 13;
-        group.add(beam);
 
         const hit = new THREE.Mesh(
           new THREE.SphereGeometry(4, 12, 8),
@@ -729,7 +748,6 @@
         hit.userData.city = i;
         group.add(hit);
         hitTargets.push(hit);
-        if (i === HOME) group.children.forEach(c => { if (c !== hit) c.visible = false; });
 
         const label = document.createElement("button");
         label.type = "button";
@@ -741,164 +759,159 @@
         cityGroups.push({ group, normal: n, label });
       });
 
-      // The landing city, rebuilt from the original scene: street ground, procedural
-      // buildings, rider towers, the river and the chrome logo with its orbiting stars.
-      // It is drawn in city units at scale K and draped onto the planet's curve.
-      const K = 0.3;
-      const cityRoot = new THREE.Group();
-      cityRoot.scale.setScalar(K);
-      cityRoot.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), cityGroups[HOME].normal);
-      cityRoot.position.copy(cityGroups[HOME].normal).multiplyScalar(WORLD_R);
-      scene.add(cityRoot);
-
-      // How far the planet's curve falls below the tangent plane at (x, z), in city units.
-      const drop = (x, z) => {
-        const d = K * Math.hypot(x, z);
-        return (WORLD_R - Math.sqrt(WORLD_R * WORLD_R - d * d)) / K;
-      };
-      const drape = geo => {
-        geo.rotateX(-Math.PI / 2);
-        const p = geo.attributes.position;
-        for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) - drop(p.getX(i), p.getZ(i)));
-        p.needsUpdate = true;
-        return geo;
-      };
+      // ---- Denver downtown at real scale: one unit is one metre ----
+      // Blocks sit on a 110 m grid with 22 m streets. The core rises toward the middle, and the
+      // Front Range rises to the west. Each rider's tower is a creator profile you can open.
+      const BLOCK = 110, HALF = 6;
+      const hash = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
+      const cityMat = new THREE.MeshStandardMaterial({ color: tok.surface, roughness: 0.55, metalness: 0.35 });
+      const accentMat = new THREE.MeshStandardMaterial({ color: tok.starB, emissive: tok.starB, emissiveIntensity: 0.25, roughness: 0.5, metalness: 0.2 });
+      const edgeMat = new THREE.LineBasicMaterial({ color: tok.lineStrong, transparent: true, opacity: 0.8 });
 
       const ground = new THREE.Mesh(
-        drape(new THREE.PlaneGeometry(160, 160, 32, 32)),
-        new THREE.MeshStandardMaterial({ color: tok.void, roughness: 0.9 })
+        new THREE.PlaneGeometry(4000, 4000),
+        new THREE.MeshStandardMaterial({ color: tok.void, roughness: 1 })
       );
-      cityRoot.add(ground);
+      ground.rotation.x = -Math.PI / 2;
+      city.add(ground);
+      const streets = new THREE.GridHelper((2 * HALF + 1) * BLOCK, 2 * HALF + 1, new THREE.Color(tok.muted), new THREE.Color(tok.muted));
+      streets.material.transparent = true;
+      streets.material.opacity = 0.18;
+      streets.position.y = 0.1;
+      city.add(streets);
 
-      const riverGeo = new THREE.PlaneGeometry(14, 160, 2, 32);
-      riverGeo.translate(-12, 0, 0);
-      const river = new THREE.Mesh(
-        drape(riverGeo),
-        new THREE.MeshBasicMaterial({ color: tok.starB, transparent: true, opacity: 0.18 })
-      );
-      river.position.y = 0.05;
-      cityRoot.add(river);
-
-      const buildingMat = new THREE.MeshStandardMaterial({ color: tok.surface, roughness: 0.6, metalness: 0.4 });
-      const edgeMat = new THREE.LineBasicMaterial({ color: tok.lineStrong });
-      const genericSlots = [];
-      for (let gx = -5; gx <= 6; gx++) {
-        for (let gz = -5; gz <= 5; gz++) {
-          const wx = gx * 12;
-          const wz = gz * 12;
-          if (Math.abs(wx + 12) < 9) continue;  // Keep the river clear.
-          const distCenter = Math.hypot(wx - 8, wz);
-          const h = Math.max(3, 18 - distCenter * 0.22 + ((Math.abs(gx * 7 + gz * 13) % 5) * 1.4));
-          const boxGeo = new THREE.BoxGeometry(6, h, 6);
-          const box = new THREE.Mesh(boxGeo, buildingMat);
-          box.position.set(wx, h / 2 - drop(wx, wz), wz);
-          box.add(new THREE.LineSegments(new THREE.EdgesGeometry(boxGeo), edgeMat));
-          cityRoot.add(box);
-          genericSlots.push({ wx, wz, dist: distCenter, box });
+      const buildingSlots = [];
+      for (let gx = -HALF; gx <= HALF; gx++) {
+        for (let gz = -HALF; gz <= HALF; gz++) {
+          const cx = gx * BLOCK;
+          const cz = gz * BLOCK;
+          const dist = Math.hypot(cx, cz);
+          const core = Math.exp(-(dist * dist) / (2 * 420 * 420));
+          const h = 14 + core * 170 + hash(gx, gz) * 28 * (0.4 + core);
+          const w = BLOCK - 22 - 14 - hash(gz, gx) * 16;
+          const d = BLOCK - 22 - 14 - hash(gx + 7, gz) * 16;
+          const geo = new THREE.BoxGeometry(w, h, d);
+          const box = new THREE.Mesh(geo, hash(gx * 3, gz * 5) > 0.88 ? accentMat : cityMat);
+          box.position.set(cx, h / 2, cz);
+          box.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), edgeMat));
+          city.add(box);
+          buildingSlots.push({ cx, cz, dist, box, h, w, d });
         }
       }
-      genericSlots.sort((a, b) => a.dist - b.dist);
 
-      // Live riders as towers. Each takes the nearest generic building slot, so rank 1 stands by the logo.
-      const riderGroup = new THREE.Group();
-      cityRoot.add(riderGroup);
-      const riderMat = new THREE.MeshStandardMaterial({ color: tok.surface, roughness: 0.45, metalness: 0.5 });
-      const riderEdgeMat = new THREE.LineBasicMaterial({ color: tok.ink, transparent: true, opacity: 0.55 });
-      const liveMat = new THREE.MeshBasicMaterial({ color: tok.starA, transparent: true, opacity: 0.7 });
+      const rockMat = new THREE.MeshStandardMaterial({ color: tok.surface, roughness: 1, flatShading: true });
+      for (let k = 0; k < 42; k++) {
+        const h = 500 + hash(k, 3) * 900;
+        const r = 380 + hash(k, 5) * 320;
+        const peak = new THREE.Mesh(new THREE.ConeGeometry(r, h, 5), rockMat);
+        peak.position.set(-2700 - hash(k, 9) * 500, h / 2 - 20, -1700 + k * 85);
+        city.add(peak);
+      }
+
+      // Rider towers take the buildings nearest the core; taller riders stand taller.
+      const slotsByDist = buildingSlots.slice().sort((a, b) => a.dist - b.dist);
+      const riderMat = new THREE.MeshStandardMaterial({ color: tok.starA, emissive: tok.starA, emissiveIntensity: 0.55, roughness: 0.35, metalness: 0.2 });
+      const riderEdge = new THREE.LineBasicMaterial({ color: tok.ink, transparent: true, opacity: 0.6 });
+      let riderMeshes = [];
 
       function applyRiders(list) {
-        riderGroup.traverse(o => { if (o.geometry) o.geometry.dispose(); });
-        riderGroup.clear();
-        genericSlots.forEach(s => { s.box.visible = true; });
-        const shown = list.slice(0, genericSlots.length);
-        const maxPoints = Math.max(1, ...shown.map(r => r.points));
-        shown.forEach((rider, i) => {
-          const slot = genericSlots[i];
-          slot.box.visible = false;
-          const h = 6 + 16 * Math.sqrt(rider.points / maxPoints) + (rider.is_vip ? 4 : 0);
-          const base = -drop(slot.wx, slot.wz);
-          const body = new THREE.Mesh(new THREE.BoxGeometry(6, h, 6), riderMat);
-          body.position.set(slot.wx, h / 2 + base, slot.wz);
-          body.add(new THREE.LineSegments(new THREE.EdgesGeometry(body.geometry), riderEdgeMat));
-          riderGroup.add(body);
-          if (rider.is_live) {
-            const cap = new THREE.Mesh(new THREE.BoxGeometry(6.6, 0.8, 6.6), liveMat);
-            cap.position.set(slot.wx, h + 0.4 + base, slot.wz);
-            riderGroup.add(cap);
-          }
+        riderMeshes.forEach(m => { city.remove(m); m.geometry.dispose(); });
+        riderMeshes = [];
+        slotsByDist.forEach(s => { s.box.visible = true; });
+        const shown = list.slice(0, slotsByDist.length);
+        const maxPoints = Math.max(1, ...shown.map(r => r.points || 0));
+        shown.forEach((r, i) => {
+          const s = slotsByDist[i];
+          s.box.visible = false;
+          const h = Math.max(s.h, 60 + 90 * Math.sqrt((r.points || 0) / maxPoints));
+          const geo = new THREE.BoxGeometry(s.w, h, s.d);
+          const mesh = new THREE.Mesh(geo, riderMat);
+          mesh.position.set(s.cx, h / 2, s.cz);
+          mesh.userData.rider = r;
+          mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), riderEdge));
+          city.add(mesh);
+          riderMeshes.push(mesh);
         });
       }
 
-      // 3D chrome X3·STAR logo and its three orbiting stars
-      const logoGroup = new THREE.Group();
-      logoGroup.position.set(8, 25, 0);
-      cityRoot.add(logoGroup);
-      const chromeMat = new THREE.MeshStandardMaterial({ color: tok.ink, metalness: 0.9, roughness: 0.15 });
-      const slab1 = new THREE.Mesh(new THREE.BoxGeometry(1.4, 11, 1.4), chromeMat);
-      slab1.rotation.z = Math.PI / 4;
-      const slab2 = new THREE.Mesh(new THREE.BoxGeometry(1.4, 11, 1.4), chromeMat);
-      slab2.rotation.z = -Math.PI / 4;
-      const coreSphere = new THREE.Mesh(new THREE.SphereGeometry(1.5, 20, 20), chromeMat);
-      logoGroup.add(slab1, slab2, coreSphere);
-
-      const starLights = [
-        { color: tok.starA, radius: 9,  tiltX: 0.5,  tiltZ: 0.2,  speed: 0.9 },
-        { color: tok.starB, radius: 11, tiltX: -0.4, tiltZ: 0.6,  speed: 0.7 },
-        { color: tok.starC, radius: 13, tiltX: 0.2,  tiltZ: -0.5, speed: 0.55 }
-      ].map(cfg => {
-        const ring = new THREE.Mesh(
-          new THREE.TorusGeometry(cfg.radius, 0.08, 8, 64),
-          new THREE.MeshBasicMaterial({ color: cfg.color, transparent: true, opacity: 0.5 })
-        );
-        ring.rotation.set(cfg.tiltX, 0, cfg.tiltZ);
-        logoGroup.add(ring);
-        const starMesh = new THREE.Mesh(
-          new THREE.SphereGeometry(0.55, 16, 16),
-          new THREE.MeshBasicMaterial({ color: cfg.color })
-        );
-        const light = new THREE.PointLight(new THREE.Color(cfg.color), 3.5, 95);
-        starMesh.add(light);
-        ring.add(starMesh);
-        return { ...cfg, starMesh };
-      });
-
-      // Camera: drag to orbit the planet, or the city you have landed on
+      // ---- Camera ----
       const controls = OrbitControls ? new OrbitControls(camera, canvas) : null;
       if (controls) {
         controls.enablePan = false;
         controls.enableDamping = true;
         controls.dampingFactor = 0.08;
         controls.rotateSpeed = 0.55;
-        controls.minDistance = 12;
-        controls.maxDistance = 460;
       }
+      function setLimits(inCity) {
+        if (!controls) return;
+        controls.minDistance = inCity ? 20 : 12;
+        controls.maxDistance = inCity ? 1500 : 460;
+      }
+      setLimits(false);
 
-      // Flights: the camera leaves the planet's view, arcs over the surface and lands above the city
+      // Flights over the planet: the camera leaves the view, arcs over the surface and lands above a city.
       let flight = null;
-      const farView = new THREE.Vector3(-120, 120, 380);
-      function viewFor(i) {
+      const viewFor = i => {
         const c = cityGroups[i];
-        return {
-          cam: c.normal.clone().multiplyScalar(WORLD_R + 28),
-          target: c.normal.clone().multiplyScalar(WORLD_R)
-        };
-      }
-      function flyTo(i, instant) {
-        const end = viewFor(i);
-        if (instant || reducedMotion || !controls) {
-          flight = null;
-          camera.position.copy(end.cam);
-          if (controls) {
-            controls.target.copy(end.target);
-            controls.enabled = true;
-          }
+        return { cam: c.normal.clone().multiplyScalar(WORLD_R + 28), target: c.normal.clone().multiplyScalar(WORLD_R) };
+      };
+
+      // Descending into Denver: from high over downtown to street level, looking at the core.
+      const CITY_START = new THREE.Vector3(0, 1100, 1500);
+      const CITY_END = new THREE.Vector3(0, 260, 560);
+      const CITY_LOOK = new THREE.Vector3(0, 40, 0);
+      let cityEntry = null;
+
+      function enterCity(instant) {
+        activeScene = city;
+        setLimits(true);
+        cityEntry = null;
+        if (instant) {
+          camera.position.copy(CITY_END);
+          if (controls) { controls.target.copy(CITY_LOOK); controls.enabled = true; }
           return;
         }
+        cityEntry = { t: 0, dur: 4.5 };
+        camera.position.copy(CITY_START);
+        if (controls) { controls.target.copy(CITY_LOOK); controls.enabled = false; }
+      }
+      function stepCityEntry(dt) {
+        if (!cityEntry) return;
+        cityEntry.t = Math.min(1, cityEntry.t + dt / cityEntry.dur);
+        camera.position.lerpVectors(CITY_START, CITY_END, ease(cityEntry.t));
+        if (cityEntry.t >= 1) {
+          cityEntry = null;
+          if (controls) controls.enabled = true;
+        }
+      }
+      function leaveCity() {
+        activeScene = globe;
+        cityEntry = null;
+        setLimits(false);
+        camera.position.copy(cityGroups[HOME].normal.clone().multiplyScalar(WORLD_R + 160));
+        if (controls) { controls.target.set(0, 0, 0); controls.enabled = false; }
+      }
+
+      function flyTo(i, instant) {
+        if (activeScene === city) {
+          if (i === HOME) return;  // Already in Denver.
+          leaveCity();
+        }
+        if (instant || reducedMotion || !controls) {
+          flight = null;
+          if (i === HOME) { enterCity(true); return; }
+          const end = viewFor(i);
+          camera.position.copy(end.cam);
+          if (controls) { controls.target.copy(end.target); controls.enabled = true; }
+          return;
+        }
+        const end = viewFor(i);
         flight = {
           fromCam: camera.position.clone(),
           fromTarget: controls.target.clone(),
           toCam: end.cam,
           toTarget: end.target,
+          toCity: i,
           t: 0,
           dur: 3.4
         };
@@ -907,19 +920,20 @@
       function stepFlight(dt) {
         if (!flight) return;
         flight.t = Math.min(1, flight.t + dt / flight.dur);
-        const t = flight.t;
-        const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        const e = ease(flight.t);
         const dir = flight.fromCam.clone().normalize().lerp(flight.toCam.clone().normalize(), e).normalize();
         const dist = THREE.MathUtils.lerp(flight.fromCam.length(), flight.toCam.length(), e) + Math.sin(Math.PI * e) * WORLD_R * 0.9;
         camera.position.copy(dir.multiplyScalar(dist));
-        if (controls) controls.target.lerpVectors(flight.fromTarget, flight.toTarget, e);
-        if (t >= 1) {
+        controls.target.lerpVectors(flight.fromTarget, flight.toTarget, e);
+        if (flight.t >= 1) {
+          const done = flight.toCity;
           flight = null;
-          if (controls) controls.enabled = true;
+          if (done === HOME) enterCity(false);
+          else controls.enabled = true;
         }
       }
 
-      // Clicks on a city pick it; a drag only rotates the view
+      // Picks: a city on the planet, or a rider's tower in the city. A drag only rotates the view.
       const raycaster = new THREE.Raycaster();
       const pointer = new THREE.Vector2();
       let downAt = null;
@@ -935,11 +949,16 @@
         const rect = canvas.getBoundingClientRect();
         pointer.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
         raycaster.setFromCamera(pointer, camera);
-        const hit = raycaster.intersectObjects(hitTargets, false)[0];
-        if (hit) goToCity(hit.object.userData.city);
+        if (activeScene === globe) {
+          const hit = raycaster.intersectObjects(hitTargets, false)[0];
+          if (hit) goToCity(hit.object.userData.city);
+        } else {
+          const hit = raycaster.intersectObjects(riderMeshes, false)[0];
+          if (hit) showRiderCard(hit.object.userData.rider);
+        }
       });
 
-      // City labels sit over their city while it faces the camera
+      // City labels sit over their beacon while it faces the camera
       const surf = new THREE.Vector3();
       const above = new THREE.Vector3();
       function updateLabels() {
@@ -970,22 +989,18 @@
         requestAnimationFrame(frame);
         const dt = Math.min(clock.getDelta(), 0.05);
         stepFlight(dt);
-        if (!reducedMotion) {
-          const elapsed = clock.getElapsedTime();
-          logoGroup.rotation.y = elapsed * 0.45;
-          logoGroup.position.y = 25 + Math.sin(elapsed * 1.4) * 0.6;
-          starLights.forEach(l => {
-            const a = elapsed * l.speed;
-            l.starMesh.position.set(Math.cos(a) * l.radius, Math.sin(a) * l.radius, 0);
-          });
-        }
+        stepCityEntry(dt);
         if (controls) controls.update();
-        updateLabels();
-        renderer.render(scene, camera);
+        if (activeScene === globe) {
+          updateLabels();
+        } else {
+          cityGroups.forEach(c => { c.label.style.display = "none"; });
+        }
+        renderer.render(activeScene, camera);
       }
 
-      // Opening move: start in space, then descend onto the landing city
-      camera.position.copy(farView);
+      // Opening move: start in space, then descend into the landing city
+      camera.position.copy(new THREE.Vector3(-120, 120, 380));
       if (controls) controls.target.set(0, 0, 0);
       frame();
       if (reducedMotion) flyTo(HOME, true);
