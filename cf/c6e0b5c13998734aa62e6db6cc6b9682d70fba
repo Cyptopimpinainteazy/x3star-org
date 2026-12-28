@@ -1,0 +1,57 @@
+bigo-train/README.md
+  s_176c01ee3b4755::t_982666347388c2 158-163
+bigo-train/tests/test_city_page.py
+  s_f445410f2ff422::t_b96a5fd3f9e4b5 95-106
+bigo-train/templates/landing.html
+  s_f445410f2ff422::t_c59dd11f6fb3c0 617-655
+  s_f445410f2ff422::t_7991d6b47a7545 151,153-154
+  s_f445410f2ff422::t_004a666e6fcbf0 385
+  s_f445410f2ff422::t_5b3c27c2f2649a 436-494
+  s_f445410f2ff422::t_3c93e56ce03a26 579
+  s_f445410f2ff422::t_e2b6f5e0c942e6 863-867
+  s_f445410f2ff422::t_c22ca3b53120d7 332
+  s_f445410f2ff422::t_9111f3a31f2f83 934-939
+  s_f445410f2ff422::t_99ed7cb0369a03 249-315
+  s_f445410f2ff422::t_f4ae5083dbffc5 612
+  s_f445410f2ff422::t_873760cc4156a9 366
+  s_f445410f2ff422::t_752eb83dea3230 842,845-846
+  s_f445410f2ff422::t_ef1ae73fb1f239 377
+  s_f445410f2ff422::t_d1a0327729403b 343-360
+  s_f445410f2ff422::t_2a5e9a77fe8b9a 328
+  s_f445410f2ff422::t_8a2ed909d086f6 763,767-788,803-835
+  s_f445410f2ff422::t_6b014c761dc9db 561
+  s_f445410f2ff422::t_37c30256bef3f4 879
+  s_f445410f2ff422::t_9c9d579ef90bd3 701-707,709-744,747
+  s_f445410f2ff422::t_023ec4c42c15fe 381
+  s_f445410f2ff422::t_3c82dd8ed16dc2 400-401,403-404
+bigo-train/make_favicon.py
+  s_176c01ee3b4755::t_264b41203035ba 1-60
+bigo-train/main.py
+  s_176c01ee3b4755::t_9a3f16dd09e344 25-29
+  s_176c01ee3b4755::t_cfd5744daa1956 16
+  s_f445410f2ff422::t_876d15abffea80 337-350
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "cfc6e0b5c13998734aa62e6db6cc6b9682d70fba",
+  "prompts": {},
+  "sessions": {
+    "s_176c01ee3b4755": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "8aad10ed-fdb9-4553-bf8d-b999533fa4b3",
+        "model": "unknown"
+      },
+      "human_author": "crypto pimpim <cryptopimpinainteazy@gmail.com>"
+    },
+    "s_f445410f2ff422": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4f0fa6ac-b37c-4bec-9162-9c24802a0647",
+        "model": "unknown"
+      },
+      "human_author": "crypto pimpim <cryptopimpinainteazy@gmail.com>"
+    }
+  }
+}
