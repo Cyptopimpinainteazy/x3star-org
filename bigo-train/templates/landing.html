@@ -400,6 +400,17 @@
   <script type="module">
     // The world is optional: if three.js cannot load, the list, the copy and the map key still work.
     const THREE = await import("three").catch(() => null);
+    const postFx = THREE ? await Promise.all([
+      import("three/addons/postprocessing/EffectComposer.js"),
+      import("three/addons/postprocessing/RenderPass.js"),
+      import("three/addons/postprocessing/UnrealBloomPass.js"),
+      import("three/addons/postprocessing/ShaderPass.js"),
+      import("three/addons/postprocessing/FilmPass.js"),
+      import("three/addons/shaders/RGBShiftShader.js"),
+    ]).then(([ec, rp, ub, sp, fp, rgb]) => ({
+      EffectComposer: ec.EffectComposer, RenderPass: rp.RenderPass, UnrealBloomPass: ub.UnrealBloomPass,
+      ShaderPass: sp.ShaderPass, FilmPass: fp.FilmPass, RGBShiftShader: rgb.RGBShiftShader,
+    })).catch(() => null) : null;
     const OrbitControls = THREE
       ? await import("three/addons/controls/OrbitControls.js").then(m => m.OrbitControls).catch(() => null)
       : null;
@@ -674,6 +685,23 @@
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       const camera = new THREE.PerspectiveCamera(45, 1, 0.5, 8000);
 
+      // Glow and grain, as in the reference effect. Without the addons the scene renders plainly.
+      let composer = null, renderPass = null;
+      if (postFx) {
+        composer = new postFx.EffectComposer(renderer);
+        renderPass = new postFx.RenderPass(new THREE.Scene(), camera);
+        composer.addPass(renderPass);
+        const bloom = new postFx.UnrealBloomPass(new THREE.Vector2(1, 1), 1.2, 0.6, 0.9);
+        bloom.threshold = 0.6;
+        bloom.strength = 0.55;
+        bloom.radius = 0.5;
+        composer.addPass(bloom);
+        composer.addPass(new postFx.FilmPass(0.35, 0.25, 1024, false));
+        const rgbShift = new postFx.ShaderPass(postFx.RGBShiftShader);
+        rgbShift.uniforms["amount"].value = 0.002;
+        composer.addPass(rgbShift);
+      }
+
       // Two scenes share one camera: the planet, and the city at real scale, in metres.
       const globe = new THREE.Scene();
       globe.background = new THREE.Color(tok.void);
@@ -772,8 +800,13 @@
       // Each rider's tower and the viewer's home take the buildings nearest the centre.
       const BLOCK = 110, HALF = 6;   // the 16th Street Mall strip spans the same extent
       const hash = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
-      const cityMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.55, metalness: 0.35 });
-      const baseColor = new THREE.Color(tok.surface), accentColor = new THREE.Color(tok.starB);
+      const cityMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.35, metalness: 0.1, emissive: 0x000000, emissiveIntensity: 0 });
+      const PALETTE = [0x00ffff, 0xff0080, 0x8000ff, 0x00ff40, 0xff4000, 0x4080ff].map(c => new THREE.Color(c));
+      const paletteAt = t => {
+        const idx = Math.min(0.999, Math.max(0, t)) * (PALETTE.length - 1);
+        return new THREE.Color().lerpColors(PALETTE[Math.floor(idx)], PALETTE[Math.ceil(idx)], idx % 1).multiplyScalar(0.55);
+      };
+      let baseRGB = null, sparkIdx = null, sparkPhase = null, sparkTime = 0;
       const unitBox = new THREE.BoxGeometry(1, 1, 1);
       unitBox.translate(0, 0.5, 0);   // base sits on the ground
 
@@ -843,9 +876,21 @@
         const reserved = 1 + riderList.length;   // home + riders are drawn on their own
         if (!buildingsMesh) {
           buildingsMesh = new THREE.InstancedMesh(unitBox, cityMat, count);
+          let minX = Infinity, maxX = -Infinity;
+          for (const s of slotsByDist) { if (s.cx < minX) minX = s.cx; if (s.cx > maxX) maxX = s.cx; }
+          const span = Math.max(1, maxX - minX);
+          baseRGB = new Float32Array(count * 3);
+          const sparkList = [];
           for (let i = 0; i < count; i++) {
-            buildingsMesh.setColorAt(i, slotsByDist[i].tall ? accentColor : baseColor);
+            const s = slotsByDist[i];
+            const c = paletteAt((s.cx - minX) / span);
+            if (s.tall) c.multiplyScalar(1.5);
+            buildingsMesh.setColorAt(i, c);
+            baseRGB[i * 3] = c.r; baseRGB[i * 3 + 1] = c.g; baseRGB[i * 3 + 2] = c.b;
+            if (s.tall || i % 9 === 0) sparkList.push(i);
           }
+          sparkIdx = Int32Array.from(sparkList);
+          sparkPhase = Float32Array.from(sparkList, () => 3 + Math.random() * 6);
           buildingGroup.add(buildingsMesh);
         }
         for (let i = 0; i < count; i++) {
@@ -1055,6 +1100,7 @@
       function resize() {
         const wrap = canvas.parentElement;
         renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+        if (composer) composer.setSize(wrap.clientWidth, wrap.clientHeight);
         camera.aspect = wrap.clientWidth / wrap.clientHeight;
         camera.updateProjectionMatrix();
       }
@@ -1062,9 +1108,25 @@
       resize();
 
       const clock = new THREE.Clock();
+      function updateSparkle(dt) {
+        if (!buildingsMesh || !sparkIdx || !buildingsMesh.instanceColor) return;
+        sparkTime += dt;
+        const arr = buildingsMesh.instanceColor.array;
+        for (let k = 0; k < sparkIdx.length; k++) {
+          const i = sparkIdx[k];
+          const p = Math.pow(Math.abs(Math.sin(sparkPhase[k] * sparkTime + i * 0.1)), 10);
+          const b = 1 + 0.8 * p;
+          arr[i * 3] = baseRGB[i * 3] * b;
+          arr[i * 3 + 1] = baseRGB[i * 3 + 1] * b;
+          arr[i * 3 + 2] = baseRGB[i * 3 + 2] * b;
+        }
+        buildingsMesh.instanceColor.needsUpdate = true;
+      }
+
       function frame() {
         requestAnimationFrame(frame);
         const dt = Math.min(clock.getDelta(), 0.05);
+        updateSparkle(dt);
         stepFlight(dt);
         stepCityEntry(dt);
         if (controls) controls.update();
@@ -1073,7 +1135,12 @@
         } else {
           cityGroups.forEach(c => { c.label.style.display = "none"; });
         }
-        renderer.render(activeScene, camera);
+        if (composer) {
+          renderPass.scene = activeScene;
+          composer.render(dt);
+        } else {
+          renderer.render(activeScene, camera);
+        }
       }
 
       // Opening move: start in space, then descend into the landing city
