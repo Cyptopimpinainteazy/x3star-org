@@ -13,7 +13,7 @@ import stripe
 from PIL import Image, ImageDraw
 from starlette.concurrency import run_in_threadpool
 from fastapi import Depends, FastAPI, Request, Form, HTTPException, Header
-from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse, Response, RedirectResponse
+from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse, Response, RedirectResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 import redis.asyncio as redis
@@ -22,6 +22,11 @@ from scraper import fetch_bigo_profile, verify_bigo_bulletin_post
 
 app = FastAPI(title="X3·STAR Creator Network")
 app.mount("/static", StaticFiles(directory="static"), name="static")
+
+
+@app.get("/favicon.ico", include_in_schema=False)
+async def favicon():
+    return FileResponse("static/favicon.ico", media_type="image/x-icon")
 templates = Jinja2Templates(directory="templates")
 
 from social.community import growth_report
@@ -329,7 +334,20 @@ async def root_entry(request: Request, app: str = ""):
 
 @app.get("/city", response_class=HTMLResponse)
 async def city_page(request: Request):
-    return templates.TemplateResponse(request, "landing.html", {"request": request, "domain": SITE_DOMAIN})
+    # The riders are rendered into the page, so the list and the scene's data exist before any script runs.
+    try:
+        feed = await get_city_map_data(app="bigo")
+    except Exception:  # A feed failure leaves the city up, with no riders in orbit.
+        feed = {"buildings": []}
+    riders = [
+        {key: b[key] for key in ("rank", "id", "nickname", "is_live", "is_vip", "points", "card_url")}
+        for b in feed["buildings"]
+    ]
+    return templates.TemplateResponse(request, "landing.html", {
+        "request": request,
+        "domain": SITE_DOMAIN,
+        "city": {"buildings": riders},
+    })
 
 
 @app.get("/train", response_class=HTMLResponse)

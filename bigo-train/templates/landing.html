@@ -148,7 +148,10 @@
         justify-content: center;
         background: linear-gradient(90deg, var(--void) 72%, transparent 100%);
         pointer-events: none;
+        overflow-y: auto;
       }
+      .hero-scrim::before { content: ""; margin-top: auto; }
+      .hero-scrim::after { content: ""; margin-bottom: auto; }
       .hero-scrim > * { pointer-events: auto; }
     }
     .eyebrow {
@@ -243,6 +246,73 @@
     }
     .chip.off { opacity: 0.45; }
     .dot { width: 8px; height: 8px; border-radius: var(--radius-pill); display: inline-block; }
+    .orbit { margin-top: var(--space-8); }
+    .orbit-list { list-style: none; display: grid; gap: var(--space-2); }
+    .orbit-list a {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      min-width: 0;
+      padding: var(--space-2) var(--space-4);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      color: var(--ink);
+    }
+    .orbit-list a:hover { border-color: var(--line-strong); }
+    .orbit-rank, .orbit-meta {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .orbit-name {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .tag {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 18px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0 var(--space-2);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    .tag-live { border-color: var(--star-a); color: var(--star-a); }
+    .tag-vip { border-color: var(--star-b); color: var(--star-b); }
+    .orbit-empty { color: var(--muted); }
+    .orbit-empty a { color: var(--star-a); text-decoration: underline; }
+    .rider-tip {
+      position: absolute;
+      z-index: 5;
+      display: none;
+      pointer-events: none;
+      transform: translate(-50%, calc(-100% - 12px));
+      padding: 0 var(--space-2);
+      background: var(--void);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 22px;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    .rider-tip.show { display: block; }
+    .kind-badge.kind-rider {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line-strong);
+    }
+    #cardTitle:focus { outline: none; }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -255,10 +325,11 @@
       <canvas id="cityCanvas" tabindex="0" aria-label="Interactive 3D city map"></canvas>
       <div class="scanlines"></div>
       <div id="markerLabels"></div>
+      <div id="riderTip" class="rider-tip" aria-hidden="true"></div>
     </div>
 
     <section class="hero-scrim">
-      <p class="eyebrow">// drag to look · arrows to fly · click a light</p>
+      <p class="eyebrow">// drag to look · arrows to fly · click a light or a tower</p>
       <h1 class="display">Three stars. One orbit<span class="cursor">_</span></h1>
       <p class="body-lg" style="color: var(--muted); margin-top: var(--space-4);">
         Explore the creator network as a city of light. Discover creators, publish your profile, or visit the Bigo train.
@@ -269,12 +340,30 @@
         <a href="/creators" class="btn btn-secondary">Discover creators</a>
       </div>
 
+      <section id="orbitPanel" class="orbit" aria-labelledby="orbitHeading">
+        <h2 id="orbitHeading" class="eyebrow">// Riders in orbit</h2>
+        <ol id="riderList" class="orbit-list">
+          {% for b in city.buildings[:8] %}
+          <li>
+            <a href="{{ b.card_url }}" data-id="{{ b.id }}">
+              <span class="orbit-rank">#{{ b.rank }}</span>
+              <span class="orbit-name">{{ b.nickname }}</span>
+              <span class="orbit-meta">{{ b.points }} pts</span>
+              {% if b.is_live %}<span class="tag tag-live">Live</span>{% endif %}
+              {% if b.is_vip %}<span class="tag tag-vip">VIP</span>{% endif %}
+            </a>
+          </li>
+          {% endfor %}
+        </ol>
+        <p id="riderEmpty" class="orbit-empty{% if city.buildings %} hidden{% endif %}">No riders in orbit yet. <a href="/train">Visit the Bigo train</a> to ride.</p>
+      </section>
+
       <div id="placeCard" class="place-card hidden">
         <div class="card-header">
           <span id="cardKind" class="kind-badge">C · CHAIN</span>
           <button id="backMapBtn" class="btn-secondary" style="padding: 2px 8px; font-size: 12px;">Back to the map</button>
         </div>
-        <h2 id="cardTitle" class="h2" style="margin-bottom: var(--space-2);">Place name</h2>
+        <h2 id="cardTitle" class="h2" tabindex="-1" style="margin-bottom: var(--space-2);">Place name</h2>
         <p id="cardText" class="body" style="color: var(--muted);">One line description.</p>
         <div class="card-nav">
           <a id="cardGoBtn" href="/train" class="btn btn-primary">Enter orbit</a>
@@ -285,15 +374,15 @@
     </section>
 
     <div class="filter-bar" role="group" aria-label="Filter map markers by kind">
-      <button class="chip" data-kind="Chain">
+      <button class="chip" data-kind="Chain" aria-pressed="true">
         <span class="dot" style="background: var(--star-a);"></span>
         <span>C · Chain</span>
       </button>
-      <button class="chip" data-kind="AI + Learn">
+      <button class="chip" data-kind="AI + Learn" aria-pressed="true">
         <span class="dot" style="background: var(--star-b);"></span>
         <span>A · AI + Learn</span>
       </button>
-      <button class="chip" data-kind="Play">
+      <button class="chip" data-kind="Play" aria-pressed="true">
         <span class="dot" style="background: var(--star-c);"></span>
         <span>P · Play</span>
       </button>
@@ -308,8 +397,11 @@
     }
   </script>
 
+  <script type="application/json" id="cityData">{{ city | tojson }}</script>
+
   <script type="module">
-    import * as THREE from "three";
+    // The 3D scene is optional: if three.js cannot load, the list and the copy still work.
+    const THREE = await import("three").catch(() => null);
 
     const places = [
       { kind: "Chain", name: "Discover creators", url: "/creators", text: "Find creators by platform and topic. Explore their public channels." },
@@ -340,6 +432,65 @@
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const canvas = document.getElementById("cityCanvas");
+
+    // Riders in orbit. The list is already in the HTML, so it works before any script runs.
+    const cityData = JSON.parse(document.getElementById("cityData").textContent);
+    const riderList = document.getElementById("riderList");
+    const riderEmpty = document.getElementById("riderEmpty");
+    let sceneHooks = null;  // Set once the 3D scene exists.
+
+    function tipText(r) {
+      return [r.nickname, `#${r.rank}`, `${r.points} pts`, r.is_live ? "Live" : "", r.is_vip ? "VIP" : ""]
+        .filter(Boolean)
+        .join(" · ");
+    }
+
+    function textEl(tag, className, text) {
+      const el = document.createElement(tag);
+      el.className = className;
+      el.textContent = text;
+      return el;
+    }
+
+    function riderRow(r) {
+      const li = document.createElement("li");
+      const a = document.createElement("a");
+      a.href = r.card_url;
+      a.dataset.id = r.id;
+      a.append(
+        textEl("span", "orbit-rank", `#${r.rank}`),
+        textEl("span", "orbit-name", r.nickname),
+        textEl("span", "orbit-meta", `${r.points} pts`)
+      );
+      if (r.is_live) a.append(textEl("span", "tag tag-live", "Live"));
+      if (r.is_vip) a.append(textEl("span", "tag tag-vip", "VIP"));
+      li.append(a);
+      return li;
+    }
+
+    function setRiders(list) {
+      riderList.replaceChildren(...list.slice(0, 8).map(riderRow));
+      riderEmpty.classList.toggle("hidden", list.length > 0);
+      if (sceneHooks) sceneHooks.applyRiders(list);
+    }
+
+    // A rider picked in the list opens in the scene. Without the scene, the link opens the card.
+    riderList.addEventListener("click", e => {
+      const link = e.target.closest("a[data-id]");
+      if (link && sceneHooks && sceneHooks.selectRider(link.dataset.id)) e.preventDefault();
+    });
+
+    // Refresh the riders every minute. If the feed fails, the list on screen stays.
+    async function refreshCity() {
+      if (document.hidden) return;
+      try {
+        const res = await fetch("/api/city/data?app=bigo", { cache: "no-store" });
+        if (res.ok) setRiders((await res.json()).buildings);
+      } catch (err) {
+        // Feed unreachable: keep what is on screen.
+      }
+    }
+    setInterval(refreshCity, 60000);
 
     let renderer;
     try {
@@ -407,6 +558,7 @@
       const buildingMat = new THREE.MeshStandardMaterial({ color: tok.surface, roughness: 0.6, metalness: 0.4 });
       const edgeMat = new THREE.LineBasicMaterial({ color: tok.lineStrong });
       const markerEntries = [];
+      const genericSlots = [];
       const labelsRoot = document.getElementById("markerLabels");
       let placeIdx = 0;
 
@@ -424,6 +576,7 @@
             const cfg = kindConfig[p.kind];
             const solidMat = new THREE.MeshBasicMaterial({ color: cfg.color });
             const box = new THREE.Mesh(new THREE.BoxGeometry(6, h, 6), solidMat);
+            box.userData.placeIndex = placeIdx;
             box.position.set(wx, h / 2, wz);
             scene.add(box);
 
@@ -456,8 +609,48 @@
             const edges = new THREE.LineSegments(new THREE.EdgesGeometry(boxGeo), edgeMat);
             box.add(edges);
             scene.add(box);
+            genericSlots.push({ wx, wz, dist: distCenter, box });
           }
         }
+      }
+
+      // Live riders as towers. Each takes the nearest generic building slot, so rank 1 stands by the logo.
+      const riderGroup = new THREE.Group();
+      scene.add(riderGroup);
+      const riderMat = new THREE.MeshStandardMaterial({ color: tok.surface, roughness: 0.45, metalness: 0.5 });
+      const riderEdgeMat = new THREE.LineBasicMaterial({ color: tok.ink, transparent: true, opacity: 0.55 });
+      const liveMat = new THREE.MeshBasicMaterial({ color: tok.starA });
+      genericSlots.sort((a, b) => a.dist - b.dist);
+      let riderEntries = [];
+
+      function applyRiders(list) {
+        riderGroup.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+        riderGroup.clear();
+        genericSlots.forEach(s => { s.box.visible = true; });
+        riderEntries = [];
+        const shown = list.slice(0, genericSlots.length);
+        const maxPoints = Math.max(1, ...shown.map(r => r.points));
+        shown.forEach((rider, i) => {
+          const slot = genericSlots[i];
+          slot.box.visible = false;
+          const h = 6 + 16 * Math.sqrt(rider.points / maxPoints) + (rider.is_vip ? 4 : 0);
+          const body = new THREE.Mesh(new THREE.BoxGeometry(6, h, 6), riderMat);
+          body.position.set(slot.wx, h / 2, slot.wz);
+          body.userData.rider = rider;
+          body.add(new THREE.LineSegments(new THREE.EdgesGeometry(body.geometry), riderEdgeMat));
+          riderGroup.add(body);
+          if (rider.is_live) {
+            const cap = new THREE.Mesh(new THREE.BoxGeometry(6.6, 0.8, 6.6), liveMat);
+            cap.position.set(slot.wx, h + 0.4, slot.wz);
+            riderGroup.add(cap);
+          }
+          riderEntries.push({
+            rider,
+            body,
+            pos: new THREE.Vector3(slot.wx, h + 6, slot.wz),
+            camPos: new THREE.Vector3(slot.wx + 14, h + 16, slot.wz + 22)
+          });
+        });
       }
 
       // 3D chrome X3·STAR logo and its three orbiting stars
@@ -505,10 +698,53 @@
           lookAtTarget.set(6, 6, 0);
         }
       }
-      canvas.addEventListener("pointerdown", e => { cancelIntro(); dragging = true; lastX = e.clientX; lastY = e.clientY; });
+      // A press that moves less than 6 px is a click: it picks the tower or light under the pointer.
+      let pressX = 0, pressY = 0, moved = false;
+      canvas.addEventListener("pointerdown", e => {
+        cancelIntro();
+        dragging = true; lastX = e.clientX; lastY = e.clientY;
+        pressX = e.clientX; pressY = e.clientY; moved = false;
+      });
       window.addEventListener("pointerup", () => { dragging = false; });
+      canvas.addEventListener("pointerup", e => {
+        if (moved) return;
+        const hit = pick(e.clientX, e.clientY);
+        if (!hit) return;
+        if (hit.object.userData.rider) selectRider(hit.object.userData.rider.id);
+        else selectPlace(hit.object.userData.placeIndex);
+      });
+      canvas.addEventListener("pointermove", e => {
+        if (dragging) { hideTip(); return; }
+        const hit = pick(e.clientX, e.clientY);
+        canvas.style.cursor = hit ? "pointer" : "";
+        if (hit && hit.object.userData.rider) showTip(hit.object.userData.rider, e);
+        else hideTip();
+      });
+      canvas.addEventListener("pointerleave", hideTip);
+
+      // Hover and click use one ray. Only towers and place lights can be picked.
+      const riderTip = document.getElementById("riderTip");
+      const pointer = new THREE.Vector2();
+      const raycaster = new THREE.Raycaster();
+      function pick(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        pointer.set(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
+        raycaster.setFromCamera(pointer, camera);
+        const targets = [...markerEntries.map(m => m.box), ...riderEntries.map(r => r.body)];
+        return raycaster.intersectObjects(targets, false).find(hit => hit.object.visible) || null;
+      }
+      function showTip(rider, e) {
+        const rect = canvas.getBoundingClientRect();
+        riderTip.textContent = tipText(rider);
+        riderTip.style.left = `${e.clientX - rect.left}px`;
+        riderTip.style.top = `${e.clientY - rect.top}px`;
+        riderTip.classList.add("show");
+      }
+      function hideTip() { riderTip.classList.remove("show"); }
+
       window.addEventListener("pointermove", e => {
         if (!dragging) return;
+        if (Math.hypot(e.clientX - pressX, e.clientY - pressY) > 6) moved = true;
         const dx = (e.clientX - lastX) * 0.1;
         const dy = (e.clientY - lastY) * 0.1;
         targetPos.x -= dx;
@@ -524,10 +760,32 @@
       });
       window.addEventListener("keyup", e => { keys[e.key.toLowerCase()] = false; });
 
-      // Place selection and tour controls
+      // Place and rider selection, tour controls
       let activePlaceIndex = -1;
       const placeCard = document.getElementById("placeCard");
       const defaultActions = document.getElementById("defaultActions");
+      const orbitPanel = document.getElementById("orbitPanel");
+      const cardTitle = document.getElementById("cardTitle");
+
+      // One card serves places and riders. Riders have no neighbours to step to, so Prev and Next hide.
+      function showCard({ badge, badgeColor = "", title, text, href, goLabel, isRider = false }) {
+        hideTip();
+        const badgeEl = document.getElementById("cardKind");
+        badgeEl.textContent = badge;
+        badgeEl.style.background = badgeColor;
+        badgeEl.classList.toggle("kind-rider", isRider);
+        cardTitle.textContent = title;
+        document.getElementById("cardText").textContent = text;
+        const go = document.getElementById("cardGoBtn");
+        go.href = href;
+        go.textContent = goLabel;
+        document.getElementById("prevBtn").classList.toggle("hidden", isRider);
+        document.getElementById("nextBtn").classList.toggle("hidden", isRider);
+        defaultActions.classList.add("hidden");
+        orbitPanel.classList.add("hidden");
+        placeCard.classList.remove("hidden");
+        cardTitle.focus({ preventScroll: true });
+      }
 
       function selectPlace(idx) {
         cancelIntro();
@@ -542,22 +800,50 @@
           camera.position.copy(targetPos);
           lookAtCurrent.copy(lookAtTarget);
         }
-        const badge = document.getElementById("cardKind");
-        badge.innerText = `${cfg.letter} · ${p.kind}`;
-        badge.style.background = cfg.color;
-        document.getElementById("cardTitle").innerText = p.name;
-        document.getElementById("cardText").innerText = p.text;
-        document.getElementById("cardGoBtn").href = p.url;
-        defaultActions.classList.add("hidden");
-        placeCard.classList.remove("hidden");
+        showCard({
+          badge: `${cfg.letter} · ${p.kind}`,
+          badgeColor: cfg.color,
+          title: p.name,
+          text: p.text,
+          href: p.url,
+          goLabel: "Enter orbit"
+        });
+      }
+
+      function selectRider(id) {
+        const entry = riderEntries.find(r => r.rider.id === id);
+        if (!entry) return false;
+        cancelIntro();
+        activePlaceIndex = -1;
+        const r = entry.rider;
+        targetPos.copy(entry.camPos);
+        lookAtTarget.copy(entry.pos);
+        if (reducedMotion) {
+          camera.position.copy(targetPos);
+          lookAtCurrent.copy(lookAtTarget);
+        }
+        showCard({
+          badge: `RIDER · #${r.rank}`,
+          title: r.nickname,
+          text: `Rank #${r.rank} on the Bigo train with ${r.points} points.` +
+            `${r.is_live ? " Marked live." : ""}${r.is_vip ? " VIP." : ""}` +
+            " Train points are not proof of an external follow.",
+          href: r.card_url,
+          goLabel: "Open rider card",
+          isRider: true
+        });
+        return true;
       }
 
       function resetMapView() {
         activePlaceIndex = -1;
         targetPos.copy(cityCam);
         lookAtTarget.set(6, 6, 0);
+        const hadFocus = placeCard.contains(document.activeElement);
         placeCard.classList.add("hidden");
         defaultActions.classList.remove("hidden");
+        orbitPanel.classList.remove("hidden");
+        if (hadFocus) document.getElementById("tourBtn").focus({ preventScroll: true });
       }
 
       document.getElementById("tourBtn").addEventListener("click", () => selectPlace(0));
@@ -574,8 +860,11 @@
       document.querySelectorAll(".chip").forEach(chip => {
         chip.addEventListener("click", () => {
           const k = chip.dataset.kind;
-          if (visibleKinds.has(k)) { visibleKinds.delete(k); chip.classList.add("off"); }
-          else { visibleKinds.add(k); chip.classList.remove("off"); }
+          if (visibleKinds.has(k)) visibleKinds.delete(k);
+          else visibleKinds.add(k);
+          const on = visibleKinds.has(k);
+          chip.classList.toggle("off", !on);
+          chip.setAttribute("aria-pressed", String(on));
           markerEntries.forEach(m => {
             const show = visibleKinds.has(m.place.kind);
             m.box.visible = show;
@@ -587,6 +876,7 @@
 
       // Resize and render loop
       function resize() {
+        hideTip();
         const wrap = canvas.parentElement;
         renderer.setSize(wrap.clientWidth, wrap.clientHeight);
         camera.aspect = wrap.clientWidth / wrap.clientHeight;
@@ -641,6 +931,12 @@
         renderer.render(scene, camera);
       }
       animate();
+      sceneHooks = { applyRiders, selectRider };
+      applyRiders(cityData.buildings);
+    } else {
+      // Without WebGL the map controls have nothing to drive; the list and the copy remain.
+      document.querySelector(".filter-bar").classList.add("hidden");
+      document.getElementById("tourBtn").classList.add("hidden");
     }
   </script>
 </body>

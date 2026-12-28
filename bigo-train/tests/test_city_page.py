@@ -92,3 +92,15 @@ def test_city_page_embeds_the_scene_data_in_rank_order(city, fake_redis):
     assert match, "the scene's rider data is missing from the page"
     buildings = json.loads(match.group(1))["buildings"]
     assert [b["id"] for b in buildings] == ["rider1", "evil1"]
+
+
+def test_city_page_still_renders_when_the_feed_fails(city, monkeypatch):
+    import main
+
+    async def broken_feed(app="bigo"):
+        raise ConnectionError("redis is down")
+
+    monkeypatch.setattr(main, "get_city_map_data", broken_feed)
+    response = city.get("/city")
+    assert response.status_code == 200
+    assert 'id="riderEmpty"' in response.text

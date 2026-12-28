@@ -155,7 +155,12 @@ board/follow endpoints.
 
 ## Admin
 
-- `GET /admin/stats?key=$ADMIN_SECRET` — telemetry dashboard.
+- `GET /admin/stats?key=$ADMIN_SECRET` — telemetry dashboard, with the broadcast panel.
+- `POST /admin/broadcast` — one message (up to 280 characters) to every configured
+  channel: Telegram channel and groups, Discord webhooks, X, Bluesky, Mastodon and
+  a Facebook Page. It takes `secret=$ADMIN_SECRET` and `text`. Missing credentials
+  skip that channel and show the needed env keys. Facebook groups and Bigo Bar
+  stay in their own cron scripts. See `.env.example` for the keys.
 - `POST /admin/voucher/create`, `/admin/banner`, `/admin/bounty/configure`,
   `/admin/scout-pass/create`, `/admin/family-wars/reset` — all take `secret=$ADMIN_SECRET`.
 
