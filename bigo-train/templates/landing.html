@@ -807,14 +807,36 @@
         }
       }
 
+      // Front Range to the west: dark ridges with snow on the high peaks, as seen from downtown Denver.
       const rockMat = new THREE.MeshStandardMaterial({ color: tok.surface, roughness: 1, flatShading: true });
+      const snowMat = new THREE.MeshStandardMaterial({ color: 0xe8eefc, roughness: 0.9, flatShading: true });
       for (let k = 0; k < 42; k++) {
         const h = 500 + hash(k, 3) * 900;
         const r = 380 + hash(k, 5) * 320;
         const peak = new THREE.Mesh(new THREE.ConeGeometry(r, h, 5), rockMat);
-        peak.position.set(-2700 - hash(k, 9) * 500, h / 2 - 20, -1700 + k * 85);
+        const px = -2700 - hash(k, 9) * 500, pz = -1700 + k * 85;
+        peak.position.set(px, h / 2 - 20, pz);
         city.add(peak);
+        if (h > 1000) {
+          const cap = new THREE.Mesh(new THREE.ConeGeometry(r * 0.35, h * 0.22, 5), snowMat);
+          cap.position.set(px, h * 0.89 - 20, pz);
+          city.add(cap);
+        }
       }
+
+      // South Platte River: a ribbon running north-south on the west side of downtown.
+      const riverMat = new THREE.MeshStandardMaterial({ color: 0x2b4d6e, roughness: 0.3, metalness: 0.1, emissive: 0x10233a, emissiveIntensity: 0.4 });
+      const river = new THREE.Mesh(new THREE.PlaneGeometry(46, 4000), riverMat);
+      river.rotation.x = -Math.PI / 2;
+      river.position.set(-930, 0.15, 0);
+      city.add(river);
+
+      // 16th Street Mall: a wide, lit pedestrian boulevard through the core, east to west.
+      const mallMat = new THREE.MeshStandardMaterial({ color: tok.starB, emissive: tok.starB, emissiveIntensity: 0.18, roughness: 0.8 });
+      const mall = new THREE.Mesh(new THREE.PlaneGeometry((2 * HALF + 1) * BLOCK, 34), mallMat);
+      mall.rotation.x = -Math.PI / 2;
+      mall.position.set(0, 0.2, BLOCK / 2);
+      city.add(mall);
 
       // Rider towers take the buildings nearest the core; taller riders stand taller.
       const slotsByDist = buildingSlots.slice().sort((a, b) => a.dist - b.dist);
