@@ -967,9 +967,9 @@
             for (let f = 1; f <= floors; f++) {
               const y = f * 6 - 1;
               for (let k = 0; k < 4; k++) {
-                if (hashf(i * 31 + f * 7 + k) > 0.45) continue;
+                if (hashf(i * 31 + f * 7 + k) > 0.2) continue;
                 const n = (k + 1) % 4;
-                const wc = hashf(i * 13 + f * 5 + k) < 0.5 ? WARM : PINK;
+                const wc = hashf(i * 13 + f * 5 + k) < 0.25 ? WARM : PINK;
                 wpos.push(cx4[k], y, cz4[k], cx4[n], y, cz4[n]);
                 wcol.push(wc.r, wc.g, wc.b, wc.r, wc.g, wc.b);
               }
@@ -986,7 +986,7 @@
         const wgeo = new THREE.BufferGeometry();
         wgeo.setAttribute("position", new THREE.Float32BufferAttribute(wpos, 3));
         wgeo.setAttribute("color", new THREE.Float32BufferAttribute(wcol, 3));
-        windowMesh = new THREE.LineSegments(wgeo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.85 }));
+        windowMesh = new THREE.LineSegments(wgeo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.5 }));
         buildingGroup.add(windowMesh);
       }
 
