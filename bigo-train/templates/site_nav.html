@@ -3,6 +3,7 @@
   <nav class="nav-links" aria-label="Main navigation">
     <a href="/workspace"{% if request.url.path == '/workspace' %} aria-current="page"{% endif %}>Workspace</a>
     <a href="/creators"{% if request.url.path.startswith('/creators') %} aria-current="page"{% endif %}>Discover</a>
+    <a href="/city"{% if request.url.path == '/city' %} aria-current="page"{% endif %}>City</a>
     <a href="/platforms"{% if request.url.path.startswith('/platforms') %} aria-current="page"{% endif %}>Platforms</a>
     <a href="/train"{% if request.url.path == '/train' %} aria-current="page"{% endif %}>Bigo train</a>
     <a href="/account"{% if request.url.path.startswith('/account') %} aria-current="page"{% endif %}>Your account</a>
