@@ -5,6 +5,56 @@ import sqlite3
 from pathlib import Path
 
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS external_connections (
+    account_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+    provider TEXT NOT NULL,
+    handle TEXT NOT NULL,
+    did TEXT NOT NULL,
+    secret_blob TEXT NOT NULL,
+    updated_at INTEGER NOT NULL,
+    PRIMARY KEY(account_id, provider)
+);
+CREATE TABLE IF NOT EXISTS workspace_sources (
+    id INTEGER PRIMARY KEY,
+    account_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+    platform TEXT NOT NULL,
+    identifier TEXT NOT NULL,
+    label TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    UNIQUE(account_id, platform, identifier)
+);
+CREATE TABLE IF NOT EXISTS inbox_threads (
+    id INTEGER PRIMARY KEY,
+    account_low INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+    account_high INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+    created_at INTEGER NOT NULL,
+    UNIQUE(account_low, account_high),
+    CHECK(account_low < account_high)
+);
+CREATE INDEX IF NOT EXISTS inbox_thread_high ON inbox_threads(account_high);
+CREATE TABLE IF NOT EXISTS inbox_messages (
+    id INTEGER PRIMARY KEY,
+    thread_id INTEGER NOT NULL REFERENCES inbox_threads(id) ON DELETE CASCADE,
+    sender_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+    body TEXT NOT NULL,
+    nonce TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    UNIQUE(thread_id, sender_id, nonce)
+);
+CREATE INDEX IF NOT EXISTS inbox_sender_rate ON inbox_messages(sender_id, created_at);
+CREATE INDEX IF NOT EXISTS inbox_message_page ON inbox_messages(thread_id, id);
+CREATE TABLE IF NOT EXISTS inbox_reads (
+    thread_id INTEGER NOT NULL REFERENCES inbox_threads(id) ON DELETE CASCADE,
+    account_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+    last_id INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY(thread_id, account_id)
+);
+CREATE TABLE IF NOT EXISTS inbox_blocks (
+    blocker_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+    blocked_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+    PRIMARY KEY(blocker_id, blocked_id),
+    CHECK(blocker_id != blocked_id)
+);
 CREATE TABLE IF NOT EXISTS creator_profiles (
     account_id INTEGER PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE,
     display_name TEXT NOT NULL,

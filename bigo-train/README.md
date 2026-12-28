@@ -109,7 +109,9 @@ bigo-train/
   tg_bot.py          Telegram companion bot (optional)
   auto_seed.py       Day-1 seeder (works offline with generated riders)
   static/tokens.css  Copied from ../project/tokens.css — the design system
-  static/x3-terminal.css  Shared layout for secondary pages
+  static/site.css  Shared components: buttons, tags, panels, fields, eyebrows, cursor
+  static/community.css  Layout for the community pages
+  static/x3-terminal.css  Layout for the secondary pages
   templates/         landing, index (train), profile, scouts, bounty,
                      affiliate, admin, contact, pk_poll, widget
 ```

@@ -31,12 +31,19 @@ from social.guard import require_account, require_linked_owner, viewer_state  # 
 app.include_router(social_router)
 from social.community_routes import router as community_router, home, acquisition_middleware, train_unavailable  # noqa: E402
 app.include_router(community_router)
+from social.workspace_routes import router as workspace_router  # noqa: E402
+app.include_router(workspace_router)
+from social.connector_routes import router as connector_router  # noqa: E402
+app.include_router(connector_router)
+from social import broadcast as social_broadcast  # noqa: E402  admin one-message broadcast
+from social.errors import install_error_pages  # noqa: E402  branded 404 and 500 pages
 app.middleware("http")(acquisition_middleware)
 
 r = redis.from_url(os.getenv("REDIS_URL", "redis://redis:6379"), decode_responses=True)
 
 # Environment configuration
 SITE_DOMAIN = os.getenv("SITE_DOMAIN", "x3star.net")
+install_error_pages(app, templates, "https://" + SITE_DOMAIN)
 ADMIN_SECRET = os.getenv("ADMIN_SECRET", "change_me_admin")
 MAIN_BIGO_ID = os.getenv("MAIN_BIGO_ID", "")
 AGENCY_BRAND_NAME = os.getenv("AGENCY_BRAND_NAME", "X3·STAR Creator Network")
@@ -775,6 +782,14 @@ async def daily_mystery_spin(bigo_id: str = Form(...), account: dict = Depends(r
 # ==============================================================================
 # Flash raids
 # ==============================================================================
+PUBLIC_RIDER_FIELDS = ("bigo_id", "platform", "nickname", "avatar", "is_live")
+
+
+def public_rider(user: dict) -> dict:
+    """A rider as any visitor may see them: identity and live state only. Never contact, money or linked accounts."""
+    return {key: user.get(key) for key in PUBLIC_RIDER_FIELDS}
+
+
 @app.get("/api/raid/status")
 async def get_raid_status():
     now = int(time.time())
@@ -802,7 +817,7 @@ async def get_raid_status():
     return {
         "is_raiding_now": is_raiding_now,
         "seconds_remaining": seconds_remaining,
-        "target": target_user,
+        "target": public_rider(target_user) if target_user else None,
     }
 
 
@@ -929,84 +944,6 @@ async def generate_bulletin_flyer(bigo_id: str):
     draw.text((150, 755), "HOLD THE QR CODE TO RIDE THIS WAVE", fill=star_a)
     draw.text((160, 795), f"OR VISIT: {SITE_DOMAIN}/ripple/{bigo_id}", fill=ink)
     draw.text((170, 835), "FOLLOW + POST YOUR FLYER = TOP SLOT", fill=ink)
-
-    buf = io.BytesIO()
-    img.save(buf, format="PNG")
-    buf.seek(0)
-    return StreamingResponse(buf, media_type="image/png")
-
-
-@app.get("/receipt/{host_id}.png")
-async def generate_gifter_receipt(host_id: str, gifter_name: str = "TOP VIP SUPPORTER", rank_title: str = "#1 WEEKLY MVP"):
-    user = await load_user(host_id)
-    if not user:
-        raise HTTPException(status_code=404, detail="Host not found.")
-    date_str = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-
-    ink_bg, paper, muted = (5, 5, 13), (238, 240, 255), (163, 166, 204)
-    img = Image.new("RGB", (640, 960), color=paper)
-    draw = ImageDraw.Draw(img)
-
-    draw.rectangle([20, 20, 620, 940], outline=ink_bg, width=4)
-    draw.rectangle([20, 20, 620, 130], fill=ink_bg)
-    draw.text((150, 55), "X3*STAR VIP GIFTER RECEIPT", fill=(250, 204, 21))
-    draw.text((215, 85), f"ISSUED: {date_str}", fill=muted)
-
-    try:
-        async with httpx.AsyncClient(timeout=5) as client:
-            resp = await client.get(user["avatar"])
-            av = Image.open(io.BytesIO(resp.content)).convert("RGB").resize((150, 150))
-            img.paste(av, (245, 155))
-    except Exception:
-        draw.rectangle([245, 155, 395, 305], fill=(203, 213, 225))
-
-    draw.text((60, 335), "--------------------------------------------------------", fill=muted)
-    draw.text((60, 365), f"CREATOR / HOST:      {user['nickname']} ({host_id})", fill=ink_bg)
-    draw.text((60, 405), f"HONORED SUPPORTER:   {gifter_name.upper()[:24]}", fill=(219, 39, 119))
-    draw.text((60, 445), f"OFFICIAL STATUS:     {rank_title.upper()[:24]}", fill=(6, 182, 212))
-    draw.text((60, 485), "TOP 8 WALL STATUS:   VERIFIED AND PINNED", fill=(22, 163, 74))
-    draw.text((60, 520), "--------------------------------------------------------", fill=muted)
-
-    profile_url = f"https://{SITE_DOMAIN}/u/bigo/{host_id}"
-    qr = qrcode.QRCode(box_size=7, border=2)
-    qr.add_data(profile_url)
-    qr.make(fit=True)
-    qr_img = qr.make_image(fill_color="black", back_color="white").convert("RGB").resize((230, 230))
-    img.paste(qr_img, (205, 565))
-
-    draw.text((135, 815), "SCAN TO VIEW THE OFFICIAL TOP 8 SUPPORTER WALL", fill=ink_bg)
-    draw.text((195, 855), f"VERIFIED BY {SITE_DOMAIN.upper()}", fill=muted)
-
-    buf = io.BytesIO()
-    img.save(buf, format="PNG")
-    buf.seek(0)
-    return StreamingResponse(buf, media_type="image/png")
-
-
-@app.get("/pk/flyer.png")
-async def generate_pk_flyer(host1: str, host2: str, battle_time: str = "TONIGHT 9PM"):
-    h1 = await load_user(host1) or {"nickname": host1, "avatar": generated_avatar("pk", host1)}
-    h2 = await load_user(host2) or {"nickname": host2, "avatar": generated_avatar("pk", host2)}
-
-    void, star_a, star_c, ink = (5, 5, 13), (127, 224, 255), (255, 79, 216), (238, 240, 255)
-    img = Image.new("RGB", (900, 600), color=void)
-    draw = ImageDraw.Draw(img)
-    draw.rectangle([16, 16, 884, 584], outline=star_c, width=6)
-    draw.text((330, 40), "X3*STAR // PK BATTLE", fill=ink)
-    draw.text((250, 80), battle_time.upper(), fill=star_a)
-
-    async with httpx.AsyncClient(timeout=5) as client:
-        for base_x, host in ((60, h1), (560, h2)):
-            try:
-                resp = await client.get(host["avatar"])
-                av = Image.open(io.BytesIO(resp.content)).convert("RGB").resize((280, 280))
-                img.paste(av, (base_x, 140))
-            except Exception:
-                draw.rectangle([base_x, 140, base_x + 280, 420], fill=(14, 14, 28))
-    draw.text((430, 250), "VS", fill=star_c)
-    draw.text((190, 445), h1["nickname"][:24], fill=star_a)
-    draw.text((600, 445), h2["nickname"][:24], fill=star_c)
-    draw.text((250, 520), f"POWERED BY {SITE_DOMAIN.upper()}", fill=ink)
 
     buf = io.BytesIO()
     img.save(buf, format="PNG")
@@ -1321,16 +1258,11 @@ async def claim_agency_signup_bonus(
 
 @app.get("/affiliate", response_class=HTMLResponse)
 async def affiliate_dashboard(request: Request):
-    raw_earners = await r.zrevrange("affiliate:top_earners", 0, 9, withscores=True)
+    # Names only. A partner's earnings are their money and show on their own account, not on this public page.
     top_affiliates = []
-    for bid, total in raw_earners:
-        u = await load_user(bid) or {"nickname": bid, "avatar": generated_avatar("affiliate", bid)}
-        top_affiliates.append({
-            "bigo_id": bid,
-            "nickname": u["nickname"],
-            "avatar": u["avatar"],
-            "earned": f"{total:.2f}",
-        })
+    for bid in await r.zrevrange("affiliate:top_earners", 0, 9):
+        u = await load_user(bid) or {"nickname": bid}
+        top_affiliates.append({"nickname": u.get("nickname", bid)})
 
     return templates.TemplateResponse(request, "affiliate.html", {
         "request": request,
@@ -1456,7 +1388,7 @@ async def configure_tournament(
     active: int = Form(1),
 ):
     """Announces (or ends) the live multi-guest tournament room."""
-    if secret != ADMIN_SECRET:
+    if not admin_authorized(secret):
         raise HTTPException(status_code=403, detail="Unauthorized")
     if not active:
         await r.delete("tournament:config")
@@ -1474,7 +1406,7 @@ async def drop_tournament_code(
     max_uses: int = Form(5),
 ):
     """Mints a VIP voucher and announces it as a live room code drop."""
-    if secret != ADMIN_SECRET:
+    if not admin_authorized(secret):
         raise HTTPException(status_code=403, detail="Unauthorized")
     clean_code = code.strip().upper()[:24]
     await r.set(f"voucher:{clean_code}", json.dumps({"hours": hours, "uses_left": max_uses}))
@@ -1696,6 +1628,16 @@ async def reset_family_wars(secret: str = Form(...)):
     return {"status": "family_wars_reset"}
 
 
+@app.post("/admin/broadcast")
+async def admin_broadcast(secret: str = Form(...), text: str = Form("")):
+    if not admin_authorized(secret):
+        raise HTTPException(status_code=403, detail="Unauthorized")
+    try:
+        return await social_broadcast.send(text)
+    except social_broadcast.BroadcastError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+
+
 @app.get("/admin/stats", response_class=HTMLResponse)
 async def admin_stats(request: Request, key: str = ""):
     if not admin_authorized(key):
@@ -1740,6 +1682,7 @@ async def admin_stats(request: Request, key: str = ""):
         },
         "payouts": payouts,
         "recruits": recruits,
+        "broadcast_channels": social_broadcast.status(),
     })
 
 

@@ -2,7 +2,7 @@
 
 Date: 2026-12-27
 Project: `bigo-train/` (X3·STAR Creator Train)
-Status: approach approved in conversation ("yes perfect"). One decision is still open: see **Open decision: who can act for a Bigo ID**.
+Status: approach approved in conversation ("yes perfect"). Phases 0 and 1 are built and tested, uncommitted. The open decision is settled: rider routes stay locked until the account has linked its Bigo ID (see **Decision: who can act for a Bigo ID**). Phase 2 has not started.
 
 ## Intent
 
@@ -60,7 +60,7 @@ Why accounts come first: the current profile and money routes trust whatever ID 
 
 ## Design: phase 0 (done in this change)
 
-**Cash-outs paused.** `CASHOUTS_ENABLED` defaults to off. `/affiliate/payout` and `/affiliate/convert-vip` return `503` with a clear detail before any Redis read, so nothing changes. Re-enabling needs a logged-in account that owns the Bigo ID (see the open decision).
+**Cash-outs paused.** `CASHOUTS_ENABLED` defaults to off. `/affiliate/payout` and `/affiliate/convert-vip` return `503` with a clear detail before any Redis read, so nothing changes. Re-enabling needs a logged-in account that has linked the Bigo ID (see the decision below).
 
 **Admin secrets fail closed.** `admin_authorized()` rejects an empty, placeholder (`change_me_admin`) or shorter-than-16-character secret. Comparison uses `hmac.compare_digest`. It covers the six admin checks and the scout-pass key. Before this, an empty `ADMIN_SECRET` let an empty `key` through on `/admin/stats`.
 
@@ -133,35 +133,54 @@ Flow:
 
 `tests/conftest.py` sets fixed configuration. Redis points at a closed port, so any accidental Redis call fails the test. Each test gets a fresh SQLite file under `data/`. Playwright is never exercised in tests; the scraper gets a live check instead, which is reported separately.
 
-## Open decision: who can act for a Bigo ID
+## Decision: who can act for a Bigo ID
 
-Phase 1 builds accounts and linking. Routes that write to a rider's points, profile, cash-out or purchase history still trust the ID in the request. Gating them depends on a decision the design does not settle, because the approved design makes the Bigo link optional. If the link is optional, nobody could earn points or change a rider card while unlinked, which is a change to the train.
+Decided: option 1, locked until linked. Only an account that proved ownership of a Bigo ID can act for it. The user asked for this in conversation ("kill off the still open routes"), read as lock rather than delete. The approved design makes the link optional, so an unlinked account cannot act for any rider. That changes the train, and it is the change the user asked for.
 
-Routes affected:
-`/join`, `/join/all`, `/follow/start`, `/follow/verify`, `/boost/vip`, `/daily/signin`, `/daily/quest/claim`, `/spin/daily`, `/raid/join-drop`, `/bulletin/verify`, `/pk/match/{a}-vs-{b}/vote` (voter_id), `/u/{id}/customize`, `/u/{platform}/{id}/links`, `/u/{id}/scout-toggle`, `/agency/claim-bonus`, `/affiliate/convert-vip`, `/affiliate/payout`, `/voucher/redeem`, `/checkout/crypto`, `/checkout/stripe`, and the public read `/api/affiliate/{id}` (balances are visible by ID).
+Gated: 22 handlers in `main.py` call `require_linked_owner` before they read or write a rider. The list:
+`/join`, `/join/all`, `/follow/start`, `/follow/verify`, `/boost/vip`, `/daily/signin`, `/daily/quest/claim`, `/spin/daily`, `/raid/join-drop`, `/bulletin/verify`, `/pk/match/{a}-vs-{b}/vote` (voter_id), `/u/{id}/customize`, `/u/{platform}/{id}/links`, `/u/{id}/scout-toggle`, `/agency/claim-bonus`, `/affiliate/convert-vip`, `/affiliate/payout`, `/voucher/redeem`, `/checkout/crypto`, `/checkout/stripe`, `GET /api/daily/status/{id}`, and `GET /api/affiliate/me`. The public read `/api/affiliate/{id}` is removed; `/api/affiliate/me` replaces it.
 
-Options:
-1. **Locked until linked.** Only the account that proved ownership can act for a Bigo ID. Trade-off: riders who want to check in or earn points post the code on bigo.tv first. Existing riders lose access until they link.
+Options considered:
+1. **Locked until linked. Chosen.** Only the account that proved ownership can act for a Bigo ID. Trade-off: riders who want to check in or earn points post the code on bigo.tv first. Existing riders lose access until they link.
 2. **First claim.** The first logged-in account to claim an unlinked ID controls it until a verified owner overrides. Trade-off: no extra step, but someone can claim a creator's ID before them and earn points on it in the meantime.
 3. **Leave the train open.** Rider actions keep working without accounts. Trade-off: today's behaviour stays, and anyone can farm or spend another rider's points.
 
-Recommendation: option 1. Until it is decided, the routes above stay as they are, and this is stated in the phase-1 report.
+Left open after the decision:
+- Non-Bigo platforms (Poppo, Tango, Mico, Chamet, Uplive, Clapper, Favorited, Yalla Live, LiveMe) are refused for every action. Nobody can prove ownership of those IDs before phase 4. Whether to reopen them, and how, is the user's call.
+- Public reads were still open after the lock. The finish pass below closes the leaks and removes the two image routes.
+
+## Finish pass: the open routes are closed (2026-12-27)
+
+The user answered "kill off meant finish it": close every route that is still open, not only the rider writes. What changed, and why:
+
+- **Tournament admin, fixed (the serious one).** `/admin/tournament/configure` and `/admin/tournament/drop-code` compared the key with `!=`. With the default placeholder key (`change_me_admin`), anyone could mint VIP voucher codes of any length. They now call `admin_authorized`, which refuses placeholder and short keys, like the other admin routes.
+- **Two image routes removed.** `/receipt/{id}.png` printed a "verified" gifter receipt from free text. `/pk/flyer.png` printed a branded image with free-text names. No page linked to either.
+- **Raid status.** `/api/raid/status` returned the whole target record, including the Telegram chat ID, balances and the scout contact. It now returns `bigo_id`, `platform`, `nickname`, `avatar` and `is_live`, which are the only fields the pages read.
+- **Affiliate partners.** `/affiliate` lists partner names and rank only. It showed each partner's earnings.
+- **Docker image.** `.dockerignore` excludes `**/*cookies*.json`, so cookie exports cannot enter the image. Checked with fnmatch, not with a Docker build.
+- **Route inventory.** `tests/test_route_closures.py` lists all 48 unsafe routes with the guard each one uses. A new unsafe route fails that test until someone classifies it.
+
+Kept public on purpose. No login is needed. Tests pin that the rider cards (`/u/...`), `/widget/{id}`, `/api/city/data`, the raid target and `/affiliate` show no private fields. The rest were checked by reading their routes and templates: `/flyer/{id}.png`, `/bounty`, `/scouts` (contact shown only with a pass key), `/tournament`, the PK poll page and `/api/raffle/status`. Anonymous writes that stay public: `/signup`, `/login`, `/logout`, and a PK vote without a voter ID (it counts, but earns no bonus).
+
+Already safe, checked and left alone: both payment webhooks refuse when their secret is empty; `/go/{username}/{platform}` redirects only to a stored, validated link; `/api/growth` needs the admin key; the account routes return 401 or redirect to login.
+
+Still open: resale (options A, B, C) waits on the user's decision and the Bigo terms; the Bigo link scraper has not been run against bigo.tv; `setup.sh` still prints the admin key in a URL; the closure tests skip without `fakeredis` and the smoke test needs it, but it is not in `requirements.txt`.
 
 ## Phase plan
 
 - **Phase 0, done:** cash-outs paused; admin secrets fail closed.
-- **Phase 1, in progress:** accounts, sessions, throttle, Origin check, Bigo link by code, account page, tests, compose, Caddy and gitignore. Gating the routes above waits for the open decision.
-- **Phase 2:** profile core. Top 8 from accepted friend requests, wall comments, bulletins, private mail, photo albums (uploads on a volume with size caps and a review queue), profile-song embeds (YouTube, Spotify, SoundCloud), skins from tokens, report and block, admin moderation queue, and an admin-run password reset (no email sender exists).
+- **Phase 1, built and tested, uncommitted:** accounts, sessions, throttle, Origin check, Bigo link by code, account page, tests, compose, Caddy and gitignore. The rider routes are gated (see the decision above). Not checked yet: the link-by-code scraper against bigo.tv.
+- **Phase 2, not started:** profile core. Top 8 from accepted friend requests, wall comments, bulletins, private mail, photo albums (uploads on a volume with size caps and a review queue), profile-song embeds (YouTube, Spotify, SoundCloud), skins from tokens, report and block, admin moderation queue, and an admin-run password reset (no email sender exists). Before it starts, reconcile it with `docs/unification.md` and with the inbox, Bluesky connector and workspace modules that another workflow has added in this folder.
 - **Phase 3:** groups (boards, membership, roles) and a friends feed.
 - **Phase 4:** connectors. Bluesky public feed, RSS and Atom, YouTube channel feeds first. Mastodon after its own check. Instagram, Facebook, X and TikTok only with developer apps and user consent.
 
 ## Done criteria for phase 1
 
-- Every route in the open-decision list is either gated or named in the report as waiting on the decision. No silent holes.
-- Full pytest suite passes, with the test count reported.
-- Over HTTP: signup, login, logout, the link flow, the cross-origin rejection and the 503 cash-out each checked.
-- Signup, login and account pages checked in a real browser with screenshots.
-- No new runtime dependency.
+- Every rider route in the open-decision list is gated: 22 handlers call `require_linked_owner`, and `tests/test_gating.py` covers them.
+- Full pytest suite: 258 passed on an isolated copy of the current code, after the finish pass (202 existing tests and 56 for the closures and the route inventory). Runs in the shared folder can fail, because some older tests write into `bigo-train/data/`.
+- Over HTTP, on a scratch server in a real browser: login, the account page, the rider gates, the affiliate ledger and the 390px nav (102 checks, re-run on the current code after the finish pass). Signup and logout were checked in an earlier run. Covered by tests only: the cross-origin rejection, the 503 cash-out and the link flow, with the scraper stubbed. Not checked: the scraper against bigo.tv.
+- Signup, login and account pages checked in a real browser with screenshots: done, in the runs above.
+- Runtime dependencies: the design said none new. `cryptography>=46` is now in `requirements.txt`, added by the Bluesky connector from another workflow to encrypt session tokens. Accepting it, or dropping the connector's encryption, is the user's call.
 
 ## Scale check
 
@@ -190,9 +209,13 @@ Recommendation: option 1. Until it is decided, the routes above stay as they are
 
 Run inline. I read the document as the builder the check describes; I did not dispatch a subagent. Questions sorted by importance:
 
-1. **Theirs:** who can act for a Bigo ID. Changes which routes can write, and changes riders' experience of the train. Answer options and my pick are in the open decision above.
+1. **Answered:** who can act for a Bigo ID. The user chose option 1, locked until linked (see the decision above).
 2. **Minor, settled here:** what "verified" means on an account versus on a rider card (see the bullet above).
 3. **Minor, settled here:** Bigo ID format and the Origin host comparison (see above).
 4. **Minor, settled here:** whether the Posts-tab instruction matches bigo.tv. Not decidable from the repo, so it goes in the report as an open live check.
 
 Nothing else would change the plan.
+
+## Not in this design: resale of platform currency
+
+Buying platform currency (diamonds and similar), then spending or reselling it across platforms, is not built, and no phase covers it. The blockers are each platform's terms, payment processors' rules for virtual currency, and stored-value rules. Bigo's agreement could not be read with the tools used: the page loads its text by script. Options waiting on a decision: A, X3 points earned by activity and spent on X3 perks and official gift links where partner terms allow; B, official top-ups through each platform's own checkout, with commission, so X3 never holds money; C, X3's own currency, which needs written partner agreements and a legal review first.

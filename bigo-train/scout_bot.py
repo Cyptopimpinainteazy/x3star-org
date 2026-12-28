@@ -9,9 +9,12 @@ import json
 import os
 import random
 import re
+import sys
 
 import redis.asyncio as redis
 from playwright.async_api import async_playwright
+
+DRY_RUN = "--dry-run" in sys.argv  # List candidate rooms without greeting anyone.
 
 r = redis.from_url(os.getenv("REDIS_URL", "redis://redis:6379"), decode_responses=True)
 SITE_DOMAIN = os.getenv("SITE_DOMAIN", "x3star.net")
@@ -20,6 +23,9 @@ RAW_PROXIES = [p.strip() for p in os.getenv("PROXY_LIST", "").split(",") if p.st
 MAX_ROOMS_PER_HOUR = 18
 COOLDOWN_DAYS = 14
 COOKIES_FILE = "bigo_cookies.json"
+# Room cards end with the live viewer count; greet the smallest rooms first
+# (chat is more visible there). Raise the ceiling with SCOUT_MAX_VIEWERS.
+SCOUT_MAX_VIEWERS = int(os.getenv("SCOUT_MAX_VIEWERS", "100000"))
 
 SPINTAX_TEMPLATES = [
     "{Nice|Awesome|Cool} stream. We listed your room on the free X3·STAR creator train at {domain} — hop on to grab follow-backs while live.",
@@ -60,18 +66,31 @@ async def run_scout_cycle():
                 "els => els.map(e => ({ href: e.getAttribute('href'), text: e.innerText }))"
             )
 
-            candidate_rooms = []
+            candidates = []  # (viewer_count, bigo_id)
             for item in links:
                 href = item.get("href", "") or ""
                 text = item.get("text", "") or ""
-                # Numeric Bigo room IDs with small viewer counts (1-15)
                 if re.match(r"^/\d{5,15}$", href):
                     bigo_id = href.strip("/")
-                    viewer_match = re.search(r"\b([1-9]|1[0-5])\b", text)
-                    if viewer_match and not await r.exists(f"scouted:{bigo_id}"):
-                        candidate_rooms.append(bigo_id)
+                    counts = re.findall(r"\d+", text)
+                    viewer_count = int(counts[-1]) if counts else 0
+                    if viewer_count > SCOUT_MAX_VIEWERS:
+                        continue
+                    if not await r.exists(f"scouted:{bigo_id}"):
+                        candidates.append((viewer_count, bigo_id))
+
+            candidates.sort(key=lambda c: c[0])  # Smallest rooms first.
+            candidate_rooms = [cid for _, cid in candidates]
 
             random.shuffle(candidate_rooms)
+
+            if DRY_RUN:
+                print(f"DRY RUN: {len(candidates)} candidate room(s), smallest first:")
+                for count, cid in candidates[:20]:
+                    print(f"  {count:>6} viewers  https://bigo.tv/{cid}")
+                await browser.close()
+                return
+
             sent_this_hour = int(await r.get("scout:hourly_count") or 0)
 
             for target_id in candidate_rooms:
@@ -83,12 +102,18 @@ async def run_scout_cycle():
                 await page.wait_for_timeout(random.randint(12000, 18000))
 
                 chat_box = page.locator(
-                    'input[placeholder*="Say"], textarea[placeholder*="Say"], input[class*="chat"]'
+                    'textarea[placeholder*="Chat"], textarea[placeholder*="Say"], '
+                    'input[placeholder*="Chat"], input[placeholder*="Say"], '
+                    'textarea[class*="chat"], input[class*="chat"]'
                 ).first
                 if await chat_box.count() > 0:
                     greeting = render_spintax()
                     await chat_box.fill(greeting)
-                    await page.keyboard.press("Enter")
+                    send_btn = page.locator(".send_btn, button:has-text('Send')").first
+                    if await send_btn.count() > 0:
+                        await send_btn.click()
+                    else:
+                        await page.keyboard.press("Enter")
 
                     await r.setex(f"scouted:{target_id}", COOLDOWN_DAYS * 86400, "1")
                     pipe = r.pipeline()

@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/tokens.css">
+  <link rel="stylesheet" href="/static/site.css">
   <link rel="stylesheet" href="/static/x3-terminal.css">
   <style>
     .avatar-lg { width: 96px; height: 96px; border-radius: var(--radius-md); border: 1px solid var(--line-strong); object-fit: cover; }
@@ -35,7 +36,7 @@
         <img src="{{ user.avatar }}" alt="{{ user.nickname }}" class="avatar-lg"
              onerror="this.src='https://api.dicebear.com/9.x/bottts-neutral/svg?seed={{ platform }}-{{ user.bigo_id }}'">
         <div>
-          <h1 class="h1" style="font-size: 32px;">{{ user.nickname }}<span class="cursor">_</span></h1>
+          <h1 class="display">{{ user.nickname }}<span class="cursor">_</span></h1>
           <p class="body muted">
             ID {{ user.bigo_id }} · {{ user.bio_headline or "Riding the " + p_meta.name + " orbit." }}
             {% if user.is_verified %}<span class="tag tag-a" style="margin-left: var(--space-2);">A // VERIFIED</span>{% endif %}

@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/tokens.css">
+  <link rel="stylesheet" href="/static/site.css">
   <link rel="stylesheet" href="/static/x3-terminal.css">
 </head>
 <body>
@@ -16,7 +17,7 @@
   <main class="container">
     <section style="padding: var(--space-8) 0 var(--space-4);">
       <p class="eyebrow">// ACCOUNT</p>
-      <h1 class="h1">Create account<span class="cursor">_</span></h1>
+      <h1 class="display">Create account<span class="cursor">_</span></h1>
       <p class="body-lg muted" style="margin-top: var(--space-2);">
         Create a profile for your channels, get discovered by topic, and share one link with your community. No Bigo account required. Usernames are 3 to 24 letters, digits or underscores; passwords are 10 to 128 characters.
       </p>
@@ -27,6 +28,7 @@
       <p class="body" role="alert" style="color: var(--star-c);">{{ error }}</p>
       {% endif %}
       <form method="post" action="/signup" style="display: flex; flex-direction: column; gap: var(--space-2);">
+        <input type="hidden" name="return_to" value="{{ return_to|default('') }}">
         <label class="label muted" for="username">Username</label>
         <input class="field" id="username" name="username" type="text" value="{{ username }}" autocomplete="username" autocapitalize="off" spellcheck="false">
 
@@ -40,7 +42,7 @@
         <button class="btn-primary" type="submit" style="align-self: flex-start;">Create account</button>
       </form>
       <p class="body muted" style="margin-top: var(--space-4);">
-        Already have an account? <a href="/login" style="color: var(--star-b);">Log in</a>
+        Already have an account? <a href="/login{% if return_to %}?next={{ return_to|urlencode }}{% endif %}" style="color: var(--star-b);">Log in</a>
       </p>
     </section>
   </main>

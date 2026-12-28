@@ -25,8 +25,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/tokens.css">
+  <link rel="stylesheet" href="/static/site.css">
   <link rel="stylesheet" href="/static/community.css">
   <script src="/static/community.js" defer></script>
+{% block extra_head %}{% endblock %}
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -34,7 +36,7 @@
   <main id="main" class="shell" tabindex="-1">{% block content %}{% endblock %}</main>
   <footer class="site-footer shell">
     <div><a class="wordmark" href="/">X3<span>·</span>STAR</a><p class="muted">A home for your creator identity.</p></div>
-    <nav aria-label="More from X3·STAR"><a href="/city">Explore the city</a><a href="/scouts">Talent scouts</a><a href="/contact">Contact</a><a href="/bounty">Agency bounty</a><a href="/affiliate">Partner ledger</a><a href="/tournament">Tournament</a></nav>
+    <nav aria-label="More from X3·STAR"><a href="/desktop">Desktop app</a><a href="/city">Explore the city</a><a href="/scouts">Talent scouts</a><a href="/contact">Contact</a><a href="/bounty">Agency bounty</a><a href="/affiliate">Partner ledger</a><a href="/tournament">Tournament</a></nav>
     <p class="small muted footer-note">Independent creator community. Platform links are added by members. Platform names belong to their respective owners.</p>
   </footer>
 </body>

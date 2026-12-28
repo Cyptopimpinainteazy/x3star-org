@@ -226,7 +226,7 @@ async def acquisition_middleware(request: Request, call_next):
     if request.method == 'POST' and request.url.path == '/signup' and response.status_code == 303:
         await run_in_threadpool(count_event, request, 'signup')
     # Private pages must not appear in search or shared caches, including old templates.
-    if request.url.path.startswith(('/account', '/admin', '/api/')) or request.url.path in ('/login', '/signup'):
+    if request.url.path.startswith(('/account', '/admin', '/api/', '/workspace')) or request.url.path in ('/login', '/signup'):
         response.headers['X-Robots-Tag'] = 'noindex, nofollow'
         response.headers['Cache-Control'] = 'no-store'
     return response

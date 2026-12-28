@@ -1,0 +1,12 @@
+{% extends "community_base.html" %}
+{% block content %}
+<section class="page-hero">
+  <p class="eyebrow">// Error {{ code }}</p>
+  <h1>{{ headline }}<span class="cursor">_</span></h1>
+  <p class="lead">{{ message }}</p>
+  <div class="actions error-actions">
+    <a class="button button-primary" href="/">Back to home</a>
+    <a class="button button-outline" href="/contact">Contact us</a>
+  </div>
+</section>
+{% endblock %}

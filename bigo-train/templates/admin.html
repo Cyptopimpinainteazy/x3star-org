@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/tokens.css">
+  <link rel="stylesheet" href="/static/site.css">
   <link rel="stylesheet" href="/static/x3-terminal.css">
 </head>
 <body>
@@ -16,7 +17,7 @@
   <main class="container">
     <section style="padding: var(--space-8) 0 var(--space-4);">
       <p class="eyebrow">// TELEMETRY · SYSTEM ADMIN</p>
-      <h1 class="h1">Orbit control<span class="cursor">_</span></h1>
+      <h1 class="display">Orbit control<span class="cursor">_</span></h1>
     </section>
 
     <section class="grid-3" style="margin-bottom: var(--space-4);">
@@ -72,6 +73,27 @@
     </section>
 
     <section class="panel">
+      <p class="eyebrow">// BROADCAST · ONE MESSAGE TO EVERY CONNECTED PLATFORM</p>
+      <p class="body muted">Up to 280 characters. Ready channels send now. Unconfigured channels skip. Facebook groups and Bigo Bar use their own cron scripts.</p>
+      <form id="broadcast-form" style="margin-top: var(--space-4);">
+        <label for="broadcast-text" class="label">Message</label>
+        <textarea id="broadcast-text" name="text" maxlength="280" rows="3" required style="width: 100%;"></textarea>
+        <button type="submit" class="btn-secondary" style="margin-top: var(--space-2);">Broadcast</button>
+      </form>
+      <div id="broadcast-result" class="body" role="status" style="margin-top: var(--space-3);"></div>
+      <div style="margin-top: var(--space-3);">
+        {% for item in broadcast_channels %}
+        <div class="row">
+          <span>{{ item.label }}</span>
+          <span style="color: {{ 'var(--star-a)' if item.ready else 'var(--star-c)' }}; font-weight: 600;">
+            {% if item.ready %}Ready ({{ item.targets }}){% else %}Needs {{ item.missing|join(', ') }}{% endif %}
+          </span>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="panel">
       <p class="eyebrow">// LIVE STATE</p>
       <div class="row">
         <span>Active VIP pins</span>
@@ -89,13 +111,47 @@
   </main>
 
   <script>
+    const adminKey = {{ admin_key|tojson }};
     async function resetWars() {
       if (!confirm("Reset weekly family wars scores to zero?")) return;
       const form = new FormData();
-      form.append("secret", "{{ admin_key }}");
+      form.append("secret", adminKey);
       const res = await fetch("/admin/family-wars/reset", { method: "POST", body: form });
       if (res.ok) location.reload();
     }
+    document.querySelector('#broadcast-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const button = event.currentTarget.querySelector('button');
+      const result = document.querySelector('#broadcast-result');
+      button.disabled = true;
+      result.textContent = 'Sending…';
+      try {
+        const form = new FormData();
+        form.append('secret', adminKey);
+        form.append('text', document.querySelector('#broadcast-text').value);
+        const res = await fetch('/admin/broadcast', { method: 'POST', body: form });
+        const body = await res.json();
+        if (!res.ok) throw new Error(typeof body.detail === 'string' ? body.detail : 'Broadcast failed.');
+        result.replaceChildren();
+        body.results.forEach((item) => {
+          const row = document.createElement('div');
+          row.className = 'row';
+          const label = document.createElement('span');
+          label.textContent = item.label;
+          const status = document.createElement('span');
+          status.textContent = item.status + ' — ' + item.detail;
+          row.append(label, status);
+          result.append(row);
+        });
+        if (!body.results.some((item) => item.status === 'sent' || item.status === 'partial')) {
+          result.append('No channel is configured. Set environment keys and restart.');
+        }
+      } catch (error) {
+        result.textContent = error.message;
+      } finally {
+        button.disabled = false;
+      }
+    });
   </script>
 </body>
 </html>

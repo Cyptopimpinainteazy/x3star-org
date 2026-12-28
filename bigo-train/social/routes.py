@@ -73,9 +73,23 @@ def _utc_date(timestamp: int) -> str:
     return datetime.fromtimestamp(timestamp, tz=timezone.utc).strftime("%Y-%m-%d")
 
 
-def _auth_page(request: Request, name: str, username: str, error: str | None, status: int):
+def safe_return(value: str) -> str:
+    """Allow only local workspace destinations; never accept a redirect origin."""
+    if len(value) > 1000 or any(ord(c) < 32 for c in value) or "\\" in value:
+        return "/account"
+    try:
+        parsed = urlsplit(value)
+    except ValueError:
+        return "/account"
+    if not value.startswith("/workspace") or parsed.scheme or parsed.netloc or parsed.path != "/workspace":
+        return "/account"
+    return value
+
+
+def _auth_page(request: Request, name: str, username: str, error: str | None, status: int, return_to: str = ""):
+    target = safe_return(return_to or request.query_params.get("next", ""))
     return templates.TemplateResponse(
-        request, name, {"username": username, "error": error}, status_code=status
+        request, name, {"username": username, "error": error, "return_to": target if target != "/account" else ""}, status_code=status
     )
 
 
@@ -112,6 +126,7 @@ def signup(
     username: str = Form(""),
     password: str = Form(""),
     password_confirm: str = Form(""),
+    return_to: str = Form(""),
 ):
     require_same_origin(request)
     name = normalize_username(username)
@@ -121,12 +136,12 @@ def signup(
     if error is None and password != password_confirm:
         error = MSG_MISMATCH
     if error is not None:
-        return _auth_page(request, "signup.html", shown, error, 400)
+        return _auth_page(request, "signup.html", shown, error, 400, return_to)
     try:
         account_id = accounts.create_account(name, password, _now())
     except accounts.UsernameTaken:
-        return _auth_page(request, "signup.html", shown, MSG_TAKEN_NAME, 400)
-    response = RedirectResponse("/account", status_code=303)
+        return _auth_page(request, "signup.html", shown, MSG_TAKEN_NAME, 400, return_to)
+    response = RedirectResponse(safe_return(return_to), status_code=303)
     _set_session(response, accounts.create_session(account_id, _now()))
     return response
 
@@ -137,17 +152,17 @@ def login_page(request: Request):
 
 
 @router.post("/login")
-def login(request: Request, username: str = Form(""), password: str = Form("")):
+def login(request: Request, username: str = Form(""), password: str = Form(""), return_to: str = Form("")):
     require_same_origin(request)
     now = _now()
     shown = username.strip()[:64]
     try:
         account_id = accounts.authenticate(username, password, now)
     except accounts.LoginLocked:
-        return _auth_page(request, "login.html", shown, MSG_LOCKED, 429)
+        return _auth_page(request, "login.html", shown, MSG_LOCKED, 429, return_to)
     if account_id is None:
-        return _auth_page(request, "login.html", shown, MSG_WRONG, 401)
-    response = RedirectResponse("/account", status_code=303)
+        return _auth_page(request, "login.html", shown, MSG_WRONG, 401, return_to)
+    response = RedirectResponse(safe_return(return_to), status_code=303)
     _set_session(response, accounts.create_session(account_id, now))
     return response
 

@@ -10,3 +10,6 @@ pillow
 qrcode[pil]
 stripe>=7.0.0
 tweepy>=4.14.0
+
+# Encrypt authorized connector sessions at rest using the established Fernet implementation.
+cryptography>=46

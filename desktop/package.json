@@ -1,0 +1,17 @@
+{
+  "name": "x3star-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "X3 STAR desktop workspace with isolated signed-in platform sessions",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.cjs",
+    "smoke": "node scripts/run-smoke.cjs",
+    "build": "electron-packager . X3Star --platform=linux --arch=x64 --out=release --overwrite --ignore='^/(release|test|scripts|evidence|[.]taskplane)($|/)'"
+  },
+  "devDependencies": {
+    "@electron/packager": "20.3.1",
+    "electron": "45.8.2"
+  }
+}

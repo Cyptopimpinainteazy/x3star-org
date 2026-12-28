@@ -48,9 +48,3 @@ def viewer_state(account: dict | None, rider_id: str, platform: str = "bigo") ->
     if platform == "bigo" and (rider_id or "").strip() == linked:
         return "owner"
     return "other"
-
-
-def linked_bigo_id(request: Request) -> str:
-    """The Bigo ID this request's account linked, or an empty string."""
-    account = current_account(request)
-    return (account or {}).get("bigo_id") or ""

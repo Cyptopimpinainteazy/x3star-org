@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/tokens.css">
+  <link rel="stylesheet" href="/static/site.css">
   <link rel="stylesheet" href="/static/x3-terminal.css">
   <script src="/static/account-link.js" defer></script>
 </head>
@@ -17,7 +18,7 @@
   <main class="container">
     <section style="padding: var(--space-8) 0 var(--space-4);">
       <p class="eyebrow">// C · CHAIN · 25 PERCENT REVENUE SHARE</p>
-      <h1 class="h1">Partner ledger<span class="cursor">_</span></h1>
+      <h1 class="display">Partner ledger<span class="cursor">_</span></h1>
       <p class="body-lg muted" style="margin-top: var(--space-2);">
         Earn 25 percent on every VIP pin or flash raid purchased by your referred nodes.
       </p>
@@ -72,7 +73,6 @@
       {% for a in top_affiliates %}
       <div class="row">
         <span>0{{ loop.index }} · {{ a.nickname }}</span>
-        <span style="color: var(--star-a); font-weight: 600;">${{ a.earned }}</span>
       </div>
       {% else %}
       <p class="body muted">No partner payouts recorded yet.</p>

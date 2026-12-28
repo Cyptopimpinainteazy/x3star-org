@@ -21,12 +21,10 @@ from fastapi.testclient import TestClient  # noqa: E402
 
 
 @pytest.fixture()
-def db_path():
-    """A fresh SQLite file for each test."""
-    path = Path(os.environ["SOCIAL_DB_PATH"])
-    path.parent.mkdir(parents=True, exist_ok=True)
-    for suffix in ("", "-wal", "-shm"):
-        Path(str(path) + suffix).unlink(missing_ok=True)
+def db_path(tmp_path, monkeypatch):
+    """A fresh SQLite file per test and process; parallel runs never reset each other."""
+    path = tmp_path / "social.db"
+    monkeypatch.setenv("SOCIAL_DB_PATH", str(path))
     return path
 
 

@@ -1,0 +1,24 @@
+{
+  "checks": [
+    "Real Chromium two-account signup/return-to-workspace, send, receive, reply and refresh over HTTP/SQLite",
+    "Out-of-order same-thread HTTP responses cannot replace newer visible messages",
+    "Delayed send acknowledgment preserves a newer unsent draft",
+    "Native block/unblock changes delivery permissions through real server requests",
+    "User-selected player loads only after click; fixed official player URL; intercepted media frame, no live playback claim",
+    "Desktop/390/320px workspace views, safe connect form, no JavaScript errors",
+    "Full web-process restart preserves messages and login sessions"
+  ],
+  "provider_writes_executed": false,
+  "result": "PASS",
+  "environment": {
+    "python": "3.12.3",
+    "storage": "disposable real SQLite WAL",
+    "transport": "loopback HTTP",
+    "redis": "intentionally unavailable; workspace independent"
+  },
+  "limitations": [
+    "No live Bluesky private account connected; provider writes covered by upstream contract tests only.",
+    "Watch test intercepts the official player frame; no external media fetched.",
+    "Desktop provider login/media compatibility is not established by local fixture tests."
+  ]
+}

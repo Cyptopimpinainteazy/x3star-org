@@ -29,6 +29,7 @@ services:
       - REDIS_URL=redis://redis:6379
       - SITE_DOMAIN=${SITE_DOMAIN:-x3star.net}
       - SOCIAL_DB_PATH=/data/social.db
+      - CONNECTOR_ENCRYPTION_KEY=${CONNECTOR_ENCRYPTION_KEY:-}
       - SECURE_COOKIES=${SECURE_COOKIES:-1}
       - CASHOUTS_ENABLED=${CASHOUTS_ENABLED:-0}
       - ADMIN_SECRET=${ADMIN_SECRET}

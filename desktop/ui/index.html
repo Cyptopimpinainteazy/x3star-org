@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>X3·STAR desktop</title>
+<link rel="stylesheet" href="shell.css">
+<script src="shell.js" defer></script>
+</head>
+<body>
+<aside><a class="brand" href="#" id="workspace-logo">X3·STAR<span>CONNECTED WORKSPACE</span></a><p class="eyebrow">YOUR PLATFORMS</p><nav id="platforms" aria-label="Platform sessions"></nav><p class="sidebar-note">Separate sign-ins.<br>One place to return.</p></aside>
+<header><div class="toolbar"><div class="history"><button id="back" aria-label="Go back" title="Back">←</button><button id="forward" aria-label="Go forward" title="Forward">→</button><button id="reload" aria-label="Reload platform" title="Reload">↻</button></div><div class="title-block"><strong id="name">X3 workspace</strong><p id="url">Starting your workspace…</p></div><button id="external">Open in browser ↗</button></div><p id="status" role="status">Select a platform to open its web experience. Sign in directly with that service.</p></header>
+<main aria-label="Selected platform"><div class="waiting"><h1>Your platforms.<br>One workspace.</h1><p>Choose a platform on the left. Each website keeps its own signed-in session on this device.</p></div></main>
+<footer><span>Each platform runs its own website. Features and access remain subject to that service.</span><span id="open-count">0 open sessions</span></footer>
+</body>
+</html>

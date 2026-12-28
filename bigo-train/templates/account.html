@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/tokens.css">
+  <link rel="stylesheet" href="/static/site.css">
   <link rel="stylesheet" href="/static/x3-terminal.css">
 </head>
 <body>
@@ -16,7 +17,7 @@
   <main class="container">
     <section style="padding: var(--space-8) 0 var(--space-4);">
       <p class="eyebrow">// ACCOUNT</p>
-      <h1 class="h1">Your account<span class="cursor">_</span></h1>
+      <h1 class="display">Your account<span class="cursor">_</span></h1>
       <p class="body-lg muted" style="margin-top: var(--space-2);">
         Start with your creator profile. Add the platforms where you create, publish your page, and share it with your community.
       </p>
@@ -27,7 +28,7 @@
     {% endif %}
 
     <section class="panel">
-      <p class="eyebrow">// Your next step</p>
+      <p class="eyebrow">// Your workspace</p><p><a class="btn-primary" href="/workspace">Open Feed, Watch and Inbox</a></p><p class="eyebrow" style="margin-top:24px">// Your public profile</p>
       <h2 class="h2">One profile. All your channels.</h2>
       <p class="body muted">You do not need a Bigo account to publish a creator profile. Choose your topic, add a bio and your public platform links.</p>
       <p style="margin-top: var(--space-4);"><a href="/account/profile" class="btn-primary">Set up your creator profile</a> <a href="/creators" class="btn-secondary">Discover creators</a></p>

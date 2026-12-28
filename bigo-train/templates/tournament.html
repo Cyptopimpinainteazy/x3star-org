@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/tokens.css">
+  <link rel="stylesheet" href="/static/site.css">
   <link rel="stylesheet" href="/static/x3-terminal.css">
   <style>
     .board-row { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); padding: var(--space-2) 0; border-bottom: 1px solid var(--line); }
@@ -22,7 +23,7 @@
   <main class="container">
     <section style="padding: var(--space-8) 0 var(--space-4);">
       <p class="eyebrow" style="color: var(--star-c);">// P · PLAY · LIVE TOURNAMENT ROOM</p>
-      <h1 class="h1">{% if tournament %}{{ tournament.title }}{% else %}Tournament{% endif %}<span class="cursor">_</span></h1>
+      <h1 class="display">{% if tournament %}{{ tournament.title }}{% else %}Tournament{% endif %}<span class="cursor">_</span></h1>
       <p class="body-lg muted" style="margin-top: var(--space-2);">
         {% if tournament %}
           Live now in the multi-guest room. {{ tournament.live_note or "Board the train, claim a mic, and climb." }}
