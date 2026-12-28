@@ -806,7 +806,7 @@
       const capGeo = new THREE.BoxGeometry(1, 1, 1);
       const NEON_CYAN = new THREE.Color(0x00f0ff), NEON_MAGENTA = new THREE.Color(0xff1fd1);
       const TOWER_BASE = new THREE.Color(0x27325a), BLACK = new THREE.Color(0x000000);
-      let capsMesh = null, baseRGB = null, sparkIdx = null, sparkPhase = null, sparkTime = 0;
+      let capsMesh = null, outlineMesh = null, baseRGB = null, sparkIdx = null, sparkPhase = null, sparkTime = 0;
       let hasCap = null;
       const unitBox = new THREE.BoxGeometry(1, 1, 1);
       unitBox.translate(0, 0.5, 0);   // base sits on the ground
@@ -924,6 +924,45 @@
         }
         buildingsMesh.instanceMatrix.needsUpdate = true;
         capsMesh.instanceMatrix.needsUpdate = true;
+        rebuildOutlines(reserved);
+      }
+
+      // Neon outlines: every building of a useful height gets its 12 edges as line segments.
+      // Lines are cheap to draw, and the bloom pass turns them into a glow.
+      const OUTLINE_MIN_H = 12;
+      function rebuildOutlines(reserved) {
+        const cyan = new THREE.Color(0x00f0ff), magenta = new THREE.Color(0xff1fd1);
+        const pos = [], col = [];
+        const cx4 = [0, 0, 0, 0], cz4 = [0, 0, 0, 0];
+        for (let i = reserved; i < slotsByDist.length; i++) {
+          const s = slotsByDist[i];
+          if (s.h < OUTLINE_MIN_H) continue;
+          const ca = Math.cos(s.ang), sa = Math.sin(s.ang);
+          const hw = s.w / 2, hd = s.d / 2;
+          const local = [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]];
+          for (let k = 0; k < 4; k++) {
+            const [x, z] = local[k];
+            cx4[k] = s.cx + x * ca - z * sa;
+            cz4[k] = s.cz + x * sa + z * ca;
+          }
+          const c = (i % 2 === 0 ? cyan : magenta);
+          const seg = (ax, ay, az, bx, by, bz) => {
+            pos.push(ax, ay, az, bx, by, bz);
+            col.push(c.r, c.g, c.b, c.r, c.g, c.b);
+          };
+          for (let k = 0; k < 4; k++) {
+            const n = (k + 1) % 4;
+            seg(cx4[k], 0, cz4[k], cx4[n], 0, cz4[n]);                 // base
+            seg(cx4[k], s.h, cz4[k], cx4[n], s.h, cz4[n]);             // roof
+            seg(cx4[k], 0, cz4[k], cx4[k], s.h, cz4[k]);               // corner
+          }
+        }
+        if (outlineMesh) { buildingGroup.remove(outlineMesh); outlineMesh.geometry.dispose(); }
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+        geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+        outlineMesh = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.9 }));
+        buildingGroup.add(outlineMesh);
       }
 
       function refreshReserved() {
