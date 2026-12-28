@@ -155,12 +155,21 @@ board/follow endpoints.
 
 ## Admin
 
-- `GET /admin/stats?key=$ADMIN_SECRET` — telemetry dashboard, with the broadcast panel.
+- `GET /admin/stats?key=$ADMIN_SECRET` — admin page with telemetry and every control:
+  broadcast, voucher, tournament room and code drop, agency bounty, agency banner,
+  scout pass and family wars reset.
 - `POST /admin/broadcast` — one message (up to 280 characters) to every configured
   channel: Telegram channel and groups, Discord webhooks, X, Bluesky, Mastodon and
   a Facebook Page. It takes `secret=$ADMIN_SECRET` and `text`. Missing credentials
   skip that channel and show the needed env keys. Facebook groups and Bigo Bar
   stay in their own cron scripts. See `.env.example` for the keys.
+- Official social media pages — `/social` lists the site's own pages for X,
+  Telegram, Discord, Bluesky, Mastodon, Facebook, Instagram, TikTok and YouTube.
+  The channel list is in `social/site_social.py`. Each page URL comes from its
+  `SITE_*_URL` env key in `.env.example`; an empty or invalid URL shows as "Page
+  not open yet". Telegram defaults to the operations account `@x3star_ops`.
+  `/social` is linked in the header and footer menus and the admin page shows
+  which links are ready.
 - `POST /admin/voucher/create`, `/admin/banner`, `/admin/bounty/configure`,
   `/admin/scout-pass/create`, `/admin/family-wars/reset` — all take `secret=$ADMIN_SECRET`.
 

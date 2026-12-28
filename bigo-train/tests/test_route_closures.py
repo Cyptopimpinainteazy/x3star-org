@@ -123,6 +123,20 @@ def test_admin_routes_accept_the_real_key(app_client, monkeypatch, path, data):
     assert response.status_code == 200
 
 
+def test_admin_page_lists_every_admin_control(app_client, monkeypatch):
+    import main
+
+    monkeypatch.setattr(main, "ADMIN_SECRET", REAL_KEY)
+    response = app_client.get("/admin/stats", params={"key": REAL_KEY})
+    assert response.status_code == 200
+    for endpoint in ("/admin/broadcast", "/admin/voucher/create", "/admin/tournament/drop-code",
+                     "/admin/tournament/configure", "/admin/bounty/configure", "/admin/banner",
+                     "/admin/scout-pass/create", "/admin/family-wars/reset"):
+        assert endpoint in response.text
+    # The admin page also shows the official social media page readiness.
+    assert "SITE_X_URL" in response.text and 'href="/social"' in response.text
+
+
 @pytest.mark.parametrize("path,data", [
     ("/affiliate/convert-vip", {"bigo_id": "rider1"}),
     ("/affiliate/payout", {"bigo_id": "rider1", "method": "usdt", "destination": "x"}),

@@ -41,6 +41,7 @@ app.include_router(workspace_router)
 from social.connector_routes import router as connector_router  # noqa: E402
 app.include_router(connector_router)
 from social import broadcast as social_broadcast  # noqa: E402  admin one-message broadcast
+from social import site_social  # noqa: E402  official social media page links
 from social.errors import install_error_pages  # noqa: E402  branded 404 and 500 pages
 app.middleware("http")(acquisition_middleware)
 
@@ -1701,6 +1702,7 @@ async def admin_stats(request: Request, key: str = ""):
         "payouts": payouts,
         "recruits": recruits,
         "broadcast_channels": social_broadcast.status(),
+        "social_pages": site_social.status(),
     })
 
 

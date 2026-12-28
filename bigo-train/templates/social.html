@@ -1,0 +1,36 @@
+{% extends "community_base.html" %}
+{% block content %}
+{% set open_pages = channels | selectattr('ready') | list | length %}
+<section class="page-hero">
+  <p class="eyebrow">// Official channels</p>
+  <h1>Follow X3·STAR<span class="cursor" aria-hidden="true">_</span></h1>
+  <p class="lead">These are the official X3·STAR social media pages. Follow the network where you already spend your time. Only the pages listed here are official.</p>
+</section>
+<p class="platform-context">{{ open_pages }} of {{ channels | length }} pages are open now. <a href="/contact">Contact the team →</a></p>
+<div class="platform-grid" aria-label="Official X3·STAR social media pages">
+  {% for channel in channels %}
+  {% if channel.url %}
+  <a class="platform-card" href="{{ channel.url }}" target="_blank" rel="noopener noreferrer">
+    <span class="eyebrow">// {{ '%02d' | format(loop.index) }}</span>
+    <h2>{{ channel.name }} <span aria-hidden="true">↗</span></h2>
+    <p>{{ channel.note }}</p>
+    <span class="text-link">Open the page →</span>
+  </a>
+  {% else %}
+  <article class="platform-card">
+    <span class="eyebrow">// {{ '%02d' | format(loop.index) }}</span>
+    <h2>{{ channel.name }}</h2>
+    <p>{{ channel.note }}</p>
+    <span class="label muted">Page not open yet</span>
+  </article>
+  {% endif %}
+  {% endfor %}
+</div>
+<section class="train-callout">
+  <div>
+    <h2>Want your own page on every platform?</h2>
+    <p>Create one X3·STAR creator profile and add links to the platforms where you create. Share one address in your bios.</p>
+  </div>
+  <a class="button button-primary" href="{{ '/account/profile' if account else '/signup' }}">Create your profile ↗</a>
+</section>
+{% endblock %}

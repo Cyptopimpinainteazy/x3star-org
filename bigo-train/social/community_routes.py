@@ -13,7 +13,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
 
-from social import community
+from social import community, site_social
 from social.catalog import PLATFORMS, TOPICS
 from social.guard import require_account
 from social.routes import SECURE_COOKIES, current_account
@@ -81,6 +81,13 @@ def platforms_page(request: Request):
                   'Find creators across live streaming, video, social and community platforms.',
                   creators=[], total=0, platform='', q='', topic='', page=1, has_next=False,
                   platform_meta=None, mode='platforms')
+
+
+@router.get('/social', response_class=HTMLResponse)
+def social_page(request: Request):
+    return render(request, 'social.html', 'Follow X3·STAR on social media',
+                  'Official X3·STAR social media pages: X, Telegram, Discord, Bluesky, Mastodon, '
+                  'Facebook, Instagram, TikTok and YouTube.', channels=site_social.channels())
 
 
 @router.get('/platforms/{platform}', response_class=HTMLResponse)
@@ -190,7 +197,7 @@ def sitemap(page: int = Query(0, ge=0, le=10000)):
         body = ''.join('<url><loc>' + escape(SITE_URL + path) + '</loc></url>' for path in paths)
     else:
         _, total = community.discover()
-        paths = ['/', '/creators', '/platforms', '/city', '/scouts', '/contact']
+        paths = ['/', '/creators', '/platforms', '/social', '/city', '/scouts', '/contact']
         paths += ['/platforms/' + platform for platform in PLATFORMS]
         # A sitemap index points to the static sitemap plus profile chunks.
         if total > 1000:
@@ -209,7 +216,7 @@ def sitemap(page: int = Query(0, ge=0, le=10000)):
 
 @router.get('/sitemap-static.xml')
 def static_sitemap():
-    paths = ['/', '/creators', '/platforms', '/city', '/scouts', '/contact']
+    paths = ['/', '/creators', '/platforms', '/social', '/city', '/scouts', '/contact']
     paths += ['/platforms/' + p for p in PLATFORMS]
     body = ''.join('<url><loc>' + escape(SITE_URL + path) + '</loc></url>' for path in paths)
     return Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
@@ -217,6 +224,8 @@ def static_sitemap():
 
 
 async def acquisition_middleware(request: Request, call_next):
+    # Lets the shared menu show the signed-in account name on every page.
+    request.state.account = current_account(request)
     response = await call_next(request)
     if request.method == 'GET' and response.status_code == 200 and 'utm_source' in request.query_params:
         if request.url.path == '/' or request.url.path.startswith(('/platforms/', '/creators/')):

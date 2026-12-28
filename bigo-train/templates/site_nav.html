@@ -1,3 +1,4 @@
+{% set viewer = account|default(request.state.account, true) %}
 <header class="nav site-nav">
   <a href="/" class="wordmark" aria-label="X3 STAR home">X3·STAR</a>
   <nav class="nav-links" aria-label="Main navigation">
@@ -5,6 +6,25 @@
     <a href="/creators"{% if request.url.path.startswith('/creators') %} aria-current="page"{% endif %}>Discover</a>
     <a href="/platforms"{% if request.url.path.startswith('/platforms') %} aria-current="page"{% endif %}>Platforms</a>
     <a href="/train"{% if request.url.path == '/train' %} aria-current="page"{% endif %}>Bigo train</a>
-    <a href="/account"{% if request.url.path.startswith('/account') %} aria-current="page"{% endif %}>Your account</a>
+    <details class="nav-more">
+      <summary>More</summary>
+      <div class="nav-more-menu">
+        <a href="/account/profile">Creator profile</a>
+        <a href="/city">Explore the city</a>
+        <a href="/tournament">Tournament</a>
+        <a href="/scouts">Talent scouts</a>
+        <a href="/bounty">Agency bounty</a>
+        <a href="/affiliate">Partner ledger</a>
+        <a href="/social">Follow us</a>
+        <a href="/desktop">Desktop app</a>
+        <a href="/contact">Contact</a>
+      </div>
+    </details>
+    {% if viewer %}
+    <a href="/account"{% if request.url.path.startswith('/account') %} aria-current="page"{% endif %}>{{ viewer.username }}</a>
+    {% else %}
+    <a href="/login"{% if request.url.path == '/login' %} aria-current="page"{% endif %}>Log in</a>
+    <a href="/signup" class="nav-cta"{% if request.url.path == '/signup' %} aria-current="page"{% endif %}>Sign up</a>
+    {% endif %}
   </nav>
 </header>

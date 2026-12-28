@@ -3,20 +3,27 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>X3·STAR // Telemetry</title>
+  <title>X3·STAR // Admin controls</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/tokens.css">
   <link rel="stylesheet" href="/static/site.css">
   <link rel="stylesheet" href="/static/x3-terminal.css">
+  <style>
+    .admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
+    .admin-action label { display: block; margin-top: var(--space-2); }
+    .admin-action input, .admin-action select, .admin-action textarea { width: 100%; }
+    .admin-action button { margin-top: var(--space-3); }
+    .admin-result { margin-top: var(--space-2); white-space: pre-wrap; word-break: break-word; }
+  </style>
 </head>
 <body>
   {% include "site_nav.html" %}
 
   <main class="container">
     <section style="padding: var(--space-8) 0 var(--space-4);">
-      <p class="eyebrow">// TELEMETRY · SYSTEM ADMIN</p>
+      <p class="eyebrow">// ADMIN CONTROLS · SYSTEM ADMIN</p>
       <h1 class="display">Orbit control<span class="cursor">_</span></h1>
     </section>
 
@@ -39,7 +46,128 @@
     </section>
 
     <section class="panel">
-      <p class="eyebrow">// Creator network acquisition · last 90 days</p>
+      <p class="eyebrow">// BROADCAST · ONE MESSAGE TO EVERY CONNECTED PLATFORM</p>
+      <p class="body muted">Up to 280 characters. Ready channels send now. Unconfigured channels skip. Facebook groups and Bigo Bar use their own cron scripts.</p>
+      <form id="broadcast-form" style="margin-top: var(--space-4);">
+        <label for="broadcast-text" class="label">Message</label>
+        <textarea id="broadcast-text" name="text" maxlength="280" rows="3" required style="width: 100%;"></textarea>
+        <button type="submit" class="btn-secondary" style="margin-top: var(--space-2);">Broadcast</button>
+      </form>
+      <div id="broadcast-result" class="body" role="status" style="margin-top: var(--space-3);"></div>
+      <div style="margin-top: var(--space-3);">
+        {% for item in broadcast_channels %}
+        <div class="row">
+          <span>{{ item.label }}</span>
+          <span style="color: {{ 'var(--star-a)' if item.ready else 'var(--star-c)' }}; font-weight: 600;">
+            {% if item.ready %}Ready ({{ item.targets }}){% else %}Needs {{ item.missing|join(', ') }}{% endif %}
+          </span>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="panel">
+      <p class="eyebrow">// SOCIAL MEDIA PAGES · LINKS SHOWN ON /social</p>
+      <p class="body muted">Each ready channel shows as an open page link on /social. Missing links show as not open yet. Set the env key to publish the link.</p>
+      <div style="margin-top: var(--space-3);">
+        {% for item in social_pages %}
+        <div class="row">
+          <span>{{ item.label }}</span>
+          <span style="color: {{ 'var(--star-a)' if item.ready else 'var(--star-c)' }}; font-weight: 600;">
+            {% if item.ready %}Ready{% else %}Needs {{ item.env }}{% endif %}
+          </span>
+        </div>
+        {% endfor %}
+      </div>
+      <p class="label muted" style="margin-top: var(--space-3);"><a href="/social">Open the public /social page →</a></p>
+    </section>
+
+    <h2 class="h3" style="margin-top: var(--space-6);">Admin controls</h2>
+    <div class="admin-grid" style="margin-top: var(--space-3);">
+
+      <form class="panel admin-action" data-endpoint="/admin/voucher/create" style="margin-bottom: 0;">
+        <p class="eyebrow">// VOUCHER</p>
+        <label for="voucher-code" class="label">Code</label>
+        <input id="voucher-code" name="code" required maxlength="24" placeholder="CROWN">
+        <label for="voucher-hours" class="label">Hours of VIP</label>
+        <input id="voucher-hours" name="hours" type="number" min="1" value="24" required>
+        <label for="voucher-uses" class="label">Max uses</label>
+        <input id="voucher-uses" name="max_uses" type="number" min="1" value="1" required>
+        <button class="btn-secondary" type="submit">Create voucher</button>
+        <p class="label muted admin-result" role="status"></p>
+      </form>
+
+      <form class="panel admin-action" data-endpoint="/admin/tournament/drop-code" style="margin-bottom: 0;">
+        <p class="eyebrow">// DROP A VIP CODE</p>
+        <label for="drop-code" class="label">Code</label>
+        <input id="drop-code" name="code" required maxlength="24" placeholder="CROWN">
+        <label for="drop-hours" class="label">Hours of VIP</label>
+        <input id="drop-hours" name="hours" type="number" min="1" value="24" required>
+        <label for="drop-uses" class="label">Max uses</label>
+        <input id="drop-uses" name="max_uses" type="number" min="1" value="5" required>
+        <button class="btn-secondary" type="submit">Drop code in tournament</button>
+        <p class="label muted admin-result" role="status"></p>
+      </form>
+
+      <form class="panel admin-action" data-endpoint="/admin/tournament/configure" style="margin-bottom: 0;">
+        <p class="eyebrow">// TOURNAMENT ROOM</p>
+        <label for="tournament-title" class="label">Title</label>
+        <input id="tournament-title" name="title" maxlength="80" value="Train &amp; PK Tournament">
+        <label for="tournament-note" class="label">Live note</label>
+        <input id="tournament-note" name="live_note" maxlength="160" placeholder="Room is live now">
+        <label for="tournament-active" class="label">Room state</label>
+        <select id="tournament-active" name="active">
+          <option value="1">Live</option>
+          <option value="0">End tournament</option>
+        </select>
+        <button class="btn-secondary" type="submit">Save tournament</button>
+        <p class="label muted admin-result" role="status"></p>
+      </form>
+
+      <form class="panel admin-action" data-endpoint="/admin/bounty/configure" style="margin-bottom: 0;">
+        <p class="eyebrow">// AGENCY BOUNTY</p>
+        <label for="bounty-prize" class="label">Prize text</label>
+        <input id="bounty-prize" name="prize_text" value="$100 USDT + 30-Day Agency Banner">
+        <label for="bounty-reset" class="label">Reset scores</label>
+        <select id="bounty-reset" name="reset_scores">
+          <option value="0">Keep scores</option>
+          <option value="1">Reset scores</option>
+        </select>
+        <button class="btn-secondary" type="submit">Save bounty</button>
+        <p class="label muted admin-result" role="status"></p>
+      </form>
+
+      <form class="panel admin-action" data-endpoint="/admin/banner" style="margin-bottom: 0;">
+        <p class="eyebrow">// AGENCY BANNER</p>
+        <label for="banner-title" class="label">Title</label>
+        <input id="banner-title" name="title" required maxlength="80">
+        <label for="banner-subtitle" class="label">Subtitle</label>
+        <input id="banner-subtitle" name="subtitle" required maxlength="160">
+        <label for="banner-url" class="label">Link URL</label>
+        <input id="banner-url" name="link_url" type="url" required placeholder="https://example.com">
+        <label for="banner-active" class="label">Banner state</label>
+        <select id="banner-active" name="active">
+          <option value="1">Show banner</option>
+          <option value="0">Hide banner</option>
+        </select>
+        <button class="btn-secondary" type="submit">Save banner</button>
+        <p class="label muted admin-result" role="status"></p>
+      </form>
+
+      <form class="panel admin-action" data-endpoint="/admin/scout-pass/create" style="margin-bottom: 0;">
+        <p class="eyebrow">// SCOUT PASS</p>
+        <label for="scout-agency" class="label">Agency name</label>
+        <input id="scout-agency" name="agency_name" required maxlength="80">
+        <label for="scout-days" class="label">Valid days</label>
+        <input id="scout-days" name="days" type="number" min="1" value="30" required>
+        <button class="btn-secondary" type="submit">Create scout pass</button>
+        <p class="label muted admin-result" role="status"></p>
+      </form>
+
+    </div>
+
+    <section class="panel" style="margin-top: var(--space-4);">
+      <p class="eyebrow">// CREATOR NETWORK ACQUISITION · LAST 90 DAYS</p>
       <p class="body muted">Daily request counts, not unique users. Publish counts include saved edits to published profiles. Sources come from tagged links.</p>
       <div style="max-height: 420px; overflow: auto; margin-top: var(--space-4);">
       {% for item in growth_counters %}
@@ -73,27 +201,6 @@
     </section>
 
     <section class="panel">
-      <p class="eyebrow">// BROADCAST · ONE MESSAGE TO EVERY CONNECTED PLATFORM</p>
-      <p class="body muted">Up to 280 characters. Ready channels send now. Unconfigured channels skip. Facebook groups and Bigo Bar use their own cron scripts.</p>
-      <form id="broadcast-form" style="margin-top: var(--space-4);">
-        <label for="broadcast-text" class="label">Message</label>
-        <textarea id="broadcast-text" name="text" maxlength="280" rows="3" required style="width: 100%;"></textarea>
-        <button type="submit" class="btn-secondary" style="margin-top: var(--space-2);">Broadcast</button>
-      </form>
-      <div id="broadcast-result" class="body" role="status" style="margin-top: var(--space-3);"></div>
-      <div style="margin-top: var(--space-3);">
-        {% for item in broadcast_channels %}
-        <div class="row">
-          <span>{{ item.label }}</span>
-          <span style="color: {{ 'var(--star-a)' if item.ready else 'var(--star-c)' }}; font-weight: 600;">
-            {% if item.ready %}Ready ({{ item.targets }}){% else %}Needs {{ item.missing|join(', ') }}{% endif %}
-          </span>
-        </div>
-        {% endfor %}
-      </div>
-    </section>
-
-    <section class="panel">
       <p class="eyebrow">// LIVE STATE</p>
       <div class="row">
         <span>Active VIP pins</span>
@@ -104,21 +211,65 @@
         <span style="color: var(--star-a); font-weight: 600;">{{ stats.live_now }}</span>
       </div>
       <div style="margin-top: var(--space-4); display: flex; gap: var(--space-2); flex-wrap: wrap;">
-        <button onclick="resetWars()" class="btn-secondary">Reset family wars</button>
+        <button id="reset-wars" class="btn-secondary" type="button">Reset family wars</button>
         <button onclick="location.reload()" class="btn-secondary">Refresh</button>
       </div>
+      <p id="live-result" class="label muted admin-result" role="status"></p>
     </section>
   </main>
 
   <script>
     const adminKey = {{ admin_key|tojson }};
-    async function resetWars() {
-      if (!confirm("Reset weekly family wars scores to zero?")) return;
-      const form = new FormData();
-      form.append("secret", adminKey);
-      const res = await fetch("/admin/family-wars/reset", { method: "POST", body: form });
-      if (res.ok) location.reload();
+
+    function describe(body) {
+      if (body && body.scout_pass_key) {
+        return 'Scout pass key: ' + body.scout_pass_key + ' · agency ' + body.agency + ' · valid ' + body.valid_days + ' days';
+      }
+      return JSON.stringify(body);
     }
+
+    document.querySelectorAll('.admin-action').forEach((form) => {
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const button = form.querySelector('button[type="submit"]');
+        const output = form.querySelector('.admin-result');
+        button.disabled = true;
+        output.textContent = 'Working…';
+        output.style.color = '';
+        try {
+          const data = new FormData(form);
+          data.append('secret', adminKey);
+          const res = await fetch(form.dataset.endpoint, { method: 'POST', body: data });
+          const body = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(typeof body.detail === 'string' ? body.detail : 'The request failed.');
+          output.textContent = describe(body);
+          output.style.color = 'var(--star-a)';
+        } catch (error) {
+          output.textContent = error.message;
+          output.style.color = 'var(--star-c)';
+        } finally {
+          button.disabled = false;
+        }
+      });
+    });
+
+    document.querySelector('#reset-wars').addEventListener('click', async () => {
+      if (!confirm('Reset weekly family wars scores to zero?')) return;
+      const output = document.querySelector('#live-result');
+      try {
+        const form = new FormData();
+        form.append('secret', adminKey);
+        const res = await fetch('/admin/family-wars/reset', { method: 'POST', body: form });
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(typeof body.detail === 'string' ? body.detail : 'Reset failed.');
+        output.textContent = 'Family wars scores reset.';
+        output.style.color = 'var(--star-a)';
+      } catch (error) {
+        output.textContent = error.message;
+        output.style.color = 'var(--star-c)';
+      }
+    });
+
     document.querySelector('#broadcast-form').addEventListener('submit', async (event) => {
       event.preventDefault();
       const button = event.currentTarget.querySelector('button');
