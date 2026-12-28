@@ -1,0 +1,33 @@
+bigo-train/static/x3-terminal.css
+  s_f445410f2ff422::t_bf871217ee2429 30,39-49,55,59
+bigo-train/static/site.css
+  s_f445410f2ff422::t_6d28bb12c2bf45 97,105,107-110,112,114,118
+  s_f445410f2ff422::t_bf871217ee2429 111
+  s_f445410f2ff422::t_68a46febacb463 12-17
+  s_ded13bb134771c::t_b71b307172e882 106
+  s_f445410f2ff422::t_2fa49e1537d93e 52
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d50f7d7cfc9dd372a12dc05542340b7e51149cd7",
+  "prompts": {},
+  "sessions": {
+    "s_ded13bb134771c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "33d4ad8c-ae22-4a3b-9115-e87491eaa650",
+        "model": "unknown"
+      },
+      "human_author": "crypto pimpim <cryptopimpinainteazy@gmail.com>"
+    },
+    "s_f445410f2ff422": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4f0fa6ac-b37c-4bec-9162-9c24802a0647",
+        "model": "claude-haiku-5-5"
+      },
+      "human_author": "crypto pimpim <cryptopimpinainteazy@gmail.com>"
+    }
+  }
+}
