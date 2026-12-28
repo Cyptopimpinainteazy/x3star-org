@@ -404,12 +404,10 @@
       import("three/addons/postprocessing/EffectComposer.js"),
       import("three/addons/postprocessing/RenderPass.js"),
       import("three/addons/postprocessing/UnrealBloomPass.js"),
-      import("three/addons/postprocessing/ShaderPass.js"),
       import("three/addons/postprocessing/FilmPass.js"),
-      import("three/addons/shaders/RGBShiftShader.js"),
-    ]).then(([ec, rp, ub, sp, fp, rgb]) => ({
+    ]).then(([ec, rp, ub, fp]) => ({
       EffectComposer: ec.EffectComposer, RenderPass: rp.RenderPass, UnrealBloomPass: ub.UnrealBloomPass,
-      ShaderPass: sp.ShaderPass, FilmPass: fp.FilmPass, RGBShiftShader: rgb.RGBShiftShader,
+      FilmPass: fp.FilmPass,
     })).catch(() => null) : null;
     const OrbitControls = THREE
       ? await import("three/addons/controls/OrbitControls.js").then(m => m.OrbitControls).catch(() => null)
@@ -697,9 +695,6 @@
         bloom.radius = 0.5;
         composer.addPass(bloom);
         composer.addPass(new postFx.FilmPass(0.35, 0.25, 1024, false));
-        const rgbShift = new postFx.ShaderPass(postFx.RGBShiftShader);
-        rgbShift.uniforms["amount"].value = 0.002;
-        composer.addPass(rgbShift);
       }
 
       // Two scenes share one camera: the planet, and the city at real scale, in metres.
@@ -707,7 +702,7 @@
       globe.background = new THREE.Color(tok.void);
       const city = new THREE.Scene();
       city.background = new THREE.Color(tok.void);
-      city.fog = new THREE.FogExp2(new THREE.Color(tok.void), 0.00028);
+      city.fog = new THREE.FogExp2(new THREE.Color(0x1a0b2e), 0.0006);
       for (const s of [globe, city]) {
         s.add(new THREE.AmbientLight(0xffffff, 0.6));
         const sun = new THREE.DirectionalLight(0xffffff, 1.4);
@@ -817,6 +812,14 @@
       );
       ground.rotation.x = -Math.PI / 2;
       city.add(ground);
+      // Faint violet glow across the streets, so the ground reads as lit from below.
+      const streetGlow = new THREE.Mesh(
+        new THREE.CircleGeometry(1100, 64),
+        new THREE.MeshBasicMaterial({ color: 0x3a1266, transparent: true, opacity: 0.35, depthWrite: false })
+      );
+      streetGlow.rotation.x = -Math.PI / 2;
+      streetGlow.position.y = 0.05;
+      city.add(streetGlow);
 
       // Front Range to the west: dark ridges with snow on the high peaks, as seen from downtown Denver.
       const rockMat = new THREE.MeshStandardMaterial({ color: tok.surface, roughness: 1, flatShading: true });
@@ -843,8 +846,8 @@
       city.add(river);
 
       // 16th Street Mall: a wide, lit pedestrian boulevard through the core, east to west.
-      const mallMat = new THREE.MeshStandardMaterial({ color: tok.starB, emissive: tok.starB, emissiveIntensity: 0.05, roughness: 0.9, transparent: true, opacity: 0.55 });
-      const mall = new THREE.Mesh(new THREE.PlaneGeometry((2 * HALF + 1) * BLOCK, 34), mallMat);
+      const mallMat = new THREE.MeshBasicMaterial({ color: 0xff1fd1 });
+      const mall = new THREE.Mesh(new THREE.PlaneGeometry((2 * HALF + 1) * BLOCK, 5), mallMat);
       mall.rotation.x = -Math.PI / 2;
       mall.position.set(0, 0.2, BLOCK / 2);
       city.add(mall);
@@ -930,9 +933,12 @@
       // Neon outlines: every building of a useful height gets its 12 edges as line segments.
       // Lines are cheap to draw, and the bloom pass turns them into a glow.
       const OUTLINE_MIN_H = 12;
+      const WARM = new THREE.Color(0xffb347), PINK = new THREE.Color(0xff2bd6);
+      const hashf = v => Math.abs(Math.sin(v * 12.9898) * 43758.5453) % 1;
+      let windowMesh = null;
       function rebuildOutlines(reserved) {
         const cyan = new THREE.Color(0x00f0ff), magenta = new THREE.Color(0xff1fd1);
-        const pos = [], col = [];
+        const pos = [], col = [], wpos = [], wcol = [];
         const cx4 = [0, 0, 0, 0], cz4 = [0, 0, 0, 0];
         for (let i = reserved; i < slotsByDist.length; i++) {
           const s = slotsByDist[i];
@@ -956,6 +962,19 @@
             seg(cx4[k], s.h, cz4[k], cx4[n], s.h, cz4[n]);             // roof
             seg(cx4[k], 0, cz4[k], cx4[k], s.h, cz4[k]);               // corner
           }
+          if (s.h >= 24) {                                             // lit floors
+            const floors = Math.floor(s.h / 6);
+            for (let f = 1; f <= floors; f++) {
+              const y = f * 6 - 1;
+              for (let k = 0; k < 4; k++) {
+                if (hashf(i * 31 + f * 7 + k) > 0.45) continue;
+                const n = (k + 1) % 4;
+                const wc = hashf(i * 13 + f * 5 + k) < 0.5 ? WARM : PINK;
+                wpos.push(cx4[k], y, cz4[k], cx4[n], y, cz4[n]);
+                wcol.push(wc.r, wc.g, wc.b, wc.r, wc.g, wc.b);
+              }
+            }
+          }
         }
         if (outlineMesh) { buildingGroup.remove(outlineMesh); outlineMesh.geometry.dispose(); }
         const geo = new THREE.BufferGeometry();
@@ -963,6 +982,12 @@
         geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
         outlineMesh = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.9 }));
         buildingGroup.add(outlineMesh);
+        if (windowMesh) { buildingGroup.remove(windowMesh); windowMesh.geometry.dispose(); }
+        const wgeo = new THREE.BufferGeometry();
+        wgeo.setAttribute("position", new THREE.Float32BufferAttribute(wpos, 3));
+        wgeo.setAttribute("color", new THREE.Float32BufferAttribute(wcol, 3));
+        windowMesh = new THREE.LineSegments(wgeo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.85 }));
+        buildingGroup.add(windowMesh);
       }
 
       function refreshReserved() {
@@ -972,7 +997,8 @@
         const home = slotsByDist[0];
         if (home) {
           const geo = new THREE.BoxGeometry(home.w, homeHeight, home.d);
-          homeMesh = new THREE.Mesh(geo, riderMat);
+          homeMesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x06202a, roughness: 0.5, metalness: 0.2 }));
+          homeMesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: tok.starA })));
           homeMesh.position.set(home.cx, homeHeight / 2, home.cz);
           homeMesh.rotation.y = -home.ang;
           city.add(homeMesh);
