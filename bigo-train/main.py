@@ -1733,14 +1733,9 @@ async def get_city_map_data(app: str = "bigo"):
     now = int(time.time())
     buildings = []
 
-    for idx, uid in enumerate(top_ids, start=1):
-        raw = await r.get(f"user:{platform}:{uid}")
-        if not raw:
-            continue
-        u = json.loads(raw)
-        is_vip = int(u.get("vip_until", 0)) > now
-        buildings.append({
-            "rank": idx,
+    def building(uid, u, rank, is_vip):
+        return {
+            "rank": rank,
             "id": uid,
             "nickname": u.get("nickname", uid),
             "avatar": u.get("avatar", ""),
@@ -1750,7 +1745,23 @@ async def get_city_map_data(app: str = "bigo"):
             "ripples": int(u.get("ripple_count", 0)),
             "profile_url": p_meta["url_tpl"].format(id=uid),
             "card_url": f"/u/{platform}/{uid}",
-        })
+        }
+
+    # The founder is pinned first at rank "00", as on the train, and is not listed again in the queue.
+    pinned_id = MAIN_BIGO_ID if platform == "bigo" else ""
+    if pinned_id:
+        f_raw = await r.get(f"user:bigo:{pinned_id}")
+        if f_raw:
+            buildings.append(building(pinned_id, json.loads(f_raw), "00", True))
+
+    for idx, uid in enumerate(top_ids, start=1):
+        if uid == pinned_id:
+            continue
+        raw = await r.get(f"user:{platform}:{uid}")
+        if not raw:
+            continue
+        u = json.loads(raw)
+        buildings.append(building(uid, u, idx, int(u.get("vip_until", 0)) > now))
 
     return {
         "platform": platform,

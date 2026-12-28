@@ -104,3 +104,90 @@ def test_city_page_still_renders_when_the_feed_fails(city, monkeypatch):
     response = city.get("/city")
     assert response.status_code == 200
     assert 'id="riderEmpty"' in response.text
+
+
+FOUNDER = {
+    "nickname": "Star Account",
+    "avatar": "",
+    "is_live": False,
+    "points": 5,
+    "vip_until": 0,
+    "ripple_count": 0,
+}
+
+
+async def seed_founder(fake, in_queue=False):
+    await fake.set("user:bigo:founder1", json.dumps(FOUNDER))
+    if in_queue:
+        await fake.zadd("train:queue:bigo", {"founder1": 50})
+
+
+def first_row(html):
+    """The first row of the riders list."""
+    listed = rider_list(html)
+    return listed[: listed.index("</li>")]
+
+
+def test_city_feed_pins_the_founder_first(city, fake_redis, monkeypatch):
+    import main
+
+    monkeypatch.setattr(main, "MAIN_BIGO_ID", "founder1")
+    asyncio.run(seed_queue(fake_redis))
+    asyncio.run(seed_founder(fake_redis))
+    buildings = city.get("/api/city/data?app=bigo").json()["buildings"]
+    assert [b["id"] for b in buildings] == ["founder1", "rider1", "evil1"]
+    assert buildings[0]["rank"] == "00"
+    assert buildings[0]["is_vip"] is True
+    assert [b["rank"] for b in buildings[1:]] == [1, 2]
+
+
+def test_city_page_lists_the_founder_first(city, fake_redis, monkeypatch):
+    import main
+
+    monkeypatch.setattr(main, "MAIN_BIGO_ID", "founder1")
+    asyncio.run(seed_queue(fake_redis))
+    asyncio.run(seed_founder(fake_redis))
+    assert 'href="/u/bigo/founder1"' in first_row(city.get("/city").text)
+
+
+def test_city_page_shows_the_founder_once_and_keeps_the_queue_ranks(
+    city, fake_redis, monkeypatch
+):
+    import main
+
+    monkeypatch.setattr(main, "MAIN_BIGO_ID", "founder1")
+    asyncio.run(seed_queue(fake_redis))
+    asyncio.run(seed_founder(fake_redis, in_queue=True))
+    html = city.get("/city").text
+    assert rider_list(html).count('href="/u/bigo/founder1"') == 1
+    assert "#00" in first_row(html)  # the train's pinned rank, in the same column as the others
+    assert "#2" in rider_list(html)
+
+
+def test_city_page_puts_the_founder_first_in_the_scene_data(
+    city, fake_redis, monkeypatch
+):
+    import main
+
+    monkeypatch.setattr(main, "MAIN_BIGO_ID", "founder1")
+    asyncio.run(seed_queue(fake_redis))
+    asyncio.run(seed_founder(fake_redis))
+    match = re.search(
+        r'<script type="application/json" id="cityData">(.*?)</script>',
+        city.get("/city").text,
+        re.S,
+    )
+    buildings = json.loads(match.group(1))["buildings"]
+    assert buildings[0]["id"] == "founder1"
+    assert buildings[0]["rank"] == "00"
+
+
+def test_city_feed_skips_the_founder_when_their_record_is_missing(
+    city, fake_redis, monkeypatch
+):
+    import main
+
+    monkeypatch.setattr(main, "MAIN_BIGO_ID", "founder1")
+    asyncio.run(seed_queue(fake_redis))
+    buildings = city.get("/api/city/data?app=bigo").json()["buildings"]
+    assert [b["id"] for b in buildings] == ["rider1", "evil1"]
