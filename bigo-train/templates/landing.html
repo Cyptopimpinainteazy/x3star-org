@@ -796,7 +796,42 @@
       const BLOCK = 110, HALF = 6;   // the 16th Street Mall strip spans the same extent
       const hash = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
       // Cyberpunk: near-black towers with neon caps on the tallest and every fourth building.
-      const cityMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4, metalness: 0.1 });
+      // Procedural textures: a facade with window grids and grit, and speckled asphalt.
+      function makeFacadeTex() {
+        const c = document.createElement("canvas"); c.width = c.height = 256;
+        const g = c.getContext("2d");
+        g.fillStyle = "#7a7a7a"; g.fillRect(0, 0, 256, 256);
+        for (let i = 0; i < 3000; i++) {
+          const v = Math.floor(95 + Math.random() * 70);
+          g.fillStyle = `rgb(${v},${v},${v})`;
+          g.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
+        }
+        const cols = 8, rows = 16, cw = 256 / cols, rh = 256 / rows;
+        for (let r = 0; r < rows; r++) for (let k = 0; k < cols; k++) {
+          g.fillStyle = Math.random() < 0.3 ? "#f1e4c6" : "#2a2d34";
+          g.fillRect(k * cw + cw * 0.2, r * rh + rh * 0.22, cw * 0.6, rh * 0.56);
+        }
+        g.fillStyle = "#5c5c5c";
+        g.fillRect(0, 0, 256, 3); g.fillRect(0, 253, 256, 3);
+        const t = new THREE.CanvasTexture(c);
+        t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+        return t;
+      }
+      function makeAsphaltTex() {
+        const c = document.createElement("canvas"); c.width = c.height = 256;
+        const g = c.getContext("2d");
+        g.fillStyle = "#4a4a50"; g.fillRect(0, 0, 256, 256);
+        for (let i = 0; i < 9000; i++) {
+          const v = Math.floor(55 + Math.random() * 60);
+          g.fillStyle = `rgb(${v},${v},${v + 4})`;
+          g.fillRect(Math.random() * 256, Math.random() * 256, 1 + Math.random() * 2, 1 + Math.random() * 2);
+        }
+        const t = new THREE.CanvasTexture(c);
+        t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
+        t.repeat.set(60, 60); t.anisotropy = 4;
+        return t;
+      }
+      const cityMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: makeFacadeTex(), roughness: 0.55, metalness: 0.1 });
       const capMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
       const capGeo = new THREE.BoxGeometry(1, 1, 1);
       const NEON_CYAN = new THREE.Color(0xf2ece0), NEON_MAGENTA = new THREE.Color(0xc9c2b4);
@@ -808,7 +843,7 @@
 
       const ground = new THREE.Mesh(
         new THREE.PlaneGeometry(4000, 4000),
-        new THREE.MeshStandardMaterial({ color: tok.void, roughness: 1 })
+        new THREE.MeshStandardMaterial({ color: 0xffffff, map: makeAsphaltTex(), roughness: 1 })
       );
       ground.rotation.x = -Math.PI / 2;
       city.add(ground);
