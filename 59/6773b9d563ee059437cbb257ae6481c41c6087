@@ -1,0 +1,31 @@
+bigo-train/tests/test_city_page.py
+  s_f445410f2ff422::t_4c2b6ef64587c6 153-155
+  s_f445410f2ff422::t_d8d31ade7d87b4 107-152,156-162,164-166,170-184,188-193
+  s_f445410f2ff422::t_beb32ef6f500f2 163
+  s_f445410f2ff422::t_58f2b5b3cd84c7 167-169
+  s_f445410f2ff422::t_9136f42b7050e3 185-187
+bigo-train/main.py
+  s_f445410f2ff422::t_9b6db6573f5f0f 1736-1738,1748-1764
+bigo-train/templates/landing.html
+  s_f445410f2ff422::t_ab428daa5af5a5 443-447,449
+  s_f445410f2ff422::t_a078c18f7ddd4b 628
+  s_f445410f2ff422::t_c78ea9ffa5bb5a 148
+  s_f445410f2ff422::t_4b63a28f7c833c 270
+  s_f445410f2ff422::t_b56f2b216f358a 831,833,835-837
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "596773b9d563ee059437cbb257ae6481c41c6087",
+  "prompts": {},
+  "sessions": {
+    "s_f445410f2ff422": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4f0fa6ac-b37c-4bec-9162-9c24802a0647",
+        "model": "claude-haiku-5-5"
+      },
+      "human_author": "crypto pimpim <cryptopimpinainteazy@gmail.com>"
+    }
+  }
+}
