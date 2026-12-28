@@ -1,0 +1,56 @@
+bigo-train/templates/admin.html
+  s_f445410f2ff422::t_a4915b086b757a 6,13-19,26,49-68,85-170,214,217,223-228,230-272
+  s_f445410f2ff422::t_b4eb84d0e9992d 69-84
+bigo-train/static/x3-terminal.css
+  s_176c01ee3b4755::t_d5f690ab3843f1 60-71
+bigo-train/static/community.css
+  s_176c01ee3b4755::t_d5f690ab3843f1 11-22
+bigo-train/tests/test_route_closures.py
+  s_f445410f2ff422::t_a4915b086b757a 126-135,138-139
+  s_f445410f2ff422::t_e82e88971235f1 136-137
+bigo-train/.env.example
+  s_f445410f2ff422::t_b4eb84d0e9992d 53-66
+bigo-train/tests/test_nav.py
+  s_176c01ee3b4755::t_d5f690ab3843f1 30-69
+bigo-train/README.md
+  s_f445410f2ff422::t_e82e88971235f1 166-172
+  s_f445410f2ff422::t_ec0f2d1e5242f7 158-160
+bigo-train/main.py
+  s_f445410f2ff422::t_b4eb84d0e9992d 44,1705
+bigo-train/social/community_routes.py
+  s_f445410f2ff422::t_106c35f2bb68e8 16,86-92,200,219,227-228
+bigo-train/social/site_social.py
+  s_f445410f2ff422::t_6cc78db2e7b805 1-81
+bigo-train/templates/community_base.html
+  s_f445410f2ff422::t_9f63c8b8ba8f2d 39
+bigo-train/templates/site_nav.html
+  s_f445410f2ff422::t_77178b523af9d7 1,9-28
+bigo-train/templates/social.html
+  s_f445410f2ff422::t_616234b0775873 1-36
+bigo-train/tests/test_social_pages.py
+  s_f445410f2ff422::t_91981bef98b6b2 1-106
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c0b68b8ec422cf59b4b8ecf538cebf39215d5161",
+  "prompts": {},
+  "sessions": {
+    "s_176c01ee3b4755": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "8aad10ed-fdb9-4553-bf8d-b999533fa4b3",
+        "model": "openrouter/~z-ai/glm-latest:free"
+      },
+      "human_author": "crypto pimpim <cryptopimpinainteazy@gmail.com>"
+    },
+    "s_f445410f2ff422": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4f0fa6ac-b37c-4bec-9162-9c24802a0647",
+        "model": "claude-haiku-5-5"
+      },
+      "human_author": "crypto pimpim <cryptopimpinainteazy@gmail.com>"
+    }
+  }
+}
