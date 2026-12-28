@@ -360,13 +360,13 @@
         <p id="riderEmpty" class="orbit-empty{% if city.buildings %} hidden{% endif %}">No riders in orbit yet. <a href="/train">Visit the Bigo train</a> to ride.</p>
       </section>
 
-      <section id="homePanel" class="orbit" aria-labelledby="homeHeading">
-        <h2 id="homeHeading" class="eyebrow">// Your home</h2>
-        <p class="orbit-empty"><span id="homeTier">Studio apartment</span> · <span id="homeNext"></span></p>
+      <details id="homePanel" class="orbit">
+        <summary id="homeHeading" class="eyebrow">// Your home · <span id="homeTier">Studio apartment</span></summary>
+        <p class="orbit-empty"><span id="homeNext"></span></p>
         <ul id="homeProgress" class="orbit-list"></ul>
-        <h2 class="eyebrow">// Prizes</h2>
+        <p class="eyebrow">// Prizes</p>
         <ul id="homePrizes" class="orbit-list"></ul>
-      </section>
+      </details>
 
       <div id="placeCard" class="place-card hidden">
         <div class="card-header">
