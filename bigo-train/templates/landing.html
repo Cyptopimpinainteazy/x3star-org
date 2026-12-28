@@ -308,6 +308,7 @@
       white-space: nowrap;
     }
     .rider-tip.show { display: block; }
+    .place-card { margin-bottom: 96px; }
     .kind-badge.kind-rider {
       background: var(--surface);
       color: var(--ink);
@@ -330,10 +331,10 @@
     </div>
 
     <section class="hero-scrim">
-      <p class="eyebrow">// drag to look · arrows to fly · click a light or a tower</p>
+      <p class="eyebrow">// drag to orbit · pick a city in the map key to fly there</p>
       <h1 class="display">Three stars. One orbit<span class="cursor">_</span></h1>
       <p class="body-lg" style="color: var(--muted); margin-top: var(--space-4);">
-        Explore the creator network as a city of light. Discover creators, publish your profile, or visit the Bigo train.
+        Explore the creator network as a world of light. Discover creators, publish your profile, or visit the Bigo train.
       </p>
 
       <div id="defaultActions" class="actions">
@@ -374,26 +375,14 @@
       </div>
     </section>
 
-    <div class="filter-bar" role="group" aria-label="Filter map markers by kind">
-      <button class="chip" data-kind="Chain" aria-pressed="true">
-        <span class="dot" style="background: var(--star-a);"></span>
-        <span>C · Chain</span>
-      </button>
-      <button class="chip" data-kind="AI + Learn" aria-pressed="true">
-        <span class="dot" style="background: var(--star-b);"></span>
-        <span>A · AI + Learn</span>
-      </button>
-      <button class="chip" data-kind="Play" aria-pressed="true">
-        <span class="dot" style="background: var(--star-c);"></span>
-        <span>P · Play</span>
-      </button>
-    </div>
+    <nav class="filter-bar" role="group" aria-label="World map key: pick a city to fly there"></nav>
   </div>
 
   <script type="importmap">
     {
       "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
       }
     }
   </script>
@@ -401,29 +390,36 @@
   <script type="application/json" id="cityData">{{ city | tojson }}</script>
 
   <script type="module">
-    // The 3D scene is optional: if three.js cannot load, the list and the copy still work.
+    // The world is optional: if three.js cannot load, the list, the copy and the map key still work.
     const THREE = await import("three").catch(() => null);
+    const OrbitControls = THREE
+      ? await import("three/addons/controls/OrbitControls.js").then(m => m.OrbitControls).catch(() => null)
+      : null;
 
-    const places = [
-      { kind: "Chain", name: "Discover creators", url: "/creators", text: "Find creators by platform and topic. Explore their public channels." },
-      { kind: "Chain", name: "Your creator profile", url: "/account/profile", text: "Publish a bio and your platform links on one page you can share anywhere." },
-      { kind: "AI + Learn", name: "Explore platforms", url: "/platforms", text: "Discover creators across video, streaming and community platforms." },
-      { kind: "AI + Learn", name: "Creator opportunities", url: "/scouts", text: "Explore the existing host and agency listings. Availability depends on configured partners." },
-      { kind: "Play", name: "Bigo creator train", url: "/train", text: "A separate promotion queue for accounts with verified Bigo ownership. Train points are not proof of an external follow." },
-      { kind: "Play", name: "Tournament room", url: "/tournament", text: "Visit the existing Bigo community leaderboard and room." }
+    // Six cities on one planet. Each is one of the site's destinations; the first is the landing city.
+    const cities = [
+      { kind: "Chain", name: "Discover creators", url: "/creators", lat: 38, lon: -100, text: "Find creators by platform and topic. Explore their public channels." },
+      { kind: "Chain", name: "Your creator profile", url: "/account/profile", lat: 52, lon: 8, text: "Publish a bio and your platform links on one page you can share anywhere." },
+      { kind: "AI + Learn", name: "Explore platforms", url: "/platforms", lat: 33, lon: 128, text: "Discover creators across video, streaming and community platforms." },
+      { kind: "AI + Learn", name: "Creator opportunities", url: "/scouts", lat: -24, lon: -48, text: "Explore the existing host and agency listings. Availability depends on configured partners." },
+      { kind: "Play", name: "Bigo creator train", url: "/train", lat: 2, lon: 104, text: "A separate promotion queue for accounts with verified Bigo ownership. Train points are not proof of an external follow." },
+      { kind: "Play", name: "Tournament room", url: "/tournament", lat: -34, lon: 151, text: "Visit the existing Bigo community leaderboard and room." }
     ];
+    const HOME = 0;
+    const WORLD_R = 100;
 
     // Read every scene colour from the design tokens; never hard-code one.
     const styles = getComputedStyle(document.documentElement);
+    const tokenColor = (name, fallback) => styles.getPropertyValue(name).trim() || fallback;
     const tok = {
-      void: styles.getPropertyValue("--void").trim() || "#05050d",
-      surface: styles.getPropertyValue("--surface").trim() || "#0e0e1c",
-      lineStrong: styles.getPropertyValue("--line-strong").trim() || "#5f5fa8",
-      ink: styles.getPropertyValue("--ink").trim() || "#eef0ff",
-      muted: styles.getPropertyValue("--muted").trim() || "#a3a6cc",
-      starA: styles.getPropertyValue("--star-a").trim() || "#7fe0ff",
-      starB: styles.getPropertyValue("--star-b").trim() || "#8f6bff",
-      starC: styles.getPropertyValue("--star-c").trim() || "#ff4fd8"
+      void: tokenColor("--void", "#05050d"),
+      surface: tokenColor("--surface", "#0e0e1c"),
+      lineStrong: tokenColor("--line-strong", "#5f5fa8"),
+      ink: tokenColor("--ink", "#eef0ff"),
+      muted: tokenColor("--muted", "#a3a6cc"),
+      starA: tokenColor("--star-a", "#7fe0ff"),
+      starB: tokenColor("--star-b", "#8f6bff"),
+      starC: tokenColor("--star-c", "#ff4fd8")
     };
     const kindConfig = {
       "Chain":      { color: tok.starA, letter: "C" },
@@ -438,17 +434,22 @@
     const cityData = JSON.parse(document.getElementById("cityData").textContent);
     const riderList = document.getElementById("riderList");
     const riderEmpty = document.getElementById("riderEmpty");
-    let sceneHooks = null;  // Set once the 3D scene exists.
+    const mapKey = document.querySelector(".filter-bar");
+    const placeCard = document.getElementById("placeCard");
+    const defaultActions = document.getElementById("defaultActions");
+    const cardKind = document.getElementById("cardKind");
+    const cardTitle = document.getElementById("cardTitle");
+    const cardText = document.getElementById("cardText");
+    const cardGoBtn = document.getElementById("cardGoBtn");
+    const tourBtn = document.getElementById("tourBtn");
+
+    let world = null;        // Set once the 3D world exists.
+    let activeCity = -1;
+    let tourTimer = 0;
 
     // The founder is pinned at rank "00", as on the train.
     function rankLabel(r) {
       return r.rank === "00" ? "Founder" : `#${r.rank}`;
-    }
-
-    function tipText(r) {
-      return [r.nickname, rankLabel(r), `${r.points} pts`, r.is_live ? "Live" : "", r.is_vip ? "VIP" : ""]
-        .filter(Boolean)
-        .join(" · ");
     }
 
     function textEl(tag, className, text) {
@@ -464,7 +465,7 @@
       a.href = r.card_url;
       a.dataset.id = r.id;
       a.append(
-        textEl("span", "orbit-rank", `#${r.rank}`),
+        textEl("span", "orbit-rank", rankLabel(r)),
         textEl("span", "orbit-name", r.nickname),
         textEl("span", "orbit-meta", `${r.points} pts`)
       );
@@ -477,14 +478,8 @@
     function setRiders(list) {
       riderList.replaceChildren(...list.slice(0, 8).map(riderRow));
       riderEmpty.classList.toggle("hidden", list.length > 0);
-      if (sceneHooks) sceneHooks.applyRiders(list);
+      if (world) world.applyRiders(list);
     }
-
-    // A rider picked in the list opens in the scene. Without the scene, the link opens the card.
-    riderList.addEventListener("click", e => {
-      const link = e.target.closest("a[data-id]");
-      if (link && sceneHooks && sceneHooks.selectRider(link.dataset.id)) e.preventDefault();
-    });
 
     // Refresh the riders every minute. If the feed fails, the list on screen stays.
     async function refreshCity() {
@@ -498,394 +493,367 @@
     }
     setInterval(refreshCity, 60000);
 
-    let renderer;
-    try {
-      renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-    } catch (e) {
-      renderer = null;  // Fallback stays on the plain void hero with the same copy.
+    // Map key along the bottom: one button per city.
+    cities.forEach((c, i) => {
+      const cfg = kindConfig[c.kind];
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip";
+      b.dataset.city = String(i);
+      b.setAttribute("aria-pressed", "false");
+      const dot = textEl("span", "dot", "");
+      dot.style.background = cfg.color;
+      b.append(dot, textEl("span", "", `${i + 1} · ${c.name}`));
+      b.addEventListener("click", () => { stopTour(); goToCity(i); });
+      mapKey.appendChild(b);
+    });
+
+    function markKey(i) {
+      mapKey.querySelectorAll(".chip").forEach(b => {
+        b.setAttribute("aria-pressed", String(Number(b.dataset.city) === i));
+      });
     }
 
-    if (renderer) {
+    // Place card: the city's name, kind and link.
+    function showCard(i) {
+      activeCity = i;
+      const c = cities[i];
+      const cfg = kindConfig[c.kind];
+      cardKind.textContent = `${cfg.letter} · ${c.kind.toUpperCase()}`;
+      cardKind.style.color = cfg.color;
+      cardTitle.textContent = c.name;
+      cardText.textContent = c.text;
+      cardGoBtn.href = c.url;
+      cardGoBtn.textContent = c.url === "/train" ? "Enter orbit" : "Open";
+      placeCard.classList.remove("hidden");
+      defaultActions.classList.add("hidden");
+      markKey(i);
+    }
+
+    function hideCard() {
+      placeCard.classList.add("hidden");
+      defaultActions.classList.remove("hidden");
+    }
+
+    // Travel to a city: fly the camera there and show its card.
+    function goToCity(i) {
+      showCard(i);
+      if (world) world.flyTo(i);
+    }
+
+    document.getElementById("backMapBtn").addEventListener("click", hideCard);
+    document.getElementById("prevBtn").addEventListener("click", () => {
+      stopTour();
+      goToCity((Math.max(activeCity, 0) - 1 + cities.length) % cities.length);
+    });
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      stopTour();
+      goToCity((Math.max(activeCity, 0) + 1) % cities.length);
+    });
+
+    // The tour visits each city in turn and stops when someone takes over.
+    function stopTour() {
+      if (!tourTimer) return;
+      clearInterval(tourTimer);
+      tourTimer = 0;
+      tourBtn.textContent = "Start the tour";
+    }
+    tourBtn.addEventListener("click", () => {
+      if (tourTimer) { stopTour(); return; }
+      tourBtn.textContent = "Stop the tour";
+      let next = Math.max(activeCity, 0);
+      const step = () => { next = (next + 1) % cities.length; goToCity(next); };
+      step();
+      tourTimer = setInterval(step, 7000);
+    });
+
+    // Deterministic, seam-free noise on the sphere, so the planet has continents.
+    function hash3(x, y, z) {
+      const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453;
+      return s - Math.floor(s);
+    }
+    function vnoise(x, y, z) {
+      const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z);
+      const xf = x - xi, yf = y - yi, zf = z - zi;
+      const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf), w = zf * zf * (3 - 2 * zf);
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const c = (dx, dy, dz) => hash3(xi + dx, yi + dy, zi + dz);
+      return lerp(
+        lerp(lerp(c(0, 0, 0), c(1, 0, 0), u), lerp(c(0, 1, 0), c(1, 1, 0), u), v),
+        lerp(lerp(c(0, 0, 1), c(1, 0, 1), u), lerp(c(0, 1, 1), c(1, 1, 1), u), v),
+        w
+      );
+    }
+    function fbm(x, y, z) {
+      let s = 0, a = 0.5, f = 1, n = 0;
+      for (let i = 0; i < 5; i++) {
+        s += a * vnoise(x * f, y * f, z * f);
+        n += a;
+        a *= 0.5;
+        f *= 2.03;
+      }
+      return s / n;
+    }
+
+    // Latitude and longitude to a unit direction. The planet's UVs use the same mapping.
+    function surfaceDir(lat, lon) {
+      const phi = (lon + 180) * Math.PI / 180;
+      const th = (90 - lat) * Math.PI / 180;
+      return { x: -Math.cos(phi) * Math.sin(th), y: Math.cos(th), z: Math.sin(phi) * Math.sin(th) };
+    }
+
+    function makePlanetTexture(THREE) {
+      const W = 1024, H = 512;
+      const cv = document.createElement("canvas");
+      cv.width = W;
+      cv.height = H;
+      const ctx = cv.getContext("2d");
+      const img = ctx.createImageData(W, H);
+      const oceanLow = new THREE.Color(tok.void);
+      const oceanHigh = new THREE.Color(tok.starB);
+      const landLow = new THREE.Color(tok.surface);
+      const landHigh = new THREE.Color(tok.starA);
+      const tmp = new THREE.Color();
+      for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+          const d = surfaceDir(90 - (y / H) * 180, (x / W) * 360 - 180);
+          const h = fbm(d.x * 2.2, d.y * 2.2, d.z * 2.2);
+          if (h > 0.54) {
+            tmp.copy(landLow).lerp(landHigh, Math.min(1, (h - 0.54) * 4));
+          } else {
+            tmp.copy(oceanLow).lerp(oceanHigh, Math.max(0, (h - 0.2) / 0.34) * 0.6);
+          }
+          const hex = tmp.getHex();
+          const i = (y * W + x) * 4;
+          img.data[i] = (hex >> 16) & 255;
+          img.data[i + 1] = (hex >> 8) & 255;
+          img.data[i + 2] = hex & 255;
+          img.data[i + 3] = 255;
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+      const tex = new THREE.CanvasTexture(cv);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function randomDir() {
+      const u = Math.random() * 2 - 1, t = Math.random() * Math.PI * 2, s = Math.sqrt(1 - u * u);
+      return new THREE.Vector3(s * Math.cos(t), u, s * Math.sin(t));
+    }
+
+    function initWorld() {
+      let renderer;
+      try {
+        renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+      } catch (e) {
+        return null;  // No WebGL: the map key and cards still work.
+      }
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       const scene = new THREE.Scene();
       scene.background = new THREE.Color(tok.void);
-      scene.fog = new THREE.FogExp2(new THREE.Color(tok.void), 0.0085);
-      const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 500);
+      const camera = new THREE.PerspectiveCamera(45, 1, 0.5, 3000);
 
-      // Opening move: close on the logo, then pull back to the city.
-      const startCam = new THREE.Vector3(6, 26, 20);
-      const cityCam = new THREE.Vector3(18, 42, 68);
-      camera.position.copy(reducedMotion ? cityCam : startCam);
-      const targetPos = camera.position.clone();
-      const lookAtCurrent = new THREE.Vector3(6, 22, 0);
-      const lookAtTarget = new THREE.Vector3(6, 8, 0);
-      let introActive = !reducedMotion;
-      let introTimer = 0;
+      scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+      const sun = new THREE.DirectionalLight(0xffffff, 1.6);
+      sun.position.set(300, 180, 200);
+      scene.add(sun);
 
-      // Ground + river
-      const ground = new THREE.Mesh(
-        new THREE.PlaneGeometry(260, 260),
-        new THREE.MeshStandardMaterial({ color: tok.void, roughness: 0.9 })
-      );
-      ground.rotation.x = -Math.PI / 2;
-      scene.add(ground);
+      // Stars around the planet
+      const starCount = 1400;
+      const starPos = new Float32Array(starCount * 3);
+      for (let i = 0; i < starCount; i++) {
+        const v = randomDir().multiplyScalar(900 + Math.random() * 700);
+        starPos.set([v.x, v.y, v.z], i * 3);
+      }
+      const starGeo = new THREE.BufferGeometry();
+      starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
+      scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: tok.starA, size: 1.6, sizeAttenuation: false })));
 
-      const river = new THREE.Mesh(
-        new THREE.PlaneGeometry(14, 260),
-        new THREE.MeshBasicMaterial({ color: tok.starB, transparent: true, opacity: 0.18 })
-      );
-      river.rotation.x = -Math.PI / 2;
-      river.position.set(-12, 0.05, 0);
-      scene.add(river);
-
-      // Ringed planet and dark moon on the horizon
+      // The planet and its atmosphere
       const planet = new THREE.Mesh(
-        new THREE.SphereGeometry(14, 24, 24),
-        new THREE.MeshBasicMaterial({ color: tok.surface })
+        new THREE.SphereGeometry(WORLD_R, 96, 64),
+        new THREE.MeshStandardMaterial({ map: makePlanetTexture(THREE), roughness: 0.95, metalness: 0 })
       );
-      planet.position.set(75, 48, -140);
       scene.add(planet);
-      const pRing = new THREE.Mesh(
-        new THREE.RingGeometry(18, 25, 48),
-        new THREE.MeshBasicMaterial({ color: tok.lineStrong, side: THREE.DoubleSide, transparent: true, opacity: 0.45 })
+      const halo = new THREE.Mesh(
+        new THREE.SphereGeometry(WORLD_R * 1.07, 64, 48),
+        new THREE.MeshBasicMaterial({ color: tok.starA, transparent: true, opacity: 0.14, side: THREE.BackSide, blending: THREE.AdditiveBlending, depthWrite: false })
       );
-      pRing.position.copy(planet.position);
-      pRing.rotation.set(1.2, 0.3, 0.2);
-      scene.add(pRing);
+      scene.add(halo);
 
-      // Street grid
-      const grid = new THREE.GridHelper(200, 25, new THREE.Color(tok.muted), new THREE.Color(tok.muted));
-      grid.material.transparent = true;
-      grid.material.opacity = 0.2;
-      grid.position.y = 0.08;
-      scene.add(grid);
+      // Cities: a ring, a cluster of towers, a light beam and a hit target
+      const cityGroups = [];
+      const hitTargets = [];
+      const labelLayer = document.getElementById("markerLabels");
+      cities.forEach((c, i) => {
+        const dir = surfaceDir(c.lat, c.lon);
+        const n = new THREE.Vector3(dir.x, dir.y, dir.z).normalize();
+        const cfg = kindConfig[c.kind];
+        const group = new THREE.Group();
+        group.position.copy(n).multiplyScalar(WORLD_R);
+        group.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), n);
+        scene.add(group);
 
-      // Procedural city buildings + place markers
-      const buildingMat = new THREE.MeshStandardMaterial({ color: tok.surface, roughness: 0.6, metalness: 0.4 });
-      const edgeMat = new THREE.LineBasicMaterial({ color: tok.lineStrong });
-      const markerEntries = [];
-      const genericSlots = [];
-      const labelsRoot = document.getElementById("markerLabels");
-      let placeIdx = 0;
-
-      for (let gx = -5; gx <= 6; gx++) {
-        for (let gz = -5; gz <= 5; gz++) {
-          const wx = gx * 12;
-          const wz = gz * 12;
-          if (Math.abs(wx + 12) < 9) continue;  // Keep the river clear.
-          const distCenter = Math.hypot(wx - 8, wz);
-          const h = Math.max(3, 18 - distCenter * 0.22 + ((Math.abs(gx * 7 + gz * 13) % 5) * 1.4));
-          const isMarkerSlot = (gx + gz) % 2 === 0 && placeIdx < places.length && distCenter < 58;
-
-          if (isMarkerSlot) {
-            const p = places[placeIdx];
-            const cfg = kindConfig[p.kind];
-            const solidMat = new THREE.MeshBasicMaterial({ color: cfg.color });
-            const box = new THREE.Mesh(new THREE.BoxGeometry(6, h, 6), solidMat);
-            box.userData.placeIndex = placeIdx;
-            box.position.set(wx, h / 2, wz);
-            scene.add(box);
-
-            const beam = new THREE.Mesh(
-              new THREE.CylinderGeometry(0.35, 0.9, 44, 12, 1, true),
-              new THREE.MeshBasicMaterial({ color: cfg.color, transparent: true, opacity: 0.28, side: THREE.DoubleSide })
-            );
-            beam.position.set(wx, h + 22, wz);
-            scene.add(beam);
-
-            const btn = document.createElement("button");
-            btn.className = "marker-btn";
-            btn.innerHTML = `<span class="hex" style="background:${cfg.color}">${cfg.letter}</span><span>${p.name}</span>`;
-            const capturedIdx = placeIdx;
-            btn.addEventListener("click", () => selectPlace(capturedIdx));
-            labelsRoot.appendChild(btn);
-
-            markerEntries.push({
-              place: p,
-              index: capturedIdx,
-              pos: new THREE.Vector3(wx, h + 6, wz),
-              camPos: new THREE.Vector3(wx + 14, h + 16, wz + 22),
-              box, beam, btn
-            });
-            placeIdx++;
-          } else {
-            const boxGeo = new THREE.BoxGeometry(6, h, 6);
-            const box = new THREE.Mesh(boxGeo, buildingMat);
-            box.position.set(wx, h / 2, wz);
-            const edges = new THREE.LineSegments(new THREE.EdgesGeometry(boxGeo), edgeMat);
-            box.add(edges);
-            scene.add(box);
-            genericSlots.push({ wx, wz, dist: distCenter, box });
-          }
-        }
-      }
-
-      // Live riders as towers. Each takes the nearest generic building slot, so rank 1 stands by the logo.
-      const riderGroup = new THREE.Group();
-      scene.add(riderGroup);
-      const riderMat = new THREE.MeshStandardMaterial({ color: tok.surface, roughness: 0.45, metalness: 0.5 });
-      const riderEdgeMat = new THREE.LineBasicMaterial({ color: tok.ink, transparent: true, opacity: 0.55 });
-      const liveMat = new THREE.MeshBasicMaterial({ color: tok.starA, transparent: true, opacity: 0.7 });
-      genericSlots.sort((a, b) => a.dist - b.dist);
-      let riderEntries = [];
-
-      function applyRiders(list) {
-        riderGroup.traverse(o => { if (o.geometry) o.geometry.dispose(); });
-        riderGroup.clear();
-        genericSlots.forEach(s => { s.box.visible = true; });
-        riderEntries = [];
-        const shown = list.slice(0, genericSlots.length);
-        const maxPoints = Math.max(1, ...shown.map(r => r.points));
-        shown.forEach((rider, i) => {
-          const slot = genericSlots[i];
-          slot.box.visible = false;
-          const h = 6 + 16 * Math.sqrt(rider.points / maxPoints) + (rider.is_vip ? 4 : 0);
-          const body = new THREE.Mesh(new THREE.BoxGeometry(6, h, 6), riderMat);
-          body.position.set(slot.wx, h / 2, slot.wz);
-          body.userData.rider = rider;
-          body.add(new THREE.LineSegments(new THREE.EdgesGeometry(body.geometry), riderEdgeMat));
-          riderGroup.add(body);
-          if (rider.is_live) {
-            const cap = new THREE.Mesh(new THREE.BoxGeometry(6.6, 0.8, 6.6), liveMat);
-            cap.position.set(slot.wx, h + 0.4, slot.wz);
-            riderGroup.add(cap);
-          }
-          riderEntries.push({
-            rider,
-            body,
-            pos: new THREE.Vector3(slot.wx, h + 6, slot.wz),
-            camPos: new THREE.Vector3(slot.wx + 14, h + 16, slot.wz + 22)
-          });
-        });
-      }
-
-      // 3D chrome X3·STAR logo and its three orbiting stars
-      const logoGroup = new THREE.Group();
-      logoGroup.position.set(8, 25, 0);
-      scene.add(logoGroup);
-      const chromeMat = new THREE.MeshStandardMaterial({ color: tok.ink, metalness: 0.9, roughness: 0.15 });
-      const slab1 = new THREE.Mesh(new THREE.BoxGeometry(1.4, 11, 1.4), chromeMat);
-      slab1.rotation.z = Math.PI / 4;
-      const slab2 = new THREE.Mesh(new THREE.BoxGeometry(1.4, 11, 1.4), chromeMat);
-      slab2.rotation.z = -Math.PI / 4;
-      const coreSphere = new THREE.Mesh(new THREE.SphereGeometry(1.5, 20, 20), chromeMat);
-      logoGroup.add(slab1, slab2, coreSphere);
-
-      const starLights = [
-        { color: tok.starA, radius: 9,  tiltX: 0.5,  tiltZ: 0.2,  speed: 0.9 },
-        { color: tok.starB, radius: 11, tiltX: -0.4, tiltZ: 0.6,  speed: 0.7 },
-        { color: tok.starC, radius: 13, tiltX: 0.2,  tiltZ: -0.5, speed: 0.55 }
-      ].map(cfg => {
         const ring = new THREE.Mesh(
-          new THREE.TorusGeometry(cfg.radius, 0.08, 8, 64),
-          new THREE.MeshBasicMaterial({ color: cfg.color, transparent: true, opacity: 0.5 })
+          new THREE.RingGeometry(2.2, 2.6, 56),
+          new THREE.MeshBasicMaterial({ color: cfg.color, transparent: true, opacity: 0.7, side: THREE.DoubleSide, depthWrite: false })
         );
-        ring.rotation.set(cfg.tiltX, 0, cfg.tiltZ);
-        logoGroup.add(ring);
+        ring.rotation.x = -Math.PI / 2;
+        ring.position.y = 0.05;
+        group.add(ring);
 
-        const starMesh = new THREE.Mesh(
-          new THREE.SphereGeometry(0.55, 16, 16),
-          new THREE.MeshBasicMaterial({ color: cfg.color })
+        const towerMat = new THREE.MeshStandardMaterial({ color: cfg.color, emissive: cfg.color, emissiveIntensity: 0.9, roughness: 0.4 });
+        let seed = (i + 1) * 9301;
+        const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+        for (let k = 0; k < 14; k++) {
+          const a = rnd() * Math.PI * 2, r = rnd() * 2.2;
+          const h = 0.8 + rnd() * 2.6, w = 0.25 + rnd() * 0.3;
+          const tower = new THREE.Mesh(new THREE.BoxGeometry(w, h, w), towerMat);
+          tower.position.set(Math.cos(a) * r, h / 2, Math.sin(a) * r);
+          group.add(tower);
+        }
+
+        const beam = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.08, 0.2, 26, 8, 1, true),
+          new THREE.MeshBasicMaterial({ color: cfg.color, transparent: true, opacity: 0.22, depthWrite: false, blending: THREE.AdditiveBlending })
         );
-        const light = new THREE.PointLight(new THREE.Color(cfg.color), 3.5, 95);
-        starMesh.add(light);
-        ring.add(starMesh);
-        return { ...cfg, starMesh };
+        beam.position.y = 13;
+        group.add(beam);
+
+        const hit = new THREE.Mesh(
+          new THREE.SphereGeometry(4, 12, 8),
+          new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+        );
+        hit.position.y = 1;
+        hit.userData.city = i;
+        group.add(hit);
+        hitTargets.push(hit);
+
+        const label = document.createElement("button");
+        label.type = "button";
+        label.textContent = c.name;
+        label.style.cssText = `position:absolute;transform:translate(-50%,-100%);display:none;padding:2px 8px;font:12px var(--font-mono);color:${tok.ink};background:${tok.void};border:1px solid ${cfg.color};border-radius:var(--radius-sm);white-space:nowrap;cursor:pointer;`;
+        label.addEventListener("click", () => { stopTour(); goToCity(i); });
+        labelLayer.appendChild(label);
+
+        cityGroups.push({ group, normal: n, label });
       });
-      scene.add(new THREE.AmbientLight(new THREE.Color(tok.ink), 0.35));
 
-      // Interaction: drag to look, arrows or WASD to fly, Esc to return
-      let dragging = false, lastX = 0, lastY = 0;
-      const keys = {};
-      function cancelIntro() {
-        if (introActive) {
-          introActive = false;
-          targetPos.copy(cityCam);
-          lookAtTarget.set(6, 6, 0);
+      // The landing city's riders, drawn as towers in orbit above it
+      const riderGroup = new THREE.Group();
+      cityGroups[HOME].group.add(riderGroup);
+      function applyRiders(list) {
+        while (riderGroup.children.length) riderGroup.remove(riderGroup.children[0]);
+        const top = list.slice(0, 8);
+        top.forEach((r, k) => {
+          const a = (k / Math.max(top.length, 1)) * Math.PI * 2;
+          const h = 1.2 + Math.min(r.points || 0, 40) / 25;
+          const color = r.is_vip ? tok.starC : tok.starA;
+          const tower = new THREE.Mesh(
+            new THREE.BoxGeometry(0.35, h, 0.35),
+            new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 1.1, roughness: 0.3 })
+          );
+          tower.position.set(Math.cos(a) * 3, h / 2, Math.sin(a) * 3);
+          riderGroup.add(tower);
+        });
+      }
+
+      // Camera: drag to orbit the planet, or the city you have landed on
+      const controls = OrbitControls ? new OrbitControls(camera, canvas) : null;
+      if (controls) {
+        controls.enablePan = false;
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.08;
+        controls.rotateSpeed = 0.55;
+        controls.minDistance = 12;
+        controls.maxDistance = 460;
+      }
+
+      // Flights: the camera leaves the planet's view, arcs over the surface and lands above the city
+      let flight = null;
+      const farView = new THREE.Vector3(-120, 120, 380);
+      function viewFor(i) {
+        const c = cityGroups[i];
+        return {
+          cam: c.normal.clone().multiplyScalar(WORLD_R + 30),
+          target: c.normal.clone().multiplyScalar(WORLD_R)
+        };
+      }
+      function flyTo(i, instant) {
+        const end = viewFor(i);
+        if (instant || reducedMotion || !controls) {
+          flight = null;
+          camera.position.copy(end.cam);
+          if (controls) {
+            controls.target.copy(end.target);
+            controls.enabled = true;
+          }
+          return;
+        }
+        flight = {
+          fromCam: camera.position.clone(),
+          fromTarget: controls.target.clone(),
+          toCam: end.cam,
+          toTarget: end.target,
+          t: 0,
+          dur: 3.4
+        };
+        controls.enabled = false;
+      }
+      function stepFlight(dt) {
+        if (!flight) return;
+        flight.t = Math.min(1, flight.t + dt / flight.dur);
+        const t = flight.t;
+        const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        const dir = flight.fromCam.clone().normalize().lerp(flight.toCam.clone().normalize(), e).normalize();
+        const dist = THREE.MathUtils.lerp(flight.fromCam.length(), flight.toCam.length(), e) + Math.sin(Math.PI * e) * WORLD_R * 0.9;
+        camera.position.copy(dir.multiplyScalar(dist));
+        if (controls) controls.target.lerpVectors(flight.fromTarget, flight.toTarget, e);
+        if (t >= 1) {
+          flight = null;
+          if (controls) controls.enabled = true;
         }
       }
-      // A press that moves less than 6 px is a click: it picks the tower or light under the pointer.
-      let pressX = 0, pressY = 0, moved = false;
-      canvas.addEventListener("pointerdown", e => {
-        cancelIntro();
-        dragging = true; lastX = e.clientX; lastY = e.clientY;
-        pressX = e.clientX; pressY = e.clientY; moved = false;
-      });
-      window.addEventListener("pointerup", () => { dragging = false; });
-      canvas.addEventListener("pointerup", e => {
-        if (moved) return;
-        const hit = pick(e.clientX, e.clientY);
-        if (!hit) return;
-        if (hit.object.userData.rider) selectRider(hit.object.userData.rider.id);
-        else selectPlace(hit.object.userData.placeIndex);
-      });
-      canvas.addEventListener("pointermove", e => {
-        if (dragging) { hideTip(); return; }
-        const hit = pick(e.clientX, e.clientY);
-        canvas.style.cursor = hit ? "pointer" : "";
-        if (hit && hit.object.userData.rider) showTip(hit.object.userData.rider, e);
-        else hideTip();
-      });
-      canvas.addEventListener("pointerleave", hideTip);
 
-      // Hover and click use one ray. Only towers and place lights can be picked.
-      const riderTip = document.getElementById("riderTip");
-      const pointer = new THREE.Vector2();
+      // Clicks on a city pick it; a drag only rotates the view
       const raycaster = new THREE.Raycaster();
-      function pick(clientX, clientY) {
+      const pointer = new THREE.Vector2();
+      let downAt = null;
+      canvas.addEventListener("pointerdown", e => {
+        downAt = { x: e.clientX, y: e.clientY };
+        stopTour();
+      });
+      canvas.addEventListener("pointerup", e => {
+        if (!downAt) return;
+        const moved = Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y);
+        downAt = null;
+        if (moved > 6) return;
         const rect = canvas.getBoundingClientRect();
-        pointer.set(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
+        pointer.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
         raycaster.setFromCamera(pointer, camera);
-        const targets = [...markerEntries.map(m => m.box), ...riderEntries.map(r => r.body)];
-        return raycaster.intersectObjects(targets, false).find(hit => hit.object.visible) || null;
-      }
-      function showTip(rider, e) {
-        const rect = canvas.getBoundingClientRect();
-        riderTip.textContent = tipText(rider);
-        riderTip.style.left = `${e.clientX - rect.left}px`;
-        riderTip.style.top = `${e.clientY - rect.top}px`;
-        riderTip.classList.add("show");
-      }
-      function hideTip() { riderTip.classList.remove("show"); }
-
-      window.addEventListener("pointermove", e => {
-        if (!dragging) return;
-        if (Math.hypot(e.clientX - pressX, e.clientY - pressY) > 6) moved = true;
-        const dx = (e.clientX - lastX) * 0.1;
-        const dy = (e.clientY - lastY) * 0.1;
-        targetPos.x -= dx;
-        targetPos.z -= dy;
-        lookAtTarget.x -= dx;
-        lookAtTarget.z -= dy;
-        lastX = e.clientX;
-        lastY = e.clientY;
+        const hit = raycaster.intersectObjects(hitTargets, false)[0];
+        if (hit) goToCity(hit.object.userData.city);
       });
-      window.addEventListener("keydown", e => {
-        keys[e.key.toLowerCase()] = true;
-        if (e.key === "Escape") resetMapView();
-      });
-      window.addEventListener("keyup", e => { keys[e.key.toLowerCase()] = false; });
 
-      // Place and rider selection, tour controls
-      let activePlaceIndex = -1;
-      const placeCard = document.getElementById("placeCard");
-      const defaultActions = document.getElementById("defaultActions");
-      const orbitPanel = document.getElementById("orbitPanel");
-      const cardTitle = document.getElementById("cardTitle");
-
-      // One card serves places and riders. Riders have no neighbours to step to, so Prev and Next hide.
-      function showCard({ badge, badgeColor = "", title, text, href, goLabel, isRider = false }) {
-        hideTip();
-        const badgeEl = document.getElementById("cardKind");
-        badgeEl.textContent = badge;
-        badgeEl.style.background = badgeColor;
-        badgeEl.classList.toggle("kind-rider", isRider);
-        cardTitle.textContent = title;
-        document.getElementById("cardText").textContent = text;
-        const go = document.getElementById("cardGoBtn");
-        go.href = href;
-        go.textContent = goLabel;
-        document.getElementById("prevBtn").classList.toggle("hidden", isRider);
-        document.getElementById("nextBtn").classList.toggle("hidden", isRider);
-        defaultActions.classList.add("hidden");
-        orbitPanel.classList.add("hidden");
-        placeCard.classList.remove("hidden");
-        cardTitle.focus({ preventScroll: true });
-      }
-
-      function selectPlace(idx) {
-        cancelIntro();
-        activePlaceIndex = idx;
-        const entry = markerEntries[idx];
-        if (!entry) return;
-        const p = entry.place;
-        const cfg = kindConfig[p.kind];
-        targetPos.copy(entry.camPos);
-        lookAtTarget.copy(entry.pos);
-        if (reducedMotion) {
-          camera.position.copy(targetPos);
-          lookAtCurrent.copy(lookAtTarget);
-        }
-        showCard({
-          badge: `${cfg.letter} · ${p.kind}`,
-          badgeColor: cfg.color,
-          title: p.name,
-          text: p.text,
-          href: p.url,
-          goLabel: "Enter orbit"
+      // City labels sit over their city while it faces the camera
+      const surf = new THREE.Vector3();
+      const above = new THREE.Vector3();
+      function updateLabels() {
+        const w = canvas.clientWidth, h = canvas.clientHeight;
+        cityGroups.forEach(c => {
+          surf.copy(c.group.position);
+          const facing = camera.position.clone().sub(surf).dot(c.normal) > 0;
+          if (!facing) { c.label.style.display = "none"; return; }
+          above.copy(surf).addScaledVector(c.normal, 9).project(camera);
+          if (above.z > 1) { c.label.style.display = "none"; return; }
+          c.label.style.display = "inline-block";
+          c.label.style.left = `${(above.x * 0.5 + 0.5) * w}px`;
+          c.label.style.top = `${(-above.y * 0.5 + 0.5) * h}px`;
         });
       }
 
-      function selectRider(id) {
-        const entry = riderEntries.find(r => r.rider.id === id);
-        if (!entry) return false;
-        cancelIntro();
-        activePlaceIndex = -1;
-        const r = entry.rider;
-        targetPos.copy(entry.camPos);
-        lookAtTarget.copy(entry.pos);
-        if (reducedMotion) {
-          camera.position.copy(targetPos);
-          lookAtCurrent.copy(lookAtTarget);
-        }
-        const founder = r.rank === "00";
-        showCard({
-          badge: founder ? "FOUNDER" : `RIDER · #${r.rank}`,
-          title: r.nickname,
-          text: (founder
-              ? `Pinned to the top of the Bigo train with ${r.points} points.`
-              : `Rank #${r.rank} on the Bigo train with ${r.points} points.`) +
-            `${r.is_live ? " Marked live." : ""}${r.is_vip ? " VIP." : ""}` +
-            " Train points are not proof of an external follow.",
-          href: r.card_url,
-          goLabel: "Open rider card",
-          isRider: true
-        });
-        return true;
-      }
-
-      function resetMapView() {
-        activePlaceIndex = -1;
-        targetPos.copy(cityCam);
-        lookAtTarget.set(6, 6, 0);
-        const hadFocus = placeCard.contains(document.activeElement);
-        placeCard.classList.add("hidden");
-        defaultActions.classList.remove("hidden");
-        orbitPanel.classList.remove("hidden");
-        if (hadFocus) document.getElementById("tourBtn").focus({ preventScroll: true });
-      }
-
-      document.getElementById("tourBtn").addEventListener("click", () => selectPlace(0));
-      document.getElementById("backMapBtn").addEventListener("click", resetMapView);
-      document.getElementById("prevBtn").addEventListener("click", () => {
-        selectPlace((activePlaceIndex - 1 + markerEntries.length) % markerEntries.length);
-      });
-      document.getElementById("nextBtn").addEventListener("click", () => {
-        selectPlace((activePlaceIndex + 1) % markerEntries.length);
-      });
-
-      // Kind filter chips
-      const visibleKinds = new Set(["Chain", "AI + Learn", "Play"]);
-      document.querySelectorAll(".chip").forEach(chip => {
-        chip.addEventListener("click", () => {
-          const k = chip.dataset.kind;
-          if (visibleKinds.has(k)) visibleKinds.delete(k);
-          else visibleKinds.add(k);
-          const on = visibleKinds.has(k);
-          chip.classList.toggle("off", !on);
-          chip.setAttribute("aria-pressed", String(on));
-          markerEntries.forEach(m => {
-            const show = visibleKinds.has(m.place.kind);
-            m.box.visible = show;
-            m.beam.visible = show;
-            m.btn.classList.toggle("hidden", !show);
-          });
-        });
-      });
-
-      // Resize and render loop
       function resize() {
-        hideTip();
         const wrap = canvas.parentElement;
         renderer.setSize(wrap.clientWidth, wrap.clientHeight);
         camera.aspect = wrap.clientWidth / wrap.clientHeight;
@@ -895,58 +863,30 @@
       resize();
 
       const clock = new THREE.Clock();
-      function animate() {
-        requestAnimationFrame(animate);
-        const dt = clock.getDelta();
-        const elapsed = clock.getElapsedTime();
-
-        if (introActive) {
-          introTimer += dt;
-          if (introTimer > 2.0) cancelIntro();
-        }
-
-        const speed = 28 * dt;
-        if (keys["arrowup"] || keys["w"]) { targetPos.z -= speed; lookAtTarget.z -= speed; }
-        if (keys["arrowdown"] || keys["s"]) { targetPos.z += speed; lookAtTarget.z += speed; }
-        if (keys["arrowleft"] || keys["a"]) { targetPos.x -= speed; lookAtTarget.x -= speed; }
-        if (keys["arrowright"] || keys["d"]) { targetPos.x += speed; lookAtTarget.x += speed; }
-
-        if (!reducedMotion) {
-          logoGroup.rotation.y = elapsed * 0.45;
-          logoGroup.position.y = 25 + Math.sin(elapsed * 1.4) * 0.6;
-          starLights.forEach(s => {
-            const a = elapsed * s.speed;
-            s.starMesh.position.set(Math.cos(a) * s.radius, Math.sin(a) * s.radius, 0);
-          });
-        }
-        camera.position.lerp(targetPos, reducedMotion ? 1 : 0.06);
-        lookAtCurrent.lerp(lookAtTarget, reducedMotion ? 1 : 0.06);
-        camera.lookAt(lookAtCurrent);
-
-        // Project 3D marker coordinates onto the 2D screen labels
-        const w = canvas.clientWidth;
-        const h = canvas.clientHeight;
-        markerEntries.forEach(m => {
-          if (!m.box.visible) return;
-          const proj = m.pos.clone().project(camera);
-          if (proj.z > 1) {
-            m.btn.style.display = "none";
-          } else {
-            m.btn.style.display = "inline-flex";
-            m.btn.style.left = `${(proj.x * 0.5 + 0.5) * w}px`;
-            m.btn.style.top = `${(-proj.y * 0.5 + 0.5) * h}px`;
-          }
-        });
+      function frame() {
+        requestAnimationFrame(frame);
+        const dt = Math.min(clock.getDelta(), 0.05);
+        stepFlight(dt);
+        if (controls) controls.update();
+        updateLabels();
         renderer.render(scene, camera);
       }
-      animate();
-      sceneHooks = { applyRiders, selectRider };
-      applyRiders(cityData.buildings);
-    } else {
-      // Without WebGL the map controls have nothing to drive; the list and the copy remain.
-      document.querySelector(".filter-bar").classList.add("hidden");
-      document.getElementById("tourBtn").classList.add("hidden");
+
+      // Opening move: start in space, then descend onto the landing city
+      camera.position.copy(farView);
+      if (controls) controls.target.set(0, 0, 0);
+      frame();
+      if (reducedMotion) flyTo(HOME, true);
+      else setTimeout(() => flyTo(HOME), 900);
+      markKey(HOME);
+
+      return { flyTo, applyRiders };
     }
+
+    world = THREE ? initWorld() : null;
+    if (world) world.applyRiders(cityData.buildings);
+    else if (THREE) tourBtn.title = "The 3D world needs WebGL; the map key still works.";
+    setRiders(cityData.buildings);
   </script>
 </body>
 </html>
