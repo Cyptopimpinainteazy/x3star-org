@@ -1,0 +1,282 @@
+bigo-train/tests/test_city_page.py
+  s_f445410f2ff422::t_5b7cf0a1871350 1-94
+desktop/README.md
+  s_f445410f2ff422::t_36df6593cdbdfc 1-69
+bigo-train/tests/test_route_closures.py
+  s_f445410f2ff422::t_de23cfda988e96 1-266,276-280,282-292,294
+  s_f445410f2ff422::t_3264398308b049 293
+  s_f445410f2ff422::t_31aed7e1619397 267-275,281
+bigo-train/social/errors.py
+  s_ded13bb134771c::t_bbd78c92d9a5f6 1-79
+bigo-train/static/workspace.css
+  s_f445410f2ff422::t_011bb40379b942 1-6
+bigo-train/templates/profile.html
+  s_ded13bb134771c::t_58812e66826260 11
+  s_ded13bb134771c::t_af6daffb1cf66c 39
+bigo-train/social/workspace.py
+  s_f445410f2ff422::t_7bfce82849e4f4 1-86,90-148,154-240
+  s_f445410f2ff422::t_8ad8f3fec0f5f0 149-153
+  s_f445410f2ff422::t_36df6593cdbdfc 87-89
+bigo-train/main.py
+  s_f445410f2ff422::t_a0263ea68cba32 1391
+  s_ded13bb134771c::t_9542125c561570 46
+  s_f445410f2ff422::t_36df6593cdbdfc 36-37
+  s_f445410f2ff422::t_509fa6a6fe85f7 820
+  s_f445410f2ff422::t_63e9f76fdc8c32 1409,1633
+  s_f445410f2ff422::t_8ad8f3fec0f5f0 34-35
+  s_ded13bb134771c::t_a83f4b36604098 39
+  s_f445410f2ff422::t_a9093061c8bd1d 785-792
+  s_f445410f2ff422::t_c675bfc599df9f 1261,1263-1265
+  s_f445410f2ff422::t_bbf4c50b1b34cc 1631-1632
+  s_f445410f2ff422::t_880b12b4061cb8 1634-1636
+  s_176c01ee3b4755::t_884524e8d92be1 38,1637-1640,1685
+bigo-train/tests/test_connectors.py
+  s_f445410f2ff422::t_36df6593cdbdfc 1-247,249-252,256-345,362,364,371,373-374,391,394,400,404,407,410-411
+  s_f445410f2ff422::t_4c0036308047ac 248
+  s_f445410f2ff422::t_aed9afaeeb2b9b 253-255
+  s_f445410f2ff422::t_9af63f8c2662cf 346-348,359-361
+  s_f445410f2ff422::t_ea0df85bef5c23 363
+  s_f445410f2ff422::t_23b9105c85a808 365-370
+  s_f445410f2ff422::t_e1dd6f7b684744 372
+  s_f445410f2ff422::t_a783e5ce4307ff 375-377,388-390
+  s_f445410f2ff422::t_272ddd0bf56fd6 392-393
+  s_f445410f2ff422::t_4df3da881f99bd 395-399
+  s_f445410f2ff422::t_1b4f5dcefa4376 401-403
+  s_f445410f2ff422::t_8d1e7139840857 405-406
+  s_f445410f2ff422::t_31045d4533a6ce 408-409
+  s_f445410f2ff422::t_3db7c2fd7acb15 412-413
+  s_176c01ee3b4755::t_0c93555e7dd5ff 349-358,378-387
+desktop/scripts/smoke-electron.cjs
+  s_f445410f2ff422::t_36df6593cdbdfc 7,11-12,30-36
+  s_f445410f2ff422::t_8b24cc2b774b15 8,16-26,38
+  s_f445410f2ff422::t_e7a79e241e501d 1-6,9-10,13-15,27-29,37,39-42
+bigo-train/static/workspace.js
+  s_f445410f2ff422::t_36df6593cdbdfc 1-180,182-187,189-191,193-218,222-225,227-245,247,249-259,261-282,286,288-317
+  s_f445410f2ff422::t_7f965c45e0c3ee 181
+  s_f445410f2ff422::t_dd60fc2c90efe4 188
+  s_f445410f2ff422::t_5c5f4e4d08f4ba 192
+  s_f445410f2ff422::t_76b6337f9e2b3e 219-221
+  s_f445410f2ff422::t_5a1af0ee1b2a0e 226
+  s_f445410f2ff422::t_f001ece7124d8c 246
+  s_f445410f2ff422::t_dc302acd741d79 248
+  s_f445410f2ff422::t_1b92ca87dc28c6 260
+  s_f445410f2ff422::t_629e26996b219c 283-285
+  s_f445410f2ff422::t_666e57186962ee 287
+bigo-train/static/x3-terminal.css
+  s_ded13bb134771c::t_d080460e4ed5c5 29
+  s_ded13bb134771c::t_2a963610c056ef 1-2,37
+bigo-train/login_bigo.py
+  s_176c01ee3b4755::t_947729031d04f9 1-10,12-16,18-48,62-100
+  s_176c01ee3b4755::t_6582580ff95fb9 11,17
+  s_176c01ee3b4755::t_58a3c7abee5ac2 49-61
+bigo-train/templates/contact.html
+  s_ded13bb134771c::t_af6daffb1cf66c 20
+  s_ded13bb134771c::t_58812e66826260 11
+bigo-train/social/db.py
+  s_f445410f2ff422::t_7bfce82849e4f4 8-43,45-57
+  s_f445410f2ff422::t_8ad8f3fec0f5f0 44
+bigo-train/static/community.css
+  s_ded13bb134771c::t_58812e66826260 1,10
+  s_ded13bb134771c::t_d080460e4ed5c5 2,5,7-9
+bigo-train/scout_bot.py
+  s_176c01ee3b4755::t_7f083a683e12c7 12,17-18,86-87,91-93
+  s_176c01ee3b4755::t_4004384fd45032 26-28,69,75-83
+  s_176c01ee3b4755::t_b1770c409b968a 105-107,112-116
+  s_176c01ee3b4755::t_ad7d3d9e27c66c 88-90
+bigo-train/static/site.css
+  s_ded13bb134771c::t_b71b307172e882 1-45,47-96,99-102
+  s_f445410f2ff422::t_33f66262a87c3a 46
+  s_f445410f2ff422::t_6d28bb12c2bf45 97-98
+  s_176c01ee3b4755::t_b3141dbe323113 103
+desktop/core.cjs
+  s_f445410f2ff422::t_36df6593cdbdfc 43,56-109,111,129
+  s_f445410f2ff422::t_fa9bf8b62a4f72 1-42,44-55,110,112-128,130-184
+bigo-train/smoke_test.py
+  s_f445410f2ff422::t_af3abc6a807b0a 240,242
+bigo-train/templates/error.html
+  s_ded13bb134771c::t_e87074b5a0255e 1-12
+bigo-train/tests/test_error_pages.py
+  s_ded13bb134771c::t_252787efb227fc 1-68
+bigo-train/docs/superpowers/specs/2026-12-27-social-profiles-phase-2-scope.md
+  s_ded13bb134771c::t_0fbb8420ee7128 1-256
+bigo-train/templates/account.html
+  s_ded13bb134771c::t_af6daffb1cf66c 20
+  s_f445410f2ff422::t_011bb40379b942 31
+  s_ded13bb134771c::t_58812e66826260 11
+bigo-train/templates/admin.html
+  s_ded13bb134771c::t_58812e66826260 11
+  s_ded13bb134771c::t_af6daffb1cf66c 20
+  s_176c01ee3b4755::t_8c6bd4017711d4 75-95,114,118,122-154
+bigo-train/templates/community_base.html
+  s_f445410f2ff422::t_011bb40379b942 31
+  s_ded13bb134771c::t_58812e66826260 28
+  s_ded13bb134771c::t_6c9ab22701e0a6 39
+bigo-train/social/community_routes.py
+  s_f445410f2ff422::t_8ad8f3fec0f5f0 229
+bigo-train/templates/workspace.html
+  s_f445410f2ff422::t_011bb40379b942 1-41
+  s_f445410f2ff422::t_10b1ac69d68e29 42
+bigo-train/templates/signup.html
+  s_ded13bb134771c::t_af6daffb1cf66c 20
+  s_ded13bb134771c::t_58812e66826260 11
+  s_f445410f2ff422::t_8ad8f3fec0f5f0 31,45
+bigo-train/social/workspace_routes.py
+  s_f445410f2ff422::t_7bfce82849e4f4 1-2,7-57,59-73,75-78,80-83,85-98
+  s_f445410f2ff422::t_65d4d99ad4c969 3-6
+  s_f445410f2ff422::t_58a70cc6ad9c1c 58
+  s_f445410f2ff422::t_de265cdbf01473 74
+  s_f445410f2ff422::t_e4162691c5ed2f 79
+  s_f445410f2ff422::t_e0d0362b9d87a9 84
+  s_f445410f2ff422::t_fb3ee942548594 99-101
+  s_176c01ee3b4755::t_8dc3b948fc7ceb 102-115
+bigo-train/requirements.txt
+  s_f445410f2ff422::t_7bfce82849e4f4 13-15
+bigo-train/templates/creator.html
+  s_f445410f2ff422::t_011bb40379b942 4
+bigo-train/templates/site_nav.html
+  s_f445410f2ff422::t_011bb40379b942 4
+bigo-train/tests/conftest.py
+  s_f445410f2ff422::t_36df6593cdbdfc 24-27
+bigo-train/social/routes.py
+  s_f445410f2ff422::t_8ad8f3fec0f5f0 76-90,92,129,139,143-144,155,162
+  s_176c01ee3b4755::t_23c9339881c5ad 164-165
+desktop/launch.sh
+  s_f445410f2ff422::t_36df6593cdbdfc 1-12
+bigo-train/templates/index.html
+  s_ded13bb134771c::t_af6daffb1cf66c 41
+  s_ded13bb134771c::t_58812e66826260 11,48
+bigo-train/templates/pk_poll.html
+  s_ded13bb134771c::t_58812e66826260 11
+  s_ded13bb134771c::t_af6daffb1cf66c 21
+bigo-train/docs/superpowers/specs/2026-12-27-social-profiles-design.md
+  s_f445410f2ff422::t_0e46d6aebd8bf4 5
+  s_f445410f2ff422::t_0b9068a099392c 136,138
+  s_f445410f2ff422::t_3c3dd2058e747f 63
+  s_f445410f2ff422::t_bfbe6b0f7713fa 141
+  s_f445410f2ff422::t_d4ba3f559f25d5 152-162,164-167
+  s_f445410f2ff422::t_3e01f0098d6a0e 173
+  s_f445410f2ff422::t_974e73aa031a1b 140
+  s_f445410f2ff422::t_d90f94e8507fd2 150
+  s_f445410f2ff422::t_d3518ff108ea85 172
+  s_f445410f2ff422::t_6c7991c22f903a 182
+  s_f445410f2ff422::t_5f39f8784ed113 163
+  s_f445410f2ff422::t_456d0e5c572ac5 212
+  s_f445410f2ff422::t_39b9de46c5e415 183
+  s_f445410f2ff422::t_c73ef7ff7c0702 180
+  s_f445410f2ff422::t_2a08cbc3dc7e4d 179
+  s_f445410f2ff422::t_1456eb8a528e84 218-221
+  s_f445410f2ff422::t_ad11ffb8bdea7c 143-144
+  s_f445410f2ff422::t_c8e340f70a2549 148-149
+  s_f445410f2ff422::t_45b27361c3ec5b 181
+  s_f445410f2ff422::t_be446280e97349 151
+bigo-train/templates/bounty.html
+  s_ded13bb134771c::t_af6daffb1cf66c 21
+  s_ded13bb134771c::t_58812e66826260 11
+bigo-train/templates/tournament.html
+  s_ded13bb134771c::t_af6daffb1cf66c 26
+  s_ded13bb134771c::t_58812e66826260 11
+bigo-train/templates/scouts.html
+  s_ded13bb134771c::t_58812e66826260 11
+  s_ded13bb134771c::t_af6daffb1cf66c 20
+bigo-train/.dockerignore
+  s_f445410f2ff422::t_f2894b3dcee13f 6-7
+  s_f445410f2ff422::t_bf82e1364ab243 8
+bigo-train/templates/affiliate.html
+  s_ded13bb134771c::t_58812e66826260 11
+  s_ded13bb134771c::t_af6daffb1cf66c 21
+bigo-train/social/bluesky.py
+  s_f445410f2ff422::t_8ad8f3fec0f5f0 1-30,32-115,117-118,120-153,155-243,254-273,277-341,344-357,361,363-366,369-370,372-381,387-415
+  s_f445410f2ff422::t_011bb40379b942 31,116,119,154,244-250,342-343,358-360,362,371,382-386
+  s_f445410f2ff422::t_e47813c9c254a1 251-253
+  s_f445410f2ff422::t_69bc3a2de3979a 274-276
+  s_f445410f2ff422::t_4dd5b725c0adc6 367-368
+bigo-train/templates/login.html
+  s_ded13bb134771c::t_58812e66826260 11
+  s_ded13bb134771c::t_af6daffb1cf66c 20
+  s_f445410f2ff422::t_8ad8f3fec0f5f0 31,41
+bigo-train/README.md
+  s_ded13bb134771c::t_58812e66826260 112-114
+bigo-train/social/connector_routes.py
+  s_f445410f2ff422::t_8ad8f3fec0f5f0 1-61
+  s_f445410f2ff422::t_193004754bb9af 62-64
+  s_176c01ee3b4755::t_0ff80a3811cc95 65-66
+desktop/scripts/run-smoke.cjs
+  s_f445410f2ff422::t_36df6593cdbdfc 40
+  s_f445410f2ff422::t_d2a0f7acdb02f8 1-39,41-56
+bigo-train/run_stack.sh
+  s_176c01ee3b4755::t_896ff9e35701c2 1-22
+desktop/package-lock.json
+  s_f445410f2ff422::t_347b766fdc8b3e 1-742
+audit-artifacts/connected-workspace-20261227/workspace-integration.json
+  s_176c01ee3b4755::t_ccf7d579c7b47d 1-24
+bigo-train/.env.example
+  s_176c01ee3b4755::t_1b0243e2f86e0c 42-52,56-60
+bigo-train/docker-compose.yml
+  s_176c01ee3b4755::t_a60f16b4f03409 32
+bigo-train/scripts/run_local.py
+  s_176c01ee3b4755::t_074bc1db33b3ec 1-47
+bigo-train/scripts/verify_workspace.py
+  s_176c01ee3b4755::t_8b2f86a9eb1808 1-161
+bigo-train/social/broadcast.py
+  s_176c01ee3b4755::t_820e105d89f772 1-299
+bigo-train/templates/desktop.html
+  s_176c01ee3b4755::t_9a07848c7df8e3 1-7
+bigo-train/templates/home.html
+  s_176c01ee3b4755::t_a34aec9ae95e89 15-16
+bigo-train/tests/test_broadcast.py
+  s_176c01ee3b4755::t_03e9c0baba97f6 1-223
+bigo-train/tests/test_workspace.py
+  s_176c01ee3b4755::t_949d9292a87034 1-136
+desktop/.gitignore
+  s_176c01ee3b4755::t_707ba1c06ba5d6 1-5
+desktop/main.cjs
+  s_176c01ee3b4755::t_eff624bc05612a 1-11
+desktop/package.json
+  s_176c01ee3b4755::t_149c2f39d9a7ee 1-17
+desktop/platforms.cjs
+  s_176c01ee3b4755::t_b83cbf9c451710 1-25
+desktop/policy.cjs
+  s_176c01ee3b4755::t_b3c40afcee2e0c 1-45
+desktop/preload.cjs
+  s_176c01ee3b4755::t_84d85007cb9d25 1-10
+desktop/test/policy.test.cjs
+  s_176c01ee3b4755::t_bd89c3f81734ad 1-37
+desktop/ui/index.html
+  s_176c01ee3b4755::t_2723a4f23f341a 1-17
+desktop/ui/shell.css
+  s_176c01ee3b4755::t_f1c9f67a76c931 1-2
+desktop/ui/shell.js
+  s_176c01ee3b4755::t_d8e0fa137ac9d5 1-29
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "34fdc18d651e0ddd2459b5f9751ff286aca84091",
+  "prompts": {},
+  "sessions": {
+    "s_176c01ee3b4755": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "8aad10ed-fdb9-4553-bf8d-b999533fa4b3",
+        "model": "unknown"
+      },
+      "human_author": "crypto pimpim <cryptopimpinainteazy@gmail.com>"
+    },
+    "s_ded13bb134771c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "33d4ad8c-ae22-4a3b-9115-e87491eaa650",
+        "model": "unknown"
+      },
+      "human_author": "crypto pimpim <cryptopimpinainteazy@gmail.com>"
+    },
+    "s_f445410f2ff422": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4f0fa6ac-b37c-4bec-9162-9c24802a0647",
+        "model": "claude-haiku-5-5"
+      },
+      "human_author": "crypto pimpim <cryptopimpinainteazy@gmail.com>"
+    }
+  }
+}
