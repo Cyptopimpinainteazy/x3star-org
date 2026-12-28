@@ -360,6 +360,14 @@
         <p id="riderEmpty" class="orbit-empty{% if city.buildings %} hidden{% endif %}">No riders in orbit yet. <a href="/train">Visit the Bigo train</a> to ride.</p>
       </section>
 
+      <section id="homePanel" class="orbit" aria-labelledby="homeHeading">
+        <h2 id="homeHeading" class="eyebrow">// Your home</h2>
+        <p class="orbit-empty"><span id="homeTier">Studio apartment</span> · <span id="homeNext"></span></p>
+        <ul id="homeProgress" class="orbit-list"></ul>
+        <h2 class="eyebrow">// Prizes</h2>
+        <ul id="homePrizes" class="orbit-list"></ul>
+      </section>
+
       <div id="placeCard" class="place-card hidden">
         <div class="card-header">
           <span id="cardKind" class="kind-badge">C · CHAIN</span>
@@ -818,10 +826,10 @@
         riderMeshes.forEach(m => { city.remove(m); m.geometry.dispose(); });
         riderMeshes = [];
         slotsByDist.forEach(s => { s.box.visible = true; });
-        const shown = list.slice(0, slotsByDist.length);
+        const shown = list.slice(0, slotsByDist.length - 1);  // Slot 0 is the viewer's home.
         const maxPoints = Math.max(1, ...shown.map(r => r.points || 0));
         shown.forEach((r, i) => {
-          const s = slotsByDist[i];
+          const s = slotsByDist[i + 1];
           s.box.visible = false;
           const h = Math.max(s.h, 60 + 90 * Math.sqrt((r.points || 0) / maxPoints));
           const geo = new THREE.BoxGeometry(s.w, h, s.d);
@@ -1007,11 +1015,77 @@
       else setTimeout(() => flyTo(HOME), 900);
       markKey(HOME);
 
-      return { flyTo, applyRiders };
+      // The viewer's own building in the centre slot, sized by home tier.
+      let homeMesh = null;
+      function setHome(height) {
+        if (homeMesh) { city.remove(homeMesh); homeMesh.geometry.dispose(); }
+        const s = slotsByDist[0];
+        s.box.visible = false;
+        const geo = new THREE.BoxGeometry(s.w, height, s.d);
+        homeMesh = new THREE.Mesh(geo, riderMat);
+        homeMesh.position.set(s.cx, height / 2, s.cz);
+        homeMesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), riderEdge));
+        city.add(homeMesh);
+      }
+
+      return { flyTo, applyRiders, setHome };
     }
 
+    // Your home grows only from your own actions: profile, linked networks, creator activity.
+    const HOME_TIERS = [
+      { name: "Studio apartment", height: 14, next: "Complete half your profile to get a loft." },
+      { name: "Loft", height: 30, next: "Finish your profile and link a network to get a house." },
+      { name: "House", height: 60, next: "Link 3 networks and reach 10 creator uploads or streams for an estate." },
+      { name: "Estate", height: 110, next: "Top tier reached." },
+    ];
+    const HOME_PROGRESS = [
+      { key: "profile_pct", label: "Profile complete", goal: 100, unit: "%" },
+      { key: "linked_networks", label: "Networks linked", goal: 3, unit: "" },
+      { key: "creator_activity", label: "Creator activity", goal: 10, unit: "" },
+    ];
+    const PRIZES = [
+      { name: "Profile badge", test: p => p.profile_pct >= 100 },
+      { name: "First link badge", test: p => p.linked_networks >= 1 },
+      { name: "Creator streak badge", test: p => p.creator_activity >= 10 },
+    ];
+
+    function readProgress(raw) {
+      const n = v => (Number.isFinite(Number(v)) ? Math.max(0, Number(v)) : 0);
+      const r = raw || {};
+      return { profile_pct: Math.min(100, n(r.profile_pct)), linked_networks: n(r.linked_networks), creator_activity: n(r.creator_activity) };
+    }
+
+    function homeTierIndex(p) {
+      let tier = 0;
+      if (p.profile_pct >= 50) tier = 1;
+      if (p.profile_pct >= 100 && p.linked_networks >= 1) tier = 2;
+      if (p.linked_networks >= 3 && p.creator_activity >= 10) tier = 3;
+      return tier;
+    }
+
+    function renderHome(p, tier) {
+      document.getElementById("homeTier").textContent = HOME_TIERS[tier].name;
+      document.getElementById("homeNext").textContent = HOME_TIERS[tier].next;
+      document.getElementById("homeProgress").replaceChildren(...HOME_PROGRESS.map(g => {
+        const li = document.createElement("li");
+        li.className = "orbit-row";
+        li.textContent = `${g.label}: ${Math.min(p[g.key], g.goal)}${g.unit} / ${g.goal}${g.unit}`;
+        return li;
+      }));
+      document.getElementById("homePrizes").replaceChildren(...PRIZES.map(z => {
+        const li = document.createElement("li");
+        li.className = "orbit-row";
+        li.textContent = `${z.test(p) ? "Won" : "Locked"}: ${z.name}`;
+        return li;
+      }));
+    }
+
+    const myProgress = readProgress(cityData.me);
+    const myTier = homeTierIndex(myProgress);
+    renderHome(myProgress, myTier);
+
     world = THREE ? initWorld() : null;
-    if (world) world.applyRiders(cityData.buildings);
+    if (world) { world.setHome(HOME_TIERS[myTier].height); world.applyRiders(cityData.buildings); }
     else if (THREE) tourBtn.title = "The 3D world needs WebGL; the map key still works.";
     setRiders(cityData.buildings);
   </script>
