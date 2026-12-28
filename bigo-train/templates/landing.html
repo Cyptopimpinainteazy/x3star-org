@@ -729,6 +729,7 @@
         hit.userData.city = i;
         group.add(hit);
         hitTargets.push(hit);
+        if (i === HOME) group.children.forEach(c => { if (c !== hit) c.visible = false; });
 
         const label = document.createElement("button");
         label.type = "button";
@@ -740,24 +741,126 @@
         cityGroups.push({ group, normal: n, label });
       });
 
-      // The landing city's riders, drawn as towers in orbit above it
+      // The landing city, rebuilt from the original scene: street ground, procedural
+      // buildings, rider towers, the river and the chrome logo with its orbiting stars.
+      // It is drawn in city units at scale K and draped onto the planet's curve.
+      const K = 0.3;
+      const cityRoot = new THREE.Group();
+      cityRoot.scale.setScalar(K);
+      cityRoot.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), cityGroups[HOME].normal);
+      cityRoot.position.copy(cityGroups[HOME].normal).multiplyScalar(WORLD_R);
+      scene.add(cityRoot);
+
+      // How far the planet's curve falls below the tangent plane at (x, z), in city units.
+      const drop = (x, z) => {
+        const d = K * Math.hypot(x, z);
+        return (WORLD_R - Math.sqrt(WORLD_R * WORLD_R - d * d)) / K;
+      };
+      const drape = geo => {
+        geo.rotateX(-Math.PI / 2);
+        const p = geo.attributes.position;
+        for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) - drop(p.getX(i), p.getZ(i)));
+        p.needsUpdate = true;
+        return geo;
+      };
+
+      const ground = new THREE.Mesh(
+        drape(new THREE.PlaneGeometry(160, 160, 32, 32)),
+        new THREE.MeshStandardMaterial({ color: tok.void, roughness: 0.9 })
+      );
+      cityRoot.add(ground);
+
+      const riverGeo = new THREE.PlaneGeometry(14, 160, 2, 32);
+      riverGeo.translate(-12, 0, 0);
+      const river = new THREE.Mesh(
+        drape(riverGeo),
+        new THREE.MeshBasicMaterial({ color: tok.starB, transparent: true, opacity: 0.18 })
+      );
+      river.position.y = 0.05;
+      cityRoot.add(river);
+
+      const buildingMat = new THREE.MeshStandardMaterial({ color: tok.surface, roughness: 0.6, metalness: 0.4 });
+      const edgeMat = new THREE.LineBasicMaterial({ color: tok.lineStrong });
+      const genericSlots = [];
+      for (let gx = -5; gx <= 6; gx++) {
+        for (let gz = -5; gz <= 5; gz++) {
+          const wx = gx * 12;
+          const wz = gz * 12;
+          if (Math.abs(wx + 12) < 9) continue;  // Keep the river clear.
+          const distCenter = Math.hypot(wx - 8, wz);
+          const h = Math.max(3, 18 - distCenter * 0.22 + ((Math.abs(gx * 7 + gz * 13) % 5) * 1.4));
+          const boxGeo = new THREE.BoxGeometry(6, h, 6);
+          const box = new THREE.Mesh(boxGeo, buildingMat);
+          box.position.set(wx, h / 2 - drop(wx, wz), wz);
+          box.add(new THREE.LineSegments(new THREE.EdgesGeometry(boxGeo), edgeMat));
+          cityRoot.add(box);
+          genericSlots.push({ wx, wz, dist: distCenter, box });
+        }
+      }
+      genericSlots.sort((a, b) => a.dist - b.dist);
+
+      // Live riders as towers. Each takes the nearest generic building slot, so rank 1 stands by the logo.
       const riderGroup = new THREE.Group();
-      cityGroups[HOME].group.add(riderGroup);
+      cityRoot.add(riderGroup);
+      const riderMat = new THREE.MeshStandardMaterial({ color: tok.surface, roughness: 0.45, metalness: 0.5 });
+      const riderEdgeMat = new THREE.LineBasicMaterial({ color: tok.ink, transparent: true, opacity: 0.55 });
+      const liveMat = new THREE.MeshBasicMaterial({ color: tok.starA, transparent: true, opacity: 0.7 });
+
       function applyRiders(list) {
-        while (riderGroup.children.length) riderGroup.remove(riderGroup.children[0]);
-        const top = list.slice(0, 8);
-        top.forEach((r, k) => {
-          const a = (k / Math.max(top.length, 1)) * Math.PI * 2;
-          const h = 1.2 + Math.min(r.points || 0, 40) / 25;
-          const color = r.is_vip ? tok.starC : tok.starA;
-          const tower = new THREE.Mesh(
-            new THREE.BoxGeometry(0.35, h, 0.35),
-            new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 1.1, roughness: 0.3 })
-          );
-          tower.position.set(Math.cos(a) * 3, h / 2, Math.sin(a) * 3);
-          riderGroup.add(tower);
+        riderGroup.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+        riderGroup.clear();
+        genericSlots.forEach(s => { s.box.visible = true; });
+        const shown = list.slice(0, genericSlots.length);
+        const maxPoints = Math.max(1, ...shown.map(r => r.points));
+        shown.forEach((rider, i) => {
+          const slot = genericSlots[i];
+          slot.box.visible = false;
+          const h = 6 + 16 * Math.sqrt(rider.points / maxPoints) + (rider.is_vip ? 4 : 0);
+          const base = -drop(slot.wx, slot.wz);
+          const body = new THREE.Mesh(new THREE.BoxGeometry(6, h, 6), riderMat);
+          body.position.set(slot.wx, h / 2 + base, slot.wz);
+          body.add(new THREE.LineSegments(new THREE.EdgesGeometry(body.geometry), riderEdgeMat));
+          riderGroup.add(body);
+          if (rider.is_live) {
+            const cap = new THREE.Mesh(new THREE.BoxGeometry(6.6, 0.8, 6.6), liveMat);
+            cap.position.set(slot.wx, h + 0.4 + base, slot.wz);
+            riderGroup.add(cap);
+          }
         });
       }
+
+      // 3D chrome X3·STAR logo and its three orbiting stars
+      const logoGroup = new THREE.Group();
+      logoGroup.position.set(8, 25, 0);
+      cityRoot.add(logoGroup);
+      const chromeMat = new THREE.MeshStandardMaterial({ color: tok.ink, metalness: 0.9, roughness: 0.15 });
+      const slab1 = new THREE.Mesh(new THREE.BoxGeometry(1.4, 11, 1.4), chromeMat);
+      slab1.rotation.z = Math.PI / 4;
+      const slab2 = new THREE.Mesh(new THREE.BoxGeometry(1.4, 11, 1.4), chromeMat);
+      slab2.rotation.z = -Math.PI / 4;
+      const coreSphere = new THREE.Mesh(new THREE.SphereGeometry(1.5, 20, 20), chromeMat);
+      logoGroup.add(slab1, slab2, coreSphere);
+
+      const starLights = [
+        { color: tok.starA, radius: 9,  tiltX: 0.5,  tiltZ: 0.2,  speed: 0.9 },
+        { color: tok.starB, radius: 11, tiltX: -0.4, tiltZ: 0.6,  speed: 0.7 },
+        { color: tok.starC, radius: 13, tiltX: 0.2,  tiltZ: -0.5, speed: 0.55 }
+      ].map(cfg => {
+        const ring = new THREE.Mesh(
+          new THREE.TorusGeometry(cfg.radius, 0.08, 8, 64),
+          new THREE.MeshBasicMaterial({ color: cfg.color, transparent: true, opacity: 0.5 })
+        );
+        ring.rotation.set(cfg.tiltX, 0, cfg.tiltZ);
+        logoGroup.add(ring);
+        const starMesh = new THREE.Mesh(
+          new THREE.SphereGeometry(0.55, 16, 16),
+          new THREE.MeshBasicMaterial({ color: cfg.color })
+        );
+        const light = new THREE.PointLight(new THREE.Color(cfg.color), 3.5, 95);
+        starMesh.add(light);
+        ring.add(starMesh);
+        return { ...cfg, starMesh };
+      });
 
       // Camera: drag to orbit the planet, or the city you have landed on
       const controls = OrbitControls ? new OrbitControls(camera, canvas) : null;
@@ -776,7 +879,7 @@
       function viewFor(i) {
         const c = cityGroups[i];
         return {
-          cam: c.normal.clone().multiplyScalar(WORLD_R + 30),
+          cam: c.normal.clone().multiplyScalar(WORLD_R + 28),
           target: c.normal.clone().multiplyScalar(WORLD_R)
         };
       }
@@ -867,6 +970,15 @@
         requestAnimationFrame(frame);
         const dt = Math.min(clock.getDelta(), 0.05);
         stepFlight(dt);
+        if (!reducedMotion) {
+          const elapsed = clock.getElapsedTime();
+          logoGroup.rotation.y = elapsed * 0.45;
+          logoGroup.position.y = 25 + Math.sin(elapsed * 1.4) * 0.6;
+          starLights.forEach(l => {
+            const a = elapsed * l.speed;
+            l.starMesh.position.set(Math.cos(a) * l.radius, Math.sin(a) * l.radius, 0);
+          });
+        }
         if (controls) controls.update();
         updateLabels();
         renderer.render(scene, camera);
