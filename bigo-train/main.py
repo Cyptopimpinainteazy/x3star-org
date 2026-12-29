@@ -32,6 +32,8 @@ templates = Jinja2Templates(directory="templates")
 from social.community import growth_report
 from social.routes import current_account, router as social_router  # noqa: E402  account pages
 from social.guard import require_account, require_linked_owner, viewer_state  # noqa: E402
+from social.routes import current_account  # noqa: E402
+from city_places import CITY_KINDS, places_for_page  # noqa: E402  one list for the city page
 
 app.include_router(social_router)
 from social.community_routes import router as community_router, home, acquisition_middleware, train_unavailable  # noqa: E402
@@ -344,10 +346,26 @@ async def city_page(request: Request):
         {key: b[key] for key in ("rank", "id", "nickname", "is_live", "is_vip", "points", "card_url")}
         for b in feed["buildings"]
     ]
+    # The home panel shows the signed-in viewer's own progress. Anonymous visitors start as a studio.
+    account = current_account(request)
+    networks = [a for a in (account or {}).get("linked_apps") or [] if a]
+    if account and account.get("bigo_id") and "bigo" not in networks:
+        networks.append("bigo")
+    me = {
+        "profile_pct": (100 if account and account.get("bigo_id") else 50) if account else 0,
+        "linked_networks": len(networks),
+        "creator_activity": int((account or {}).get("creator_activity", 0) or 0),
+    }
     return templates.TemplateResponse(request, "landing.html", {
         "request": request,
         "domain": SITE_DOMAIN,
-        "city": {"buildings": riders},
+        "city": {
+            "buildings": riders,
+            "me": me,
+            "places": places_for_page(),
+            "kinds": list(CITY_KINDS),
+            "signed_in": account is not None,
+        },
     })
 
 
