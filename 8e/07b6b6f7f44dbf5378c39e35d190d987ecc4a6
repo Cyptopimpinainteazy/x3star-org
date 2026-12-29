@@ -1,0 +1,84 @@
+bigo-train/main.py
+  s_f445410f2ff422::t_9d15740bfa3252 361-367
+  s_f445410f2ff422::t_e03da65e4dff08 36
+WIKI.md
+  s_f445410f2ff422::t_3ab279902aff10 15-57
+bigo-train/city_places.py
+  s_f445410f2ff422::t_768ee3b08c569c 1-23,25-32,34-86
+  s_f445410f2ff422::t_4d3c2565484ac1 24
+  s_f445410f2ff422::t_e67f557156a4f6 33
+bigo-train/docs/unification.md
+  s_f445410f2ff422::t_fdb2d5896babbe 22-64,69-90
+  s_f445410f2ff422::t_c18e63db03a8b6 65-68
+bigo-train/tests/test_city_page.py
+  s_f445410f2ff422::t_ed69477c6ca1f4 81
+  s_f445410f2ff422::t_57c49dc84cc010 224
+  s_f445410f2ff422::t_178e85d671bed8 320-330
+  s_f445410f2ff422::t_4269dde1452073 194-223,225-304
+  s_f445410f2ff422::t_52849322f7a3c4 339-342,344-347
+  s_f445410f2ff422::t_36a3855c8e4b6c 305-319
+  s_f445410f2ff422::t_94f1a3fc4c76a8 331-338,343,348-355
+bigo-train/templates/landing.html
+  s_f445410f2ff422::t_c13e924e818d28 483
+  s_f445410f2ff422::t_27a110c3bf8d9f 448
+  s_f445410f2ff422::t_6175c8ad41de29 413-415,417-420,422-428
+  s_f445410f2ff422::t_e5220fb9871cc8 246-247,250
+  s_f445410f2ff422::t_f70bedb9d7a1b9 708
+  s_f445410f2ff422::t_e92bec77f96ffd 445
+  s_f445410f2ff422::t_3b9cb0bc2ab00a 602
+  s_f445410f2ff422::t_045c23ca6ed56e 622
+  s_f445410f2ff422::t_3a0434bb20ef49 466
+  s_f445410f2ff422::t_02154ec7a26a2a 973
+  s_f445410f2ff422::t_6849b4675800b5 508
+  s_f445410f2ff422::t_ecb1f8763c32bb 666
+  s_f445410f2ff422::t_145d68f75cf3b0 2
+  s_f445410f2ff422::t_238627700479d6 335-405,408-412
+  s_f445410f2ff422::t_95658d956ab311 449
+  s_f445410f2ff422::t_958c9c7fe0df2f 606-615
+  s_f445410f2ff422::t_d43ad587322f14 831
+  s_f445410f2ff422::t_cbfb1cb0d19f56 564
+  s_f445410f2ff422::t_aac1e6192f4529 461
+  s_f445410f2ff422::t_ef6bfeb39b4495 416
+  s_f445410f2ff422::t_cdae00f9e00bc5 832
+  s_f445410f2ff422::t_5a5d98010238e0 511
+  s_f445410f2ff422::t_56d37017be2f87 701,704,707
+  s_f445410f2ff422::t_094ab4beca7587 1256
+  s_f445410f2ff422::t_5e3bc31b83c315 676-678
+  s_f445410f2ff422::t_31c1e6253bca0e 518-534
+  s_f445410f2ff422::t_7ff6fdbf3e6403 1528-1529
+  s_f445410f2ff422::t_7ed5ce86781962 480
+  s_f445410f2ff422::t_a2c38e33cf2688 835
+  s_f445410f2ff422::t_d9b600b18428e1 581-582
+  s_f445410f2ff422::t_b0f3c23232d50a 13-24
+  s_f445410f2ff422::t_2a9f7e95c0b2ff 491-500
+  s_f445410f2ff422::t_0d41e7ec9a5d43 956-961
+  s_f445410f2ff422::t_f91ef02d4c5839 454
+  s_f445410f2ff422::t_1efa5323fdc9a7 421
+  s_f445410f2ff422::t_9499d6c3aeaa1d 589-593
+  s_f445410f2ff422::t_b9c4a566fbc3fd 689-695
+  s_f445410f2ff422::t_8088cdd533a9f6 1082
+  s_f445410f2ff422::t_40e4a8d0e64fce 1269
+  s_f445410f2ff422::t_18cde9f1efb558 406-407
+  s_f445410f2ff422::t_d70be966e26f7b 446-447,450-453
+  s_f445410f2ff422::t_36fe4d81c055d5 473
+  s_f445410f2ff422::t_81c214b8d288fd 587
+  s_f445410f2ff422::t_86c725e4457706 504
+  s_f445410f2ff422::t_a67b50ec0f48d6 240,242
+  s_f445410f2ff422::t_fb62d7019c5e5a 640
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8e07b6b6f7f44dbf5378c39e35d190d987ecc4a6",
+  "prompts": {},
+  "sessions": {
+    "s_f445410f2ff422": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4f0fa6ac-b37c-4bec-9162-9c24802a0647",
+        "model": "claude-haiku-5-5"
+      },
+      "human_author": "crypto pimpim <cryptopimpinainteazy@gmail.com>"
+    }
+  }
+}
