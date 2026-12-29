@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="dark" class="no-js">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,6 +10,18 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/tokens.css">
+  <script>
+    // Before the first paint: mark the page as scripted, and hide the intro for anyone who dismissed it.
+    (function () {
+      var root = document.documentElement;
+      root.classList.replace("no-js", "js");
+      try {
+        if (localStorage.getItem("x3-city-intro") === "seen") root.classList.add("intro-seen");
+      } catch (err) {
+        // Storage blocked (private mode): the intro simply shows.
+      }
+    })();
+  </script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -225,12 +237,17 @@
       .filter-bar {
         position: fixed;
         bottom: var(--space-8);
+        left: 512px;  /* clear of the 480px hero column */
         right: var(--space-16);
+        justify-content: flex-end;
         background: transparent;
         border-top: none;
         padding: 0;
+        /* The box is empty space: clicks pass through it to the lights and labels behind. */
+        pointer-events: none;
       }
     }
+    .filter-bar .chip { pointer-events: auto; }
     .chip {
       display: inline-flex;
       align-items: center;
@@ -315,6 +332,100 @@
       border: 1px solid var(--line-strong);
     }
     #cardTitle:focus { outline: none; }
+    /* First-visit intro: three plain lines. It stays hidden once dismissed. */
+    .intro {
+      margin-bottom: var(--space-8);
+      padding: var(--space-4);
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-md);
+    }
+    .intro-lines { list-style: none; display: grid; gap: var(--space-2); margin-bottom: var(--space-4); }
+    .intro-seen .intro { display: none; }
+
+    /* Kinds: every use carries its colour, its letter and its name. */
+    .kind-creators { --kind: var(--star-a); }
+    .kind-discover { --kind: var(--star-b); }
+    .kind-play { --kind: var(--star-c); }
+    .kind-legend {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2) var(--space-4);
+      width: 100%;
+      font-size: 12px;
+      line-height: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+    .kind-legend li { display: inline-flex; align-items: center; gap: var(--space-2); }
+    .kind-legend .dot { background: var(--kind); }
+    .kind-letter { font-weight: 600; color: var(--kind, var(--ink)); }
+    .map-note { width: 100%; font-size: 12px; line-height: 16px; color: var(--muted); }
+
+    /* Labels on the globe: letter and name, then one line of purpose. */
+    .place-label {
+      position: absolute;
+      display: none;
+      transform: translate(-50%, -100%);
+      max-width: 240px;
+      padding: 2px 8px;
+      background: var(--void);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 500;
+      color: var(--ink);
+      text-align: left;
+      cursor: pointer;
+      pointer-events: auto;
+    }
+    .place-label-name { display: block; font-weight: 600; white-space: nowrap; }
+    .place-label-purpose { display: block; color: var(--muted); }
+
+    /* The text version of the scene: under it on small screens, for screen readers on wide ones. */
+    .scene-text { position: relative; z-index: 2; background: var(--void); padding: var(--space-4); }
+    .place-list { list-style: none; display: grid; gap: var(--space-2); }
+    .place-list a {
+      display: block;
+      padding: var(--space-2) var(--space-4);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      color: var(--ink);
+    }
+    .place-list a:hover { border-color: var(--line-strong); }
+    @media (min-width: 900px) {
+      .js .scene-text {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        background: none;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+      }
+    }
+    /* Without JavaScript there is no scene to fly over. Hide the controls that need it, and put
+       the map key and the text list in the right-hand column, clear of the fixed hero. */
+    .no-js .js-only { display: none; }
+    .no-js .canvas-wrap { display: none; }
+    @media (min-width: 900px) {
+      .no-js .filter-bar {
+        position: relative;
+        left: auto; right: auto; bottom: auto;
+        margin: var(--space-16) var(--space-16) var(--space-4) 512px;
+        padding: 0;
+        justify-content: flex-start;
+        background: none;
+        border-top: none;
+      }
+      .no-js .scene-text { margin: 0 var(--space-16) var(--space-16) 512px; padding: 0; background: none; }
+    }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -331,35 +442,45 @@
     </div>
 
     <section class="hero-scrim">
-      <p class="eyebrow">// drag to orbit · pick a city in the map key to fly there</p>
+      <section id="cityIntro" class="intro js-only" aria-labelledby="introHeading">
+        <h2 id="introHeading" class="eyebrow">// How this works</h2>
+        <ol class="intro-lines">
+          <li>Each light is a place you can visit. The raised towers in Denver are top creators.</li>
+          <li>Drag to look around. Click a tower to open that creator's card, or pick a place in the map key to fly there.</li>
+          <li>Press Start the tour, below the heading, and you will visit each place in turn.</li>
+        </ol>
+        <button id="introDismiss" type="button" class="btn-secondary">Got it</button>
+      </section>
+      <p class="eyebrow js-only">// drag to look around · pick a place in the map key to fly there</p>
       <h1 class="display">Three stars. One orbit<span class="cursor">_</span></h1>
       <p class="body-lg" style="color: var(--muted); margin-top: var(--space-4);">
         Explore the creator network as a world of light. Discover creators, publish your profile, or visit the Bigo train.
       </p>
 
       <div id="defaultActions" class="actions">
-        <button id="tourBtn" class="btn-primary">Start the tour</button>
+        <button id="tourBtn" class="btn-primary js-only">Start the tour</button>
         <a href="/creators" class="btn btn-secondary">Discover creators</a>
       </div>
 
       <section id="orbitPanel" class="orbit" aria-labelledby="orbitHeading">
-        <h2 id="orbitHeading" class="eyebrow">// Riders in orbit</h2>
+        <h2 id="orbitHeading" class="eyebrow">// Top creators on the Bigo train</h2>
         <ol id="riderList" class="orbit-list">
           {% for b in city.buildings[:8] %}
           <li>
             <a href="{{ b.card_url }}" data-id="{{ b.id }}">
               <span class="orbit-rank">#{{ b.rank }}</span>
               <span class="orbit-name">{{ b.nickname }}</span>
-              <span class="orbit-meta">{{ b.points }} pts</span>
+              <span class="orbit-meta">{{ b.points }} points</span>
               {% if b.is_live %}<span class="tag tag-live">Live</span>{% endif %}
               {% if b.is_vip %}<span class="tag tag-vip">VIP</span>{% endif %}
             </a>
           </li>
           {% endfor %}
         </ol>
-        <p id="riderEmpty" class="orbit-empty{% if city.buildings %} hidden{% endif %}">No riders in orbit yet. <a href="/train">Visit the Bigo train</a> to ride.</p>
+        <p id="riderEmpty" class="orbit-empty{% if city.buildings %} hidden{% endif %}">No creators on the Bigo train yet. <a href="/train">Visit the Bigo train</a> to join.</p>
       </section>
 
+      {% if city.signed_in %}
       <details id="homePanel" class="orbit">
         <summary id="homeHeading" class="eyebrow">// Your home · <span id="homeTier">Studio apartment</span></summary>
         <p class="orbit-empty"><span id="homeNext"></span></p>
@@ -367,23 +488,50 @@
         <p class="eyebrow">// Prizes</p>
         <ul id="homePrizes" class="orbit-list"></ul>
       </details>
+      {% else %}
+      <section id="homePrompt" class="orbit" aria-labelledby="homePromptHeading">
+        <h2 id="homePromptHeading" class="eyebrow">// Your home</h2>
+        <p class="body">Create an account to start your home</p>
+        <div class="actions">
+          <a href="/signup" class="btn btn-primary">Create an account</a>
+        </div>
+        <p class="orbit-empty">Already have an account? <a href="/login">Sign in</a></p>
+      </section>
+      {% endif %}
 
       <div id="placeCard" class="place-card hidden">
         <div class="card-header">
-          <span id="cardKind" class="kind-badge">C · CHAIN</span>
+          <span id="cardKind" class="kind-badge">C · CREATORS</span>
           <button id="backMapBtn" class="btn-secondary" style="padding: 2px 8px; font-size: 12px;">Back to the map</button>
         </div>
         <h2 id="cardTitle" class="h2" tabindex="-1" style="margin-bottom: var(--space-2);">Place name</h2>
+        <p id="cardPurpose" class="body"></p>
         <p id="cardText" class="body" style="color: var(--muted);">One line description.</p>
         <div class="card-nav">
-          <a id="cardGoBtn" href="/train" class="btn btn-primary">Enter orbit</a>
+          <a id="cardGoBtn" href="/train" class="btn btn-primary">Visit the Bigo train</a>
           <button id="prevBtn" class="btn-secondary">Prev</button>
           <button id="nextBtn" class="btn-secondary">Next</button>
         </div>
       </div>
     </section>
 
-    <nav class="filter-bar" role="group" aria-label="World map key: pick a city to fly there"></nav>
+    <nav class="filter-bar" role="group" aria-label="Map key: pick a place to fly there">
+      <ul class="kind-legend" aria-label="Kinds of place">
+        {% for kind in city.kinds %}
+        <li class="kind-{{ kind.key }}"><span class="dot"></span><span class="kind-letter">{{ kind.letter }}</span> {{ kind.name }}</li>
+        {% endfor %}
+      </ul>
+      <p class="map-note">Places other than Denver are spread out for spacing, not real locations.</p>
+    </nav>
+
+    <section class="scene-text" aria-labelledby="placesHeading">
+      <h2 id="placesHeading" class="eyebrow">// Places on the map</h2>
+      <ol id="placeList" class="place-list">
+        {% for p in city.places %}
+        <li class="kind-{{ p.kind }}"><a href="{{ p.url }}"><span class="kind-letter">{{ p.letter }}</span> {{ p.kind_name }}: {{ p.name }}. {{ p.purpose }}</a></li>
+        {% endfor %}
+      </ol>
+    </section>
   </div>
 
   <script type="importmap">
@@ -413,15 +561,7 @@
       ? await import("three/addons/controls/OrbitControls.js").then(m => m.OrbitControls).catch(() => null)
       : null;
 
-    // Six cities on one planet. Each is one of the site's destinations; the first is the landing city.
-    const cities = [
-      { kind: "Chain", name: "Denver downtown", url: "/creators", lat: 39.7392, lon: -104.9903, text: "Your home district. Each tower is a creator profile; walk up to one to open it." },
-      { kind: "Chain", name: "Your creator profile", url: "/account/profile", lat: 52, lon: 8, text: "Publish a bio and your platform links on one page you can share anywhere." },
-      { kind: "AI + Learn", name: "Explore platforms", url: "/platforms", lat: 33, lon: 128, text: "Discover creators across video, streaming and community platforms." },
-      { kind: "AI + Learn", name: "Creator opportunities", url: "/scouts", lat: -24, lon: -48, text: "Explore the existing host and agency listings. Availability depends on configured partners." },
-      { kind: "Play", name: "Bigo creator train", url: "/train", lat: 2, lon: 104, text: "A separate promotion queue for accounts with verified Bigo ownership. Train points are not proof of an external follow." },
-      { kind: "Play", name: "Tournament room", url: "/tournament", lat: -34, lon: 151, text: "Visit the existing Bigo community leaderboard and room." }
-    ];
+    // The places come from the server (city_places.py), so the map key, labels, cards, tour and text list share one list.
     const HOME = 0;
     const WORLD_R = 100;
 
@@ -438,17 +578,19 @@
       starB: tokenColor("--star-b", "#8f6bff"),
       starC: tokenColor("--star-c", "#ff4fd8")
     };
-    const kindConfig = {
-      "Chain":      { color: tok.starA, letter: "C" },
-      "AI + Learn": { color: tok.starB, letter: "A" },
-      "Play":       { color: tok.starC, letter: "P" }
-    };
+    // A kind's colour comes from the design tokens; its letter and name come from the server.
+    const KIND_COLOUR = { creators: tok.starA, discover: tok.starB, play: tok.starC };
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const canvas = document.getElementById("cityCanvas");
 
-    // Riders in orbit. The list is already in the HTML, so it works before any script runs.
+    // Top creators on the train. The list is already in the HTML, so it works before any script runs.
     const cityData = JSON.parse(document.getElementById("cityData").textContent);
+    const cities = cityData.places;
+    const signedIn = cityData.signed_in === true;
+    const kindConfig = Object.fromEntries(
+      cityData.kinds.map(k => [k.key, { ...k, color: KIND_COLOUR[k.key] || tok.ink }])
+    );
     const riderList = document.getElementById("riderList");
     const riderEmpty = document.getElementById("riderEmpty");
     const mapKey = document.querySelector(".filter-bar");
@@ -457,8 +599,19 @@
     const cardKind = document.getElementById("cardKind");
     const cardTitle = document.getElementById("cardTitle");
     const cardText = document.getElementById("cardText");
+    const cardPurpose = document.getElementById("cardPurpose");
     const cardGoBtn = document.getElementById("cardGoBtn");
     const tourBtn = document.getElementById("tourBtn");
+
+    // The first-visit intro: "Got it" hides it for this browser.
+    document.getElementById("introDismiss").addEventListener("click", () => {
+      document.documentElement.classList.add("intro-seen");
+      try {
+        localStorage.setItem("x3-city-intro", "seen");
+      } catch (err) {
+        // Storage blocked: the intro shows again on the next visit.
+      }
+    });
 
     let world = null;        // Set once the 3D world exists.
     let activeCity = -1;
@@ -466,7 +619,7 @@
 
     // The founder is pinned at rank "00", as on the train.
     function rankLabel(r) {
-      return r.rank === "00" ? "Founder" : `#${r.rank}`;
+      return `#${r.rank}`;
     }
 
     function textEl(tag, className, text) {
@@ -484,7 +637,7 @@
       a.append(
         textEl("span", "orbit-rank", rankLabel(r)),
         textEl("span", "orbit-name", r.nickname),
-        textEl("span", "orbit-meta", `${r.points} pts`)
+        textEl("span", "orbit-meta", `${r.points} points`)
       );
       if (r.is_live) a.append(textEl("span", "tag tag-live", "Live"));
       if (r.is_vip) a.append(textEl("span", "tag tag-vip", "VIP"));
@@ -510,7 +663,7 @@
     }
     setInterval(refreshCity, 60000);
 
-    // Map key along the bottom: one button per city.
+    // Map key along the bottom: one button per place.
     cities.forEach((c, i) => {
       const cfg = kindConfig[c.kind];
       const b = document.createElement("button");
@@ -520,7 +673,9 @@
       b.setAttribute("aria-pressed", "false");
       const dot = textEl("span", "dot", "");
       dot.style.background = cfg.color;
-      b.append(dot, textEl("span", "", `${i + 1} · ${c.name}`));
+      const letter = textEl("span", "kind-letter", cfg.letter);
+      letter.style.color = cfg.color;
+      b.append(dot, letter, textEl("span", "", `${i + 1} · ${c.name}`));
       b.addEventListener("click", () => { stopTour(); goToCity(i); });
       mapKey.appendChild(b);
     });
@@ -531,19 +686,26 @@
       });
     }
 
+    // The card sits below the fold of the left column: bring it into view, or a click looks dead.
+    function revealCard() {
+      placeCard.classList.remove("hidden");
+      defaultActions.classList.add("hidden");
+      placeCard.scrollIntoView({ block: "nearest", behavior: reducedMotion ? "auto" : "smooth" });
+    }
+
     // Place card: the city's name, kind and link.
     function showCard(i) {
       activeCity = i;
       const c = cities[i];
       const cfg = kindConfig[c.kind];
-      cardKind.textContent = `${cfg.letter} · ${c.kind.toUpperCase()}`;
+      cardKind.textContent = `${cfg.letter} · ${cfg.name.toUpperCase()}`;
       cardKind.style.color = cfg.color;
       cardTitle.textContent = c.name;
+      cardPurpose.textContent = c.purpose;
       cardText.textContent = c.text;
       cardGoBtn.href = c.url;
-      cardGoBtn.textContent = c.url === "/train" ? "Enter orbit" : "Open";
-      placeCard.classList.remove("hidden");
-      defaultActions.classList.add("hidden");
+      cardGoBtn.textContent = c.url === "/train" ? "Visit the Bigo train" : "Open";
+      revealCard();
       markKey(i);
     }
 
@@ -666,11 +828,11 @@
       cardKind.textContent = "PROFILE";
       cardKind.style.color = tok.starA;
       cardTitle.textContent = r.nickname;
-      cardText.textContent = `${rankLabel(r)} · ${r.points} pts${r.is_live ? " · Live now" : ""}${r.is_vip ? " · VIP" : ""}`;
+      cardPurpose.textContent = "";
+      cardText.textContent = `${rankLabel(r)} · ${r.points} points${r.is_live ? " · Live now" : ""}${r.is_vip ? " · VIP" : ""}`;
       cardGoBtn.href = r.card_url;
       cardGoBtn.textContent = "Open profile";
-      placeCard.classList.remove("hidden");
-      defaultActions.classList.add("hidden");
+      revealCard();
     }
 
     function initWorld() {
@@ -791,8 +953,12 @@
 
         const label = document.createElement("button");
         label.type = "button";
-        label.textContent = c.name;
-        label.style.cssText = `position:absolute;transform:translate(-50%,-100%);display:none;padding:2px 8px;font:12px var(--font-mono);color:${tok.ink};background:${tok.void};border:1px solid ${cfg.color};border-radius:var(--radius-sm);white-space:nowrap;cursor:pointer;`;
+        label.className = "place-label";
+        label.style.borderColor = cfg.color;
+        label.append(
+          textEl("span", "place-label-name", `${cfg.letter} · ${c.name}`),
+          textEl("span", "place-label-purpose", c.purpose)
+        );
         label.addEventListener("click", () => { stopTour(); goToCity(i); });
         labelLayer.appendChild(label);
 
@@ -804,7 +970,7 @@
       // Each rider's tower and the viewer's home take the buildings nearest the centre.
       const BLOCK = 110, HALF = 6;   // the 16th Street Mall strip spans the same extent
       const hash = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
-      // Cyberpunk: near-black towers with neon caps on the tallest and every fourth building.
+      // Towers with neon caps on the tallest buildings and every twelfth one.
       // Procedural textures: a facade with window grids and grit, and speckled asphalt.
       function makeFacadeTex() {
         const c = document.createElement("canvas"); c.width = c.height = 256;
@@ -913,6 +1079,7 @@
       city.add(buildingGroup);
       let normalMesh = null, tallMesh = null;
       let riderList = [];
+      let latestRiders = [];  // the last list from the feed, kept until the building slots arrive
       let homeHeight = 14;
       let riderMeshes = [];
       let homeMesh = null;
@@ -1086,6 +1253,7 @@
       }
 
       function applyRiders(list) {
+        latestRiders = list;
         const capacity = Math.max(0, slotsByDist.length - 1);
         riderList = list.slice(0, capacity);
         rebuildAll();
@@ -1098,7 +1266,7 @@
           if (!data) return;
           for (const b of data.buildings) slotsByDist.push(slotFor(b));
           slotsByDist.sort((a, b) => a.dist - b.dist);
-          rebuildAll();
+          applyRiders(latestRiders);  // riders that arrived before the slots get their towers now
         })
         .catch(() => {});
 
@@ -1357,8 +1525,8 @@
     }
 
     const myProgress = readProgress(cityData.me);
-    const myTier = homeTierIndex(myProgress);
-    renderHome(myProgress, myTier);
+    const myTier = signedIn ? homeTierIndex(myProgress) : 0;
+    if (signedIn) renderHome(myProgress, myTier);
 
     world = THREE ? initWorld() : null;
     if (world) { world.setHome(HOME_TIERS[myTier].height); world.applyRiders(cityData.buildings); }

@@ -33,6 +33,7 @@ from social.community import growth_report
 from social.routes import current_account, router as social_router  # noqa: E402  account pages
 from social.guard import require_account, require_linked_owner, viewer_state  # noqa: E402
 from social.routes import current_account  # noqa: E402
+from city_places import CITY_KINDS, places_for_page  # noqa: E402  one list for the city page
 
 app.include_router(social_router)
 from social.community_routes import router as community_router, home, acquisition_middleware, train_unavailable  # noqa: E402
@@ -357,7 +358,13 @@ async def city_page(request: Request):
     return templates.TemplateResponse(request, "landing.html", {
         "request": request,
         "domain": SITE_DOMAIN,
-        "city": {"buildings": riders, "me": me},
+        "city": {
+            "buildings": riders,
+            "me": me,
+            "places": places_for_page(),
+            "kinds": list(CITY_KINDS),
+            "signed_in": account is not None,
+        },
     })
 
 
